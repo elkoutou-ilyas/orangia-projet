@@ -2,13 +2,13 @@ package com.orangia.dao.impl;
 
 import com.orangia.database.BaseDAO;
 import com.orangia.dao.interfaces.DemandeDepenseDAO;
-import com.orangia.exception.DatabaseException;
 import com.orangia.model.DemandeDepense;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +30,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
         d.setCreePar(rs.getLong("cree_par"));
         d.setTraiteePar((Long) rs.getObject("traitee_par"));
         d.setCommentaireComptable(rs.getString("commentaire_comptable"));
+        // dateDemande / dateDecision : champs du Model presents, colonnes absentes (migration externe requise)
         return d;
     }
 
@@ -42,7 +43,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture demande de depense", e);
+            throw new RuntimeException("Erreur lecture demande de depense", e);
         }
     }
 
@@ -56,7 +57,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
                 list.add(map(rs));
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture demandes de depenses", e);
+            throw new RuntimeException("Erreur lecture demandes de depenses", e);
         }
         return list;
     }
@@ -74,7 +75,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture demandes de la ferme", e);
+            throw new RuntimeException("Erreur lecture demandes de la ferme", e);
         }
         return list;
     }
@@ -92,7 +93,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture demandes par statut", e);
+            throw new RuntimeException("Erreur lecture demandes par statut", e);
         }
         return list;
     }
@@ -103,17 +104,23 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
     }
 
     @Override
-    public void save(DemandeDepense demande) {
+    public DemandeDepense save(DemandeDepense demande) {
         String sql = "INSERT INTO DEMANDE_DEPENSE (id_ferme, reference, sujet, categorie, montant_estime, "
                 + "description, justification, statut, cree_par, traitee_par, commentaire_comptable) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, demande);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    demande.setIdDemande(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur creation demande de depense", e);
+            throw new RuntimeException("Erreur creation demande de depense", e);
         }
+        return demande;
     }
 
     @Override
@@ -127,7 +134,7 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
             ps.setLong(12, demande.getIdDemande());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur modification demande de depense", e);
+            throw new RuntimeException("Erreur modification demande de depense", e);
         }
     }
 
