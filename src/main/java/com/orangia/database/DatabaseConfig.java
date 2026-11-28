@@ -6,11 +6,12 @@ public final class DatabaseConfig {
     }
 
     public static final String URL =
-            "jdbc:postgresql://localhost:5432/postgres";
+            "jdbc:postgresql://localhost:5432/orangia-project";
 
     public static final String USER =
             "postgres";
 
+    
     public static final String PASSWORD =
-        "123";
+            "123";
 }
