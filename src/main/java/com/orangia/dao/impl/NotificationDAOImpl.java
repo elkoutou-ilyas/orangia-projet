@@ -2,7 +2,6 @@ package com.orangia.dao.impl;
 
 import com.orangia.database.BaseDAO;
 import com.orangia.dao.interfaces.NotificationDAO;
-import com.orangia.exception.DatabaseException;
 import com.orangia.model.Notification;
 
 import java.sql.Connection;
@@ -10,10 +9,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
-import java.time.ZoneOffset;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
 
@@ -25,23 +24,28 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
         n.setMessage(rs.getString("message"));
         n.setTypeNotification(rs.getString("type_notification"));
         n.setLu(rs.getBoolean("lu"));
-        Timestamp dc = rs.getTimestamp("date_creation");
-        if (dc != null) {
-            n.setDateCreation(dc.toInstant().atOffset(ZoneOffset.UTC));
+        try {
+            n.setDateCreation(rs.getObject("date_creation", OffsetDateTime.class));
+        } catch (SQLException e) {
+            // fallback si le driver ne supporte pas getObject(OffsetDateTime)
+            java.sql.Timestamp dc = rs.getTimestamp("date_creation");
+            if (dc != null) {
+                n.setDateCreation(dc.toInstant().atOffset(OffsetDateTime.now().getOffset()));
+            }
         }
         return n;
     }
 
     @Override
-    public Notification findById(Long idNotification) {
+    public Optional<Notification> findById(Long idNotification) {
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement("SELECT * FROM NOTIFICATION WHERE id_notification = ?")) {
             ps.setLong(1, idNotification);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture notification", e);
+            throw new RuntimeException("Erreur lecture notification", e);
         }
     }
 
@@ -56,7 +60,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
                 list.add(map(rs));
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture notifications", e);
+            throw new RuntimeException("Erreur lecture notifications", e);
         }
         return list;
     }
@@ -75,7 +79,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture notifications du destinataire", e);
+            throw new RuntimeException("Erreur lecture notifications du destinataire", e);
         }
         return list;
     }
@@ -94,13 +98,13 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture notifications non lues", e);
+            throw new RuntimeException("Erreur lecture notifications non lues", e);
         }
         return list;
     }
 
     @Override
-    public void save(Notification notification) {
+    public Notification save(Notification notification) {
         String sql = "INSERT INTO NOTIFICATION (id_utilisateur, titre, message, type_notification, lu) "
                 + "VALUES (?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
@@ -113,8 +117,9 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur creation notification", e);
+            throw new RuntimeException("Erreur creation notification", e);
         }
+        return notification;
     }
 
     @Override
@@ -127,7 +132,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
             ps.setLong(6, notification.getIdNotification());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur modification notification", e);
+            throw new RuntimeException("Erreur modification notification", e);
         }
     }
 
@@ -139,7 +144,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
             ps.setLong(1, idNotification);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur marquage notification lue", e);
+            throw new RuntimeException("Erreur marquage notification lue", e);
         }
     }
 
