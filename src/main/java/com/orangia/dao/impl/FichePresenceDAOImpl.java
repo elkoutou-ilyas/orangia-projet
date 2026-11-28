@@ -138,7 +138,6 @@ public class FichePresenceDAOImpl implements FichePresenceDAO {
                 SELECT * FROM fiche_presence
                 WHERE id_ferme = ?
                   AND date_fiche = ?
-                  AND statut <> 'ANNULEE'
                 ORDER BY id_fiche DESC
                 LIMIT 1
                 """;
