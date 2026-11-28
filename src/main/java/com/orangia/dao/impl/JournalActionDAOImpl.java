@@ -17,31 +17,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Implémentation JDBC de {@link JournalActionDAO}.
+ * Implémentation JDBC de JournalActionDAO.
  *
- * <p>Le journal est {@code append-only} : seules l'écriture et la consultation sont
- * exposées. Aucune méthode de modification ou de suppression n'est ajoutée.</p>
- *
- * <p>Le Model {@link JournalAction} contient cinq champs absents du schéma actuel :
- * {@code module}, {@code anciennes_valeurs}, {@code nouvelles_valeurs},
- * {@code resultat} et {@code motif}. Aucune migration n'est réalisée ici : le mapping
- * est conservé intégralement dans le code et l'évolution SQL nécessaire est
- * documentée dans le rapport final.</p>
- *
- * <p>Évolution SQL à prévoir ultérieurement, sans modification des migrations
- * existantes :</p>
- * <pre>
- * ALTER TABLE JOURNAL_ACTION
- *     ADD COLUMN module VARCHAR(100),
- *     ADD COLUMN anciennes_valeurs TEXT,
- *     ADD COLUMN nouvelles_valeurs TEXT,
- *     ADD COLUMN resultat VARCHAR(20),
- *     ADD COLUMN motif TEXT;
- * </pre>
- *
- * <p>Convention de période : {@code findByDateRange} applique l'intervalle
- * semi-ouvert {@code [debut, fin[} décrit par l'interface. Une borne {@code null}
- * est traitée comme « non filtrée ».</p>
+ * Les colonnes module, anciennes_valeurs, nouvelles_valeurs, resultat et motif sont absentes
+ * du schéma actuel. Les requêtes sont limitées aux colonnes disponibles ; ces champs restent null
+ * jusqu'à une migration externe.
  */
 public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
 
@@ -50,15 +30,10 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
             "j.id_utilisateur AS j_id_utilisateur, " +
             "j.id_ferme AS j_id_ferme, " +
             "j.action AS j_action, " +
-            "j.module AS j_module, " +
             "j.type_operation AS j_type_operation, " +
             "j.id_operation AS j_id_operation, " +
             "j.description AS j_description, " +
             "j.date_action AS j_date_action, " +
-            "j.anciennes_valeurs AS j_anciennes_valeurs, " +
-            "j.nouvelles_valeurs AS j_nouvelles_valeurs, " +
-            "j.resultat AS j_resultat, " +
-            "j.motif AS j_motif, " +
             "u.id_utilisateur AS u_id_utilisateur, " +
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
@@ -87,16 +62,16 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
 
     private static final String INSERT_JOURNAL_AVEC_DATE =
             "INSERT INTO JOURNAL_ACTION " +
-            "(id_utilisateur, id_ferme, action, module, type_operation, id_operation, " +
-            "description, date_action, anciennes_valeurs, nouvelles_valeurs, resultat, motif) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "(id_utilisateur, id_ferme, action, type_operation, id_operation, " +
+            "description, date_action) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?) " +
             "RETURNING id_action";
 
     private static final String INSERT_JOURNAL_SANS_DATE =
             "INSERT INTO JOURNAL_ACTION " +
-            "(id_utilisateur, id_ferme, action, module, type_operation, id_operation, " +
-            "description, anciennes_valeurs, nouvelles_valeurs, resultat, motif) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "(id_utilisateur, id_ferme, action, type_operation, id_operation, " +
+            "description) " +
+            "VALUES (?, ?, ?, ?, ?, ?) " +
             "RETURNING id_action";
 
     @Override
@@ -207,7 +182,6 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         setNullableLong(statement, position++, idUtilisateur(journalAction.getUtilisateur()));
         setNullableLong(statement, position++, journalAction.getIdFerme());
         setNullableString(statement, position++, journalAction.getAction());
-        setNullableString(statement, position++, journalAction.getModule());
         setNullableString(statement, position++, journalAction.getTypeOperation());
         setNullableLong(statement, position++, journalAction.getIdOperation());
         setNullableString(statement, position++, journalAction.getDescription());
@@ -215,11 +189,6 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         if (avecDate) {
             setNullableOffsetDateTime(statement, position++, journalAction.getDateAction());
         }
-
-        setNullableString(statement, position++, journalAction.getAnciennesValeurs());
-        setNullableString(statement, position++, journalAction.getNouvellesValeurs());
-        setNullableString(statement, position++, journalAction.getResultat());
-        setNullableString(statement, position, journalAction.getMotif());
 
         return position;
     }
@@ -230,7 +199,6 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         journalAction.setIdAction(resultat.getObject("j_id_action", Long.class));
         journalAction.setUtilisateur(mapUtilisateur(resultat, "u_"));
         journalAction.setAction(resultat.getString("j_action"));
-        journalAction.setModule(resultat.getString("j_module"));
         journalAction.setTypeOperation(resultat.getString("j_type_operation"));
         journalAction.setIdOperation(resultat.getObject("j_id_operation", Long.class));
         journalAction.setIdFerme(resultat.getObject("j_id_ferme", Long.class));
@@ -238,10 +206,7 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
                 resultat.getObject("j_date_action", OffsetDateTime.class)
         );
         journalAction.setDescription(resultat.getString("j_description"));
-        journalAction.setAnciennesValeurs(resultat.getString("j_anciennes_valeurs"));
-        journalAction.setNouvellesValeurs(resultat.getString("j_nouvelles_valeurs"));
-        journalAction.setResultat(resultat.getString("j_resultat"));
-        journalAction.setMotif(resultat.getString("j_motif"));
+        // champs d'audit non disponibles dans le schema actuel : restent null
 
         return journalAction;
     }
