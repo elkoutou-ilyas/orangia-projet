@@ -18,24 +18,11 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Implémentation JDBC de {@link ParametreSystemeDAO}.
+ * Implémentation JDBC de ParametreSystemeDAO.
  *
- * <p>Le Planning v3.4 et le Model {@link ParametreSysteme} imposent une date de
- * modification. La colonne {@code date_modification} n'existe pas encore dans
- * {@code PARAMETRE_SYSTEME}. Aucune migration n'est réalisée ici : le mapping est
- * conservé tel quel dans le code et l'évolution SQL nécessaire est documentée
- * dans le rapport final.</p>
- *
- * <p>Évolution SQL à prévoir ultérieurement, sans modification des migrations
- * existantes :</p>
- * <pre>
- * ALTER TABLE PARAMETRE_SYSTEME
- *     ADD COLUMN date_modification TIMESTAMPTZ;
- * </pre>
- *
- * <p>La clé fonctionnelle {@code cle} est bien le « nom du paramètre » visé par
- * {@link #findByName(String)}. L'utilisateur de modification est joint pour
- * mapper intégralement {@code modifiePar}.</p>
+ * La colonne date_modification est absente de PARAMETRE_SYSTEME dans le schéma actuel.
+ * Les requêtes sont donc limitées aux colonnes disponibles ; dateModification reste null
+ * jusqu'à une migration externe.
  */
 public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSystemeDAO {
 
@@ -45,7 +32,6 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             "p.valeur AS p_valeur, " +
             "p.description AS p_description, " +
             "p.modifie_par AS p_modifie_par, " +
-            "p.date_modification AS p_date_modification, " +
             "u.id_utilisateur AS u_id_utilisateur, " +
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
@@ -71,8 +57,8 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
 
     private static final String INSERT_PARAMETRE =
             "INSERT INTO PARAMETRE_SYSTEME " +
-            "(cle, valeur, description, modifie_par, date_modification) " +
-            "VALUES (?, ?, ?, ?, ?) " +
+            "(cle, valeur, description, modifie_par) " +
+            "VALUES (?, ?, ?, ?) " +
             "RETURNING id_parametre";
 
     private static final String UPDATE_PARAMETRE =
@@ -80,8 +66,7 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             "cle = ?, " +
             "valeur = ?, " +
             "description = ?, " +
-            "modifie_par = ?, " +
-            "date_modification = ? " +
+            "modifie_par = ? " +
             "WHERE id_parametre = ?";
 
     @Override
@@ -125,8 +110,7 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             statement.setString(position++, parametre.getCle());
             setNullableString(statement, position++, parametre.getValeur());
             setNullableString(statement, position++, parametre.getDescription());
-            setNullableLong(statement, position++, idUtilisateur(parametre.getModifiePar()));
-            setNullableOffsetDateTime(statement, position, parametre.getDateModification());
+            setNullableLong(statement, position, idUtilisateur(parametre.getModifiePar()));
 
             try (ResultSet resultat = statement.executeQuery()) {
                 if (resultat.next()) {
@@ -148,7 +132,6 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             setNullableString(statement, position++, parametre.getValeur());
             setNullableString(statement, position++, parametre.getDescription());
             setNullableLong(statement, position++, idUtilisateur(parametre.getModifiePar()));
-            setNullableOffsetDateTime(statement, position++, parametre.getDateModification());
             setNullableLong(statement, position, parametre.getIdParametre());
 
             statement.executeUpdate();
@@ -163,9 +146,8 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
         parametre.setValeur(resultat.getString("p_valeur"));
         parametre.setDescription(resultat.getString("p_description"));
         parametre.setModifiePar(mapUtilisateur(resultat, "u_"));
-        parametre.setDateModification(
-                resultat.getObject("p_date_modification", OffsetDateTime.class)
-        );
+        // dateModification non disponible dans le schema actuel
+        parametre.setDateModification(null);
 
         return parametre;
     }
@@ -238,18 +220,6 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             statement.setNull(index, Types.VARCHAR);
         } else {
             statement.setString(index, valeur);
-        }
-    }
-
-    private static void setNullableOffsetDateTime(
-            PreparedStatement statement,
-            int index,
-            OffsetDateTime valeur
-    ) throws SQLException {
-        if (valeur == null) {
-            statement.setNull(index, Types.TIMESTAMP_WITH_TIMEZONE);
-        } else {
-            statement.setObject(index, valeur);
         }
     }
 }
