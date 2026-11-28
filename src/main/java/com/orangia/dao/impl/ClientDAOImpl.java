@@ -2,13 +2,13 @@ package com.orangia.dao.impl;
 
 import com.orangia.database.BaseDAO;
 import com.orangia.dao.interfaces.ClientDAO;
-import com.orangia.exception.DatabaseException;
 import com.orangia.model.Client;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +25,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
         c.setAdresse(rs.getString("adresse"));
         c.setVille(rs.getString("ville"));
         c.setStatut(rs.getString("statut"));
+        // notes : champ du Model present, mais colonne absente de CLIENT (migration externe requise)
         return c;
     }
 
@@ -37,7 +38,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture client", e);
+            throw new RuntimeException("Erreur lecture client", e);
         }
     }
 
@@ -51,7 +52,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
                 list.add(map(rs));
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture clients", e);
+            throw new RuntimeException("Erreur lecture clients", e);
         }
         return list;
     }
@@ -69,7 +70,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur recherche clients", e);
+            throw new RuntimeException("Erreur recherche clients", e);
         }
         return list;
     }
@@ -87,22 +88,28 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture clients par statut", e);
+            throw new RuntimeException("Erreur lecture clients par statut", e);
         }
         return list;
     }
 
     @Override
-    public void save(Client client) {
+    public Client save(Client client) {
         String sql = "INSERT INTO CLIENT (code_client, nom_client, telephone, email, adresse, ville, statut) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, client);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    client.setIdClient(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur creation client", e);
+            throw new RuntimeException("Erreur creation client", e);
         }
+        return client;
     }
 
     @Override
@@ -115,7 +122,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
             ps.setLong(8, client.getIdClient());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur modification client", e);
+            throw new RuntimeException("Erreur modification client", e);
         }
     }
 
@@ -127,17 +134,18 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
             ps.setLong(1, idClient);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur desactivation client", e);
+            throw new RuntimeException("Erreur desactivation client", e);
         }
     }
 
-    private void fill(PreparedStatement ps, Client c) throws SQLException {
-        ps.setString(1, c.getCodeClient());
-        ps.setString(2, c.getNomClient());
-        ps.setString(3, c.getTelephone());
-        ps.setString(4, c.getEmail());
-        ps.setString(5, c.getAdresse());
-        ps.setString(6, c.getVille());
-        ps.setString(7, c.getStatut() == null ? "ACTIF" : c.getStatut());
+    private void fill(PreparedStatement ps, Client cl) throws SQLException {
+        ps.setString(1, cl.getCodeClient());
+        ps.setString(2, cl.getNomClient());
+        ps.setString(3, cl.getTelephone());
+        ps.setString(4, cl.getEmail());
+        ps.setString(5, cl.getAdresse());
+        ps.setString(6, cl.getVille());
+        ps.setString(7, cl.getStatut() == null ? "ACTIF" : cl.getStatut());
+        // notes non persiste : colonne absente de CLIENT
     }
 }
