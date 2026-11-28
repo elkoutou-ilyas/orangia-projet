@@ -1,0 +1,105 @@
+package com.orangia.dao.impl;
+
+import com.orangia.database.BaseDAO;
+import com.orangia.dao.interfaces.PaiementExpeditionDAO;
+import com.orangia.exception.DatabaseException;
+import com.orangia.model.PaiementExpedition;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpeditionDAO {
+
+    private PaiementExpedition map(ResultSet rs) throws SQLException {
+        PaiementExpedition p = new PaiementExpedition();
+        p.setIdPaiement(rs.getLong("id_paiement"));
+        p.setIdExpedition(rs.getLong("id_expedition"));
+        p.setMontantPaye(rs.getBigDecimal("montant_paye"));
+        Date d = rs.getDate("date_paiement");
+        if (d != null) {
+            p.setDatePaiement(d.toLocalDate());
+        }
+        p.setModePaiement(rs.getString("mode_paiement"));
+        p.setReference(rs.getString("reference"));
+        p.setEnregistrePar((Long) rs.getObject("enregistre_par"));
+        return p;
+    }
+
+    @Override
+    public Optional<PaiementExpedition> findById(Long id) {
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT * FROM PAIEMENT_EXPEDITION WHERE id_paiement = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur lecture paiement", e);
+        }
+    }
+
+    @Override
+    public List<PaiementExpedition> findAll() {
+        List<PaiementExpedition> list = new ArrayList<>();
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT * FROM PAIEMENT_EXPEDITION ORDER BY date_paiement DESC");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur lecture paiements", e);
+        }
+        return list;
+    }
+
+    @Override
+    public List<PaiementExpedition> findByExpeditionId(Long idExpedition) {
+        List<PaiementExpedition> list = new ArrayList<>();
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT * FROM PAIEMENT_EXPEDITION WHERE id_expedition = ? "
+                             + "ORDER BY date_paiement DESC")) {
+            ps.setLong(1, idExpedition);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur lecture paiements de l'expedition", e);
+        }
+        return list;
+    }
+
+    @Override
+    public void save(PaiementExpedition paiement) {
+        String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant_paye, date_paiement, "
+                + "mode_paiement, reference, enregistre_par) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, paiement.getIdExpedition());
+            ps.setBigDecimal(2, paiement.getMontantPaye());
+            ps.setDate(3, paiement.getDatePaiement() == null ? null
+                    : Date.valueOf(paiement.getDatePaiement()));
+            ps.setString(4, paiement.getModePaiement());
+            ps.setString(5, paiement.getReference());
+            if (paiement.getEnregistrePar() != null) {
+                ps.setLong(6, paiement.getEnregistrePar());
+            } else {
+                ps.setNull(6, Types.BIGINT);
+            }
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur creation paiement", e);
+        }
+    }
+}
