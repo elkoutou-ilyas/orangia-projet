@@ -2,7 +2,6 @@ package com.orangia.dao.impl;
 
 import com.orangia.database.BaseDAO;
 import com.orangia.dao.interfaces.DepenseDAO;
-import com.orangia.exception.DatabaseException;
 import com.orangia.model.Depense;
 
 import java.sql.Connection;
@@ -10,10 +9,12 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
 
@@ -33,19 +34,20 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         d.setModePaiement(rs.getString("mode_paiement"));
         d.setStatut(rs.getString("statut"));
         d.setEnregistrePar((Long) rs.getObject("enregistre_par"));
+        // justificatif : champ du Model present, colonne absente de DEPENSE (migration externe requise)
         return d;
     }
 
     @Override
-    public Depense findById(Long idDepense) {
+    public Optional<Depense> findById(Long idDepense) {
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement("SELECT * FROM DEPENSE WHERE id_depense = ?")) {
             ps.setLong(1, idDepense);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture depense", e);
+            throw new RuntimeException("Erreur lecture depense", e);
         }
     }
 
@@ -59,7 +61,7 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
                 list.add(map(rs));
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture depenses", e);
+            throw new RuntimeException("Erreur lecture depenses", e);
         }
         return list;
     }
@@ -77,7 +79,7 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture depenses de la ferme", e);
+            throw new RuntimeException("Erreur lecture depenses de la ferme", e);
         }
         return list;
     }
@@ -96,23 +98,50 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur lecture depenses par periode", e);
+            throw new RuntimeException("Erreur lecture depenses par periode", e);
         }
         return list;
     }
 
     @Override
-    public void save(Depense depense) {
+    public List<Depense> findByDemandeId(Long idDemande) {
+        List<Depense> list = new ArrayList<>();
+        if (idDemande == null) {
+            return list;
+        }
+        try (Connection c = getConnection();
+                PreparedStatement ps = c.prepareStatement(
+                        "SELECT * FROM DEPENSE WHERE id_demande = ? ORDER BY date_depense DESC")) {
+            ps.setLong(1, idDemande);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lecture depenses par demande", e);
+        }
+        return list;
+    }
+
+    @Override
+    public Depense save(Depense depense) {
         String sql = "INSERT INTO DEPENSE (id_ferme, id_demande, reference, categorie, description, "
                 + "montant, date_depense, mode_paiement, statut, enregistre_par) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, depense);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    depense.setIdDepense(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur creation depense", e);
+            throw new RuntimeException("Erreur creation depense", e);
         }
+        return depense;
     }
 
     @Override
@@ -126,7 +155,7 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
             ps.setLong(11, depense.getIdDepense());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Erreur modification depense", e);
+            throw new RuntimeException("Erreur modification depense", e);
         }
     }
 
@@ -149,5 +178,6 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         } else {
             ps.setNull(10, Types.BIGINT);
         }
+        // justificatif non persiste : colonne absente de DEPENSE
     }
 }
