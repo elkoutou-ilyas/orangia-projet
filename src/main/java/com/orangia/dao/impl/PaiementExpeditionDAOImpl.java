@@ -10,6 +10,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -81,11 +82,11 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
     }
 
     @Override
-    public void save(PaiementExpedition paiement) {
+    public PaiementExpedition save(PaiementExpedition paiement) {
         String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant_paye, date_paiement, "
                 + "mode_paiement, reference, enregistre_par) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, paiement.getIdExpedition());
             ps.setBigDecimal(2, paiement.getMontantPaye());
             ps.setDate(3, paiement.getDatePaiement() == null ? null
@@ -98,8 +99,14 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
                 ps.setNull(6, Types.BIGINT);
             }
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    paiement.setIdPaiement(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur creation paiement", e);
         }
+        return paiement;
     }
 }
