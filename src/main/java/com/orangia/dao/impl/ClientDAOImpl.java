@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -93,16 +94,22 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
     }
 
     @Override
-    public void save(Client client) {
+    public Client save(Client client) {
         String sql = "INSERT INTO CLIENT (code_client, nom_client, telephone, email, adresse, ville, statut) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, client);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    client.setIdClient(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur creation client", e);
         }
+        return client;
     }
 
     @Override

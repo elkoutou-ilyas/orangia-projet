@@ -10,10 +10,12 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
 
@@ -37,12 +39,12 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     }
 
     @Override
-    public Depense findById(Long idDepense) {
+    public Optional<Depense> findById(Long idDepense) {
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement("SELECT * FROM DEPENSE WHERE id_depense = ?")) {
             ps.setLong(1, idDepense);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur lecture depense", e);
@@ -102,17 +104,44 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     }
 
     @Override
-    public void save(Depense depense) {
+    public Depense save(Depense depense) {
         String sql = "INSERT INTO DEPENSE (id_ferme, id_demande, reference, categorie, description, "
                 + "montant, date_depense, mode_paiement, statut, enregistre_par) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, depense);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    depense.setIdDepense(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur creation depense", e);
         }
+        return depense;
+    }
+
+    @Override
+    public List<Depense> findByDemandeId(Long idDemande) {
+        List<Depense> list = new ArrayList<>();
+        if (idDemande == null) {
+            return list;
+        }
+        try (Connection c = getConnection();
+                PreparedStatement ps = c.prepareStatement(
+                        "SELECT * FROM DEPENSE WHERE id_demande = ? ORDER BY date_depense DESC")) {
+            ps.setLong(1, idDemande);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur lecture depenses par demande", e);
+        }
+        return list;
     }
 
     @Override

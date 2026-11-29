@@ -14,6 +14,7 @@ import java.sql.Timestamp;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
 
@@ -33,12 +34,12 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
     }
 
     @Override
-    public Notification findById(Long idNotification) {
+    public Optional<Notification> findById(Long idNotification) {
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement("SELECT * FROM NOTIFICATION WHERE id_notification = ?")) {
             ps.setLong(1, idNotification);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur lecture notification", e);
@@ -100,7 +101,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
     }
 
     @Override
-    public void save(Notification notification) {
+    public Notification save(Notification notification) {
         String sql = "INSERT INTO NOTIFICATION (id_utilisateur, titre, message, type_notification, lu) "
                 + "VALUES (?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
@@ -115,6 +116,7 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
         } catch (SQLException e) {
             throw new DatabaseException("Erreur creation notification", e);
         }
+        return notification;
     }
 
     @Override

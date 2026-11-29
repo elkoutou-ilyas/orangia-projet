@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,17 +104,23 @@ public class DemandeDepenseDAOImpl extends BaseDAO implements DemandeDepenseDAO 
     }
 
     @Override
-    public void save(DemandeDepense demande) {
+    public DemandeDepense save(DemandeDepense demande) {
         String sql = "INSERT INTO DEMANDE_DEPENSE (id_ferme, reference, sujet, categorie, montant_estime, "
                 + "description, justification, statut, cree_par, traitee_par, commentaire_comptable) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql)) {
+                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, demande);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    demande.setIdDemande(keys.getLong(1));
+                }
+            }
         } catch (SQLException e) {
             throw new DatabaseException("Erreur creation demande de depense", e);
         }
+        return demande;
     }
 
     @Override
