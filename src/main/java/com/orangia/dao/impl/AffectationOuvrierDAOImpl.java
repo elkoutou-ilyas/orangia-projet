@@ -21,9 +21,9 @@ public class AffectationOuvrierDAOImpl implements AffectationOuvrierDAO {
 
     private Connection openConnection() throws SQLException {
         return DriverManager.getConnection(
-                DatabaseConfig.URL,
-                DatabaseConfig.USER,
-                DatabaseConfig.PASSWORD
+                DatabaseConfig.getUrl(),
+                DatabaseConfig.getUser(),
+                DatabaseConfig.getPassword()
         );
     }
 

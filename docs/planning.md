@@ -736,7 +736,7 @@ Implémenter les DAO Interfaces et réaliser les opérations d'accès aux donné
 
 La configuration de la base et la connexion JDBC étant déjà préparées, ce Sprint concerne uniquement l'implémentation des accès aux données métier.
 
-## Membre 2 — Authentification et Administration
+## Membre 2 — Authentification et Administration (moncif)
 
 Fichiers :
 
@@ -759,7 +759,7 @@ Responsabilités :
 - Mise à jour du hash du mot de passe et du hash du code alphanumérique.
 - Recherche du Responsable actif d'une ferme.
 
-## Membre 3 — Fermes et parcelles
+## Membre 3 — Fermes et parcelles ( iman & fatin )
 
 Fichiers :
 
@@ -777,7 +777,7 @@ Responsabilités :
 - Désactivation sans perte de l'historique.
 - Vérification des relations entre les entités.
 
-## Membre 4 — Ressources Humaines
+## Membre 4 — Ressources Humaines (fatin & iman )
 
 Fichiers :
 
@@ -805,7 +805,7 @@ Responsabilités :
 - Récupération des salaires.
 - Historique des paiements.
 
-## Membre 5 — Production et Expéditions
+## Membre 5 — Production et Expéditions (idriss & bassma)
 
 Fichiers :
 
@@ -829,7 +829,7 @@ Responsabilités :
 - Conservation des versions d'une expédition révisée.
 - Lecture du stock par ferme via la vue `V_STOCK_FERME`.
 
-## Membre 6 — Comptabilité et services communs
+## Membre 6 — Comptabilité et services communs ( idress & bassma )
 
 Fichiers :
 
@@ -867,7 +867,7 @@ Responsabilités :
 
 # 5. SPRINT 3 — SERVICES, SÉCURITÉ ET RÈGLES MÉTIER
 
-**Durée estimée : 4 à 6 jours**
+**Durée estimée : 3 jours**
 
 ## Objectif
 
@@ -875,7 +875,7 @@ Développer les Services qui contiennent les règles métier et assurent la comm
 
 **Règle fondamentale :** les règles métier et les contrôles de permissions ne doivent jamais être placés uniquement dans les Controllers.
 
-## Membre 2 — Authentification et Administration
+## Membre 2 — Authentification et Administration ( moncif & ilyas )
 
 Fichiers :
 
@@ -955,7 +955,7 @@ Responsabilités :
 **Sauvegarde et restauration**
 - Fonctionnalité optionnelle : elle n'est pas développée dans ce Sprint (voir la section « Optionnel » du Sprint 7). Si le temps manque, elle est reportée en Version 2.0.
 
-## Membre 3 — Fermes et parcelles
+## Membre 3 — Fermes et parcelles ( imane & fatine )
 
 Fichiers :
 
@@ -980,7 +980,7 @@ Responsabilités :
 - Protection de l'historique.
 - Attribution d'un Responsable à une ferme : un Responsable actif n'est associé qu'à une seule ferme, et une ferme n'a qu'un seul Responsable principal actif à la fois (en utilisant les méthodes d'UtilisateurDAO du Membre 2).
 
-## Membre 4 — Ressources Humaines
+## Membre 4 — Ressources Humaines (fatine & imane  )
 
 Fichiers :
 
@@ -988,7 +988,7 @@ Fichiers :
 src/main/java/com/orangia/service/
 ├── OuvrierService.java
 ├── AffectationService.java
-├── TarifService.java
+├── TarifService.java   
 ├── FichePresenceService.java
 ├── PresenceService.java
 ├── CorrectionService.java
@@ -1039,7 +1039,7 @@ Responsabilités :
 
 **Coûts salariaux agrégés :** SalaireService fournit au Comptable les coûts salariaux agrégés par période et par ferme, sans donner accès aux dossiers individuels RH ni aux paiements de salaires.
 
-## Membre 5 — Production et Expéditions
+## Membre 5 — Production et Expéditions ( bassma & idriss )
 
 Fichiers :
 
@@ -1105,7 +1105,7 @@ Stock disponible = Récoltes valides − Quantités physiques des expéditions c
 
 **Important :** le Responsable gère les opérations de sa propre ferme. Le Comptable intervient sur la confirmation et les informations financières selon ses permissions.
 
-## Membre 6 — Comptabilité et services communs
+## Membre 6 — Comptabilité et services communs (idriss & bassma )
 
 Fichiers :
 

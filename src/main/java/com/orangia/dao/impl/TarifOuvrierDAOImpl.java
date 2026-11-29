@@ -21,9 +21,9 @@ public class TarifOuvrierDAOImpl implements TarifOuvrierDAO {
 
     private Connection openConnection() throws SQLException {
         return DriverManager.getConnection(
-                DatabaseConfig.URL,
-                DatabaseConfig.USER,
-                DatabaseConfig.PASSWORD
+                DatabaseConfig.getUrl(),
+                DatabaseConfig.getUser(),
+                DatabaseConfig.getPassword()
         );
     }
 
