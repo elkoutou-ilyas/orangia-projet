@@ -9,6 +9,10 @@ public class Ouvrier {
     private String codeOuvrier;
     private String nom;
     private String prenom;
+    private String cin;
+    private LocalDate dateNaissance;
+    private String poste;
+    private String typeContrat;
     private String telephone;
     private String adresse;
     private LocalDate dateEmbauche;
@@ -19,12 +23,17 @@ public class Ouvrier {
     }
 
     public Ouvrier(Long idOuvrier, String codeOuvrier, String nom, String prenom,
+                   String cin, LocalDate dateNaissance, String poste, String typeContrat,
                    String telephone, String adresse, LocalDate dateEmbauche,
                    String categorieOuvrier, String statut) {
         this.idOuvrier = idOuvrier;
         this.codeOuvrier = codeOuvrier;
         this.nom = nom;
         this.prenom = prenom;
+        this.cin = cin;
+        this.dateNaissance = dateNaissance;
+        this.poste = poste;
+        this.typeContrat = typeContrat;
         this.telephone = telephone;
         this.adresse = adresse;
         this.dateEmbauche = dateEmbauche;
@@ -62,6 +71,38 @@ public class Ouvrier {
 
     public void setPrenom(String prenom) {
         this.prenom = prenom;
+    }
+
+    public String getCin() {
+        return cin;
+    }
+
+    public void setCin(String cin) {
+        this.cin = cin;
+    }
+
+    public LocalDate getDateNaissance() {
+        return dateNaissance;
+    }
+
+    public void setDateNaissance(LocalDate dateNaissance) {
+        this.dateNaissance = dateNaissance;
+    }
+
+    public String getPoste() {
+        return poste;
+    }
+
+    public void setPoste(String poste) {
+        this.poste = poste;
+    }
+
+    public String getTypeContrat() {
+        return typeContrat;
+    }
+
+    public void setTypeContrat(String typeContrat) {
+        this.typeContrat = typeContrat;
     }
 
     public String getTelephone() {

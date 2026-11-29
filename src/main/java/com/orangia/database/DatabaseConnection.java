@@ -12,9 +12,9 @@ public final class DatabaseConnection {
     public static Connection getConnection() throws SQLException {
 
         return DriverManager.getConnection(
-                DatabaseConfig.URL,
-                DatabaseConfig.USER,
-                DatabaseConfig.PASSWORD
+                DatabaseConfig.getUrl(),
+                DatabaseConfig.getUser(),
+                DatabaseConfig.getPassword()
         );
     }
 }
