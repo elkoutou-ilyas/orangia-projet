@@ -1,0 +1,80 @@
+package com.orangia.service;
+
+import com.orangia.dao.interfaces.DemandeCorrectionDAO;
+import com.orangia.dao.interfaces.PresenceDAO;
+import com.orangia.exception.BusinessException;
+import com.orangia.model.DemandeCorrection;
+import com.orangia.model.Presence;
+
+import java.util.List;
+import java.util.Objects;
+
+public class CorrectionService {
+
+    private final DemandeCorrectionDAO demandeCorrectionDAO;
+    private final PresenceDAO presenceDAO;
+
+    public CorrectionService(DemandeCorrectionDAO demandeCorrectionDAO, PresenceDAO presenceDAO) {
+        this.demandeCorrectionDAO = Objects.requireNonNull(demandeCorrectionDAO);
+        this.presenceDAO = Objects.requireNonNull(presenceDAO);
+    }
+
+    public DemandeCorrection soumettreDemande(DemandeCorrection demande) {
+        Objects.requireNonNull(demande, "La demande de correction ne peut pas être nulle.");
+        if (demande.getIdPresence() == null) {
+            throw new BusinessException("La présence concernée est obligatoire.");
+        }
+        presenceDAO.findById(demande.getIdPresence())
+                .orElseThrow(() -> new BusinessException("Présence introuvable : " + demande.getIdPresence()));
+
+        if (demande.getMotif() == null || demande.getMotif().trim().isEmpty()) {
+            throw new BusinessException("Le motif de la demande de correction est obligatoire.");
+        }
+
+        if (demande.getStatut() == null || demande.getStatut().isBlank()) {
+            demande.setStatut("EN_ATTENTE");
+        }
+        return demandeCorrectionDAO.save(demande);
+    }
+
+    public void approuverDemande(Long idDemande, Long traiteePar, String commentaireRh) {
+        DemandeCorrection demande = getDemandeOrThrow(idDemande);
+        if (!"EN_ATTENTE".equalsIgnoreCase(demande.getStatut())) {
+            throw new BusinessException("Cette demande a déjà été traitée.");
+        }
+
+        presenceDAO.findById(demande.getIdPresence())
+                .orElseThrow(() -> new BusinessException("Présence introuvable : " + demande.getIdPresence()));
+
+        demande.setTraiteePar(traiteePar);
+        if (commentaireRh != null) {
+            demande.setCommentaireRh(commentaireRh);
+        }
+        demande.setStatut("APPROUVEE");
+        demandeCorrectionDAO.update(demande);
+    }
+
+    public void rejeterDemande(Long idDemande, Long traiteePar, String commentaireRh) {
+        DemandeCorrection demande = getDemandeOrThrow(idDemande);
+        if (!"EN_ATTENTE".equalsIgnoreCase(demande.getStatut())) {
+            throw new BusinessException("Cette demande a déjà été traitée.");
+        }
+
+        demande.setTraiteePar(traiteePar);
+        demande.setCommentaireRh(commentaireRh);
+        demande.setStatut("REJETEE");
+        demandeCorrectionDAO.update(demande);
+    }
+
+    public List<DemandeCorrection> listerToutes() {
+        return demandeCorrectionDAO.findAll();
+    }
+
+    private DemandeCorrection getDemandeOrThrow(Long idDemande) {
+        if (idDemande == null) {
+            throw new BusinessException("L'identifiant de la demande est obligatoire.");
+        }
+        return demandeCorrectionDAO.findById(idDemande)
+                .orElseThrow(() -> new BusinessException("Demande de correction introuvable : " + idDemande));
+    }
+}
