@@ -1,6 +1,7 @@
 package com.orangia.dao.interfaces;
 
 import com.orangia.model.Utilisateur;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -125,4 +126,47 @@ public interface UtilisateurDAO {
             Long idUtilisateur,
             OffsetDateTime derniereConnexion
     ) throws SQLException;
+
+    default Utilisateur save(Utilisateur utilisateur, Connection connection) throws SQLException {
+        return save(utilisateur);
+    }
+
+    default void update(Utilisateur utilisateur, Connection connection) throws SQLException {
+        update(utilisateur);
+    }
+
+    default void deactivate(Long idUtilisateur, Connection connection) throws SQLException {
+        deactivate(idUtilisateur);
+    }
+
+    default void activate(Long idUtilisateur, Connection connection) throws SQLException {
+        activate(idUtilisateur);
+    }
+
+    default void updateStatut(Long idUtilisateur, String statut, Connection connection)
+            throws SQLException {
+        if ("ACTIF".equals(statut)) {
+            activate(idUtilisateur, connection);
+        } else {
+            deactivate(idUtilisateur, connection);
+        }
+    }
+
+    default void updatePasswordHash(Long idUtilisateur, String motDePasseHash, Connection connection)
+            throws SQLException {
+        updatePasswordHash(idUtilisateur, motDePasseHash);
+    }
+
+    default void updateCodeAccesHash(Long idUtilisateur, String codeAccesHash, Connection connection)
+            throws SQLException {
+        updateCodeAccesHash(idUtilisateur, codeAccesHash);
+    }
+
+    default void updateDerniereConnexion(
+            Long idUtilisateur,
+            OffsetDateTime derniereConnexion,
+            Connection connection
+    ) throws SQLException {
+        updateDerniereConnexion(idUtilisateur, derniereConnexion);
+    }
 }

@@ -22,28 +22,12 @@ import java.util.Locale;
  * <p>Le journal est {@code append-only} : seules l'écriture et la consultation sont
  * exposées. Aucune méthode de modification ou de suppression n'est ajoutée.</p>
  *
- * <p>Le Model {@link JournalAction} contient cinq champs absents du schéma actuel :
- * {@code module}, {@code anciennes_valeurs}, {@code nouvelles_valeurs},
- * {@code resultat} et {@code motif}. Aucune migration n'est réalisée ici : le mapping
- * est conservé intégralement dans le code et l'évolution SQL nécessaire est
- * documentée dans le rapport final.</p>
- *
- * <p>Évolution SQL à prévoir ultérieurement, sans modification des migrations
- * existantes :</p>
- * <pre>
- * ALTER TABLE JOURNAL_ACTION
- *     ADD COLUMN module VARCHAR(100),
- *     ADD COLUMN anciennes_valeurs TEXT,
- *     ADD COLUMN nouvelles_valeurs TEXT,
- *     ADD COLUMN resultat VARCHAR(20),
- *     ADD COLUMN motif TEXT;
- * </pre>
- *
- * <p>Convention de période : {@code findByDateRange} applique l'intervalle
- * semi-ouvert {@code [debut, fin[} décrit par l'interface. Une borne {@code null}
- * est traitée comme « non filtrée ».</p>
+ * <p>Sécurité : les requêtes de lecture ne sélectionnent jamais
+ * {@code mot_de_passe_hash} ni {@code code_acces_hash}.</p>
  */
 public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
+
+    private static final int DEFAULT_SEARCH_LIMIT = 200;
 
     private static final String SELECT_JOURNAL =
             "SELECT j.id_action AS j_id_action, " +
@@ -55,23 +39,18 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
             "j.id_operation AS j_id_operation, " +
             "j.description AS j_description, " +
             "j.date_action AS j_date_action, " +
-            "j.anciennes_valeurs AS j_anciennes_valeurs, " +
-            "j.nouvelles_valeurs AS j_nouvelles_valeurs, " +
+            "j.anciennes_valeurs::text AS j_anciennes_valeurs, " +
+            "j.nouvelles_valeurs::text AS j_nouvelles_valeurs, " +
             "j.resultat AS j_resultat, " +
             "j.motif AS j_motif, " +
+            "j.identifiant_tente AS j_identifiant_tente, " +
             "u.id_utilisateur AS u_id_utilisateur, " +
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
             "u.identifiant AS u_identifiant, " +
-            "u.mot_de_passe AS u_mot_de_passe, " +
-            "u.code_acces_hash AS u_code_acces_hash, " +
             "u.nom AS u_nom, " +
             "u.prenom AS u_prenom, " +
-            "u.telephone AS u_telephone, " +
-            "u.email AS u_email, " +
-            "u.statut AS u_statut, " +
-            "u.date_creation AS u_date_creation, " +
-            "u.derniere_connexion AS u_derniere_connexion " +
+            "u.statut AS u_statut " +
             "FROM JOURNAL_ACTION j " +
             "LEFT JOIN UTILISATEUR u ON u.id_utilisateur = j.id_utilisateur " +
             "LEFT JOIN ROLE r ON r.id_role = u.id_role ";
@@ -88,27 +67,31 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
     private static final String INSERT_JOURNAL_AVEC_DATE =
             "INSERT INTO JOURNAL_ACTION " +
             "(id_utilisateur, id_ferme, action, module, type_operation, id_operation, " +
-            "description, date_action, anciennes_valeurs, nouvelles_valeurs, resultat, motif) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "description, date_action, anciennes_valeurs, nouvelles_valeurs, resultat, motif, identifiant_tente) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?, ?, ?) " +
             "RETURNING id_action";
 
     private static final String INSERT_JOURNAL_SANS_DATE =
             "INSERT INTO JOURNAL_ACTION " +
             "(id_utilisateur, id_ferme, action, module, type_operation, id_operation, " +
-            "description, anciennes_valeurs, nouvelles_valeurs, resultat, motif) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "description, anciennes_valeurs, nouvelles_valeurs, resultat, motif, identifiant_tente) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?, ?, ?) " +
             "RETURNING id_action";
 
     @Override
     public JournalAction save(JournalAction journalAction) throws SQLException {
+        try (Connection connexion = getConnection()) {
+            return save(journalAction, connexion);
+        }
+    }
+
+    @Override
+    public JournalAction save(JournalAction journalAction, Connection connexion) throws SQLException {
         boolean avecDate = journalAction.getDateAction() != null;
         String sql = avecDate ? INSERT_JOURNAL_AVEC_DATE : INSERT_JOURNAL_SANS_DATE;
 
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(sql)) {
-
-            int position = 1;
-            position = binderValeurs(statement, journalAction, position, avecDate);
+        try (PreparedStatement statement = connexion.prepareStatement(sql)) {
+            binderValeurs(statement, journalAction, 1, avecDate);
 
             try (ResultSet resultat = statement.executeQuery()) {
                 if (resultat.next()) {
@@ -160,30 +143,82 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
             OffsetDateTime debut,
             OffsetDateTime fin
     ) throws SQLException {
+        return search(null, null, null, null, null, debut, fin, Integer.MAX_VALUE);
+    }
+
+    @Override
+    public List<JournalAction> search(
+            Long idUtilisateur,
+            String module,
+            String typeOperation,
+            Long idOperation,
+            Long idFerme,
+            OffsetDateTime debut,
+            OffsetDateTime fin,
+            int limit
+    ) throws SQLException {
 
         StringBuilder sql = new StringBuilder(SELECT_JOURNAL);
-        List<OffsetDateTime> bornes = new ArrayList<>();
+        List<String> clauses = new ArrayList<>();
+        List<Object> params = new ArrayList<>();
 
+        if (idUtilisateur != null) {
+            clauses.add("j.id_utilisateur = ?");
+            params.add(idUtilisateur);
+        }
+        if (module != null && !module.isBlank()) {
+            clauses.add("j.module = ?");
+            params.add(module.trim());
+        }
+        if (typeOperation != null && !typeOperation.isBlank()) {
+            clauses.add("j.type_operation = ?");
+            params.add(typeOperation.trim());
+        }
+        if (idOperation != null) {
+            clauses.add("j.id_operation = ?");
+            params.add(idOperation);
+        }
+        if (idFerme != null) {
+            clauses.add("j.id_ferme = ?");
+            params.add(idFerme);
+        }
         if (debut != null) {
-            sql.append("WHERE j.date_action >= ? ");
-            bornes.add(debut);
+            clauses.add("j.date_action >= ?");
+            params.add(debut);
+        }
+        if (fin != null) {
+            clauses.add("j.date_action < ?");
+            params.add(fin);
         }
 
-        if (fin != null) {
-            sql.append(bornes.isEmpty() ? "WHERE " : "AND ");
-            sql.append("j.date_action < ? ");
-            bornes.add(fin);
+        if (!clauses.isEmpty()) {
+            sql.append("WHERE ").append(String.join(" AND ", clauses)).append(" ");
         }
 
         sql.append(TRI_HISTORIQUE);
 
-        List<JournalAction> actions = new ArrayList<>();
+        int effectiveLimit = limit <= 0 ? DEFAULT_SEARCH_LIMIT : limit;
+        if (effectiveLimit < Integer.MAX_VALUE) {
+            sql.append(" LIMIT ?");
+            params.add(effectiveLimit);
+        }
 
+        List<JournalAction> actions = new ArrayList<>();
         try (Connection connexion = getConnection();
              PreparedStatement statement = connexion.prepareStatement(sql.toString())) {
 
-            for (int index = 0; index < bornes.size(); index++) {
-                setNullableOffsetDateTime(statement, index + 1, bornes.get(index));
+            for (int i = 0; i < params.size(); i++) {
+                Object val = params.get(i);
+                int idx = i + 1;
+                if (val instanceof Long l) {
+                    statement.setLong(idx, l);
+                } else if (val instanceof Integer n) {
+                    statement.setInt(idx, n);
+                } else if (val instanceof OffsetDateTime dt) {
+                    statement.setObject(idx, dt);
+                } else {
+                    statement.setString(idx, val.toString());
+                }
             }
 
             try (ResultSet resultat = statement.executeQuery()) {
@@ -196,7 +231,7 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         return actions;
     }
 
-    private static int binderValeurs(
+    private static void binderValeurs(
             PreparedStatement statement,
             JournalAction journalAction,
             int positionDepart,
@@ -219,16 +254,15 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         setNullableString(statement, position++, journalAction.getAnciennesValeurs());
         setNullableString(statement, position++, journalAction.getNouvellesValeurs());
         setNullableString(statement, position++, journalAction.getResultat());
-        setNullableString(statement, position, journalAction.getMotif());
-
-        return position;
+        setNullableString(statement, position++, journalAction.getMotif());
+        setNullableString(statement, position, journalAction.getIdentifiantTente());
     }
 
     private static JournalAction mapJournalAction(ResultSet resultat) throws SQLException {
         JournalAction journalAction = new JournalAction();
 
         journalAction.setIdAction(resultat.getObject("j_id_action", Long.class));
-        journalAction.setUtilisateur(mapUtilisateur(resultat, "u_"));
+        journalAction.setUtilisateur(mapUtilisateurSansSecrets(resultat, "u_"));
         journalAction.setAction(resultat.getString("j_action"));
         journalAction.setModule(resultat.getString("j_module"));
         journalAction.setTypeOperation(resultat.getString("j_type_operation"));
@@ -242,11 +276,12 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         journalAction.setNouvellesValeurs(resultat.getString("j_nouvelles_valeurs"));
         journalAction.setResultat(resultat.getString("j_resultat"));
         journalAction.setMotif(resultat.getString("j_motif"));
+        journalAction.setIdentifiantTente(resultat.getString("j_identifiant_tente"));
 
         return journalAction;
     }
 
-    private static Utilisateur mapUtilisateur(ResultSet resultat, String prefixe)
+    private static Utilisateur mapUtilisateurSansSecrets(ResultSet resultat, String prefixe)
             throws SQLException {
 
         Long id = resultat.getObject(prefixe + "id_utilisateur", Long.class);
@@ -259,19 +294,9 @@ public class JournalActionDAOImpl extends BaseDAO implements JournalActionDAO {
         utilisateur.setRole(mapRole(resultat.getString("r_nom_role")));
         utilisateur.setIdFerme(resultat.getObject(prefixe + "id_ferme", Long.class));
         utilisateur.setIdentifiant(resultat.getString(prefixe + "identifiant"));
-        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe"));
-        utilisateur.setCodeAccesHash(resultat.getString(prefixe + "code_acces_hash"));
         utilisateur.setNom(resultat.getString(prefixe + "nom"));
         utilisateur.setPrenom(resultat.getString(prefixe + "prenom"));
-        utilisateur.setTelephone(resultat.getString(prefixe + "telephone"));
-        utilisateur.setEmail(resultat.getString(prefixe + "email"));
         utilisateur.setStatut(resultat.getString(prefixe + "statut"));
-        utilisateur.setDateCreation(
-                resultat.getObject(prefixe + "date_creation", OffsetDateTime.class)
-        );
-        utilisateur.setDerniereConnexion(
-                resultat.getObject(prefixe + "derniere_connexion", OffsetDateTime.class)
-        );
 
         return utilisateur;
     }

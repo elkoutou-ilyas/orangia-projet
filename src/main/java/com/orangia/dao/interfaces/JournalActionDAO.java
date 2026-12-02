@@ -2,6 +2,7 @@ package com.orangia.dao.interfaces;
 
 import com.orangia.model.JournalAction;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -16,44 +17,54 @@ public interface JournalActionDAO {
 
     /**
      * Enregistre une nouvelle entrée dans le journal.
-     *
-     * @param journalAction entrée à enregistrer
-     * @return l'entrée créée avec son identifiant généré par la base
-     * @throws SQLException si une erreur d'accès à la base survient
      */
     JournalAction save(JournalAction journalAction) throws SQLException;
 
     /**
+     * Enregistre une nouvelle entrée dans le journal sur une connexion transactionnelle partagée.
+     */
+    default JournalAction save(JournalAction journalAction, Connection connection) throws SQLException {
+        return save(journalAction);
+    }
+
+    /**
      * Retourne toutes les entrées du journal.
-     *
-     * @return la liste des entrées, vide si le journal est vide
-     * @throws SQLException si une erreur d'accès à la base survient
      */
     List<JournalAction> findAll() throws SQLException;
 
     /**
      * Recherche les entrées associées à un utilisateur.
-     *
-     * @param idUtilisateur identifiant de l'utilisateur concerné
-     * @return la liste des entrées correspondantes, vide si aucune
-     * @throws SQLException si une erreur d'accès à la base survient
      */
     List<JournalAction> findByUtilisateur(Long idUtilisateur) throws SQLException;
 
     /**
-     * Recherche les entrées dont la date appartient à un intervalle semi-ouvert.
-     *
-     * <p>Convention retenue : {@code debut} est inclus et {@code fin} est exclu,
-     * soit l'intervalle {@code [debut, fin[}. Cette convention évite les
-     * chevauchements entre deux périodes consécutives.</p>
-     *
-     * @param debut borne inférieure incluse
-     * @param fin   borne supérieure exclue
-     * @return la liste des entrées correspondantes, vide si aucune
-     * @throws SQLException si une erreur d'accès à la base survient
+     * Recherche les entrées dont la date appartient à un intervalle semi-ouvert {@code [debut, fin[}.
      */
     List<JournalAction> findByDateRange(
             OffsetDateTime debut,
             OffsetDateTime fin
+    ) throws SQLException;
+
+    /**
+     * Recherche multi-critères en lecture seule pour l'audit.
+     *
+     * @param idUtilisateur filtre utilisateur (nullable)
+     * @param module        filtre module (nullable)
+     * @param typeOperation filtre entité / type d'opération (nullable)
+     * @param idOperation   filtre identifiant de l'entité (nullable)
+     * @param idFerme       filtre ferme (nullable)
+     * @param debut         borne inférieure incluse (nullable)
+     * @param fin           borne supérieure exclue (nullable)
+     * @param limit         nombre maximal de résultats ({@code <= 0} pour défaut)
+     */
+    List<JournalAction> search(
+            Long idUtilisateur,
+            String module,
+            String typeOperation,
+            Long idOperation,
+            Long idFerme,
+            OffsetDateTime debut,
+            OffsetDateTime fin,
+            int limit
     ) throws SQLException;
 }
