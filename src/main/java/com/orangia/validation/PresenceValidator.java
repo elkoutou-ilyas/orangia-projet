@@ -1,0 +1,49 @@
+package com.orangia.validation;
+
+import com.orangia.exception.BusinessException;
+import com.orangia.model.Presence;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Objects;
+
+public class PresenceValidator {
+
+    public void validatePresence(Presence presence) {
+        Objects.requireNonNull(presence, "La présence ne peut pas être nulle.");
+
+        if (presence.getIdFiche() == null || presence.getIdFiche() <= 0) {
+            throw new BusinessException("La fiche de présence associée est obligatoire.");
+        }
+        if (presence.getIdOuvrier() == null || presence.getIdOuvrier() <= 0) {
+            throw new BusinessException("L'ouvrier est obligatoire pour enregistrer une présence.");
+        }
+        if (presence.getDatePresence() == null) {
+            throw new BusinessException("La date de présence est obligatoire.");
+        }
+        if (presence.getDatePresence().isAfter(LocalDate.now())) {
+            throw new BusinessException("La date de présence ne peut pas être dans le futur.");
+        }
+        if (presence.getStatutPresence() == null || presence.getStatutPresence().trim().isEmpty()) {
+            throw new BusinessException("Le statut de présence est obligatoire.");
+        }
+
+        validateTimeRange(presence.getHeureArrivee(), presence.getHeureDepart(), "arrivée / départ");
+        validateTimeRange(presence.getHeureDebutAppliquee(), presence.getHeureFinAppliquee(), "début / fin appliquée");
+    }
+
+    public void validatePeriod(LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut == null || dateFin == null) {
+            throw new BusinessException("Les dates de début et de fin sont obligatoires.");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new BusinessException("La date de fin doit être postérieure ou égale à la date de début.");
+        }
+    }
+
+    private void validateTimeRange(LocalTime start, LocalTime end, String label) {
+        if (start != null && end != null && end.isBefore(start)) {
+            throw new BusinessException("L'heure de fin est antérieure à l'heure de début (" + label + ").");
+        }
+    }
+}
