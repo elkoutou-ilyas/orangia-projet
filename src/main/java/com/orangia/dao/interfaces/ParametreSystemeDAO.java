@@ -1,6 +1,7 @@
 package com.orangia.dao.interfaces;
 
 import com.orangia.model.ParametreSysteme;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -59,4 +60,13 @@ public interface ParametreSystemeDAO {
      * @throws SQLException si une erreur d'accès à la base survient
      */
     void update(ParametreSysteme parametre) throws SQLException;
+
+    default ParametreSysteme save(ParametreSysteme parametre, Connection connection)
+            throws SQLException {
+        return save(parametre);
+    }
+
+    default void update(ParametreSysteme parametre, Connection connection) throws SQLException {
+        update(parametre);
+    }
 }
