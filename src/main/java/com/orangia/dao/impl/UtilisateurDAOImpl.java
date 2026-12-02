@@ -19,37 +19,21 @@ import java.util.Optional;
 /**
  * Implémentation JDBC de {@link UtilisateurDAO}.
  *
- * <p>Toutes les opérations sont paramétrées et utilisent {@code try-with-resources}.
- * Aucune règle métier, aucun contrôle de permission et aucune journalisation ne sont
- * réalisés ici : ces responsabilités appartiennent à la couche Service.</p>
- *
- * <p>Mapping assumé à partir du Planning v3.4 et du schéma existant :</p>
- * <ul>
- *     <li>{@code Utilisateur.motDePasseHash} ↔ {@code UTILISATEUR.mot_de_passe}
- *         (le nom de colonne historique est conservé, aucune migration SQL n'est faite ici) ;</li>
- *     <li>{@code Utilisateur.role} ↔ {@code UTILISATEUR.id_role} + {@code ROLE.nom_role} ;</li>
- *     <li>{@code ACTIF} / {@code INACTIF} sont les valeurs utilisées pour
- *         {@link #activate(Long)} et {@link #deactivate(Long)} ; la documentation
- *         fonctionnelle ne les énumère pas explicitement, seul {@code ACTIF} apparaît
- *         dans les données initiales.</li>
- * </ul>
- *
- * <p>Remarque de compatibilité : le Planning v3.4 nomme le rôle administrateur
- * {@code ADMIN}, tandis que {@link Role}, le schéma et les données initiales utilisent
- * {@code ADMINISTRATEUR}. Le mapping accepte les deux libellés en lecture et écrit
- * systématiquement la valeur de l'enum Java.</p>
+ * <p>Alignée sur {@code 001_schema.sql} (V002) : colonne {@code mot_de_passe_hash}
+ * et statuts autorisés {@code ACTIF}, {@code DESACTIVE}, {@code SUSPENDU}.</p>
  */
 public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
-    private static final String STATUT_ACTIF = "ACTIF";
-    private static final String STATUT_INACTIF = "INACTIF";
+    public static final String STATUT_ACTIF = "ACTIF";
+    public static final String STATUT_DESACTIVE = "DESACTIVE";
+    public static final String STATUT_SUSPENDU = "SUSPENDU";
 
     private static final String SELECT_UTILISATEUR =
             "SELECT u.id_utilisateur AS u_id_utilisateur, " +
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
             "u.identifiant AS u_identifiant, " +
-            "u.mot_de_passe AS u_mot_de_passe, " +
+            "u.mot_de_passe_hash AS u_mot_de_passe_hash, " +
             "u.code_acces_hash AS u_code_acces_hash, " +
             "u.nom AS u_nom, " +
             "u.prenom AS u_prenom, " +
@@ -78,17 +62,18 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     private static final String INSERT_UTILISATEUR =
             "INSERT INTO UTILISATEUR " +
-            "(id_role, id_ferme, identifiant, mot_de_passe, code_acces_hash, " +
+            "(id_role, id_ferme, identifiant, mot_de_passe_hash, code_acces_hash, " +
             "nom, prenom, telephone, email, statut, derniere_connexion) " +
             "VALUES ((SELECT id_role FROM ROLE WHERE nom_role = ?), " +
             "?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-            "RETURNING id_utilisateur";
+            "RETURNING id_utilisateur, date_creation";
 
     private static final String UPDATE_UTILISATEUR =
             "UPDATE UTILISATEUR SET " +
             "identifiant = ?, " +
             "id_role = (SELECT id_role FROM ROLE WHERE nom_role = ?), " +
             "id_ferme = ?, " +
+            "code_acces_hash = ?, " +
             "nom = ?, " +
             "prenom = ?, " +
             "telephone = ?, " +
@@ -100,7 +85,7 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
             "UPDATE UTILISATEUR SET statut = ? WHERE id_utilisateur = ?";
 
     private static final String UPDATE_MOT_DE_PASSE =
-            "UPDATE UTILISATEUR SET mot_de_passe = ? WHERE id_utilisateur = ?";
+            "UPDATE UTILISATEUR SET mot_de_passe_hash = ? WHERE id_utilisateur = ?";
 
     private static final String UPDATE_CODE_ACCES =
             "UPDATE UTILISATEUR SET code_acces_hash = ? WHERE id_utilisateur = ?";
@@ -161,8 +146,14 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public Utilisateur save(Utilisateur utilisateur) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(INSERT_UTILISATEUR)) {
+        try (Connection connexion = getConnection()) {
+            return save(utilisateur, connexion);
+        }
+    }
+
+    @Override
+    public Utilisateur save(Utilisateur utilisateur, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(INSERT_UTILISATEUR)) {
 
             int parametre = 1;
             statement.setString(parametre++, nomRole(utilisateur.getRole()));
@@ -180,6 +171,8 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
             try (ResultSet resultat = statement.executeQuery()) {
                 if (resultat.next()) {
                     utilisateur.setIdUtilisateur(resultat.getLong("id_utilisateur"));
+                    utilisateur.setDateCreation(
+                            resultat.getObject("date_creation", OffsetDateTime.class));
                 }
             }
         }
@@ -189,13 +182,20 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public void update(Utilisateur utilisateur) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_UTILISATEUR)) {
+        try (Connection connexion = getConnection()) {
+            update(utilisateur, connexion);
+        }
+    }
+
+    @Override
+    public void update(Utilisateur utilisateur, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_UTILISATEUR)) {
 
             int parametre = 1;
             statement.setString(parametre++, utilisateur.getIdentifiant());
             statement.setString(parametre++, nomRole(utilisateur.getRole()));
             setNullableLong(statement, parametre++, utilisateur.getIdFerme());
+            setNullableString(statement, parametre++, utilisateur.getCodeAccesHash());
             statement.setString(parametre++, utilisateur.getNom());
             statement.setString(parametre++, utilisateur.getPrenom());
             setNullableString(statement, parametre++, utilisateur.getTelephone());
@@ -209,19 +209,49 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public void deactivate(Long idUtilisateur) throws SQLException {
-        updateStatut(idUtilisateur, STATUT_INACTIF);
+        try (Connection connexion = getConnection()) {
+            deactivate(idUtilisateur, connexion);
+        }
+    }
+
+    @Override
+    public void deactivate(Long idUtilisateur, Connection connexion) throws SQLException {
+        updateStatut(idUtilisateur, STATUT_DESACTIVE, connexion);
     }
 
     @Override
     public void activate(Long idUtilisateur) throws SQLException {
-        updateStatut(idUtilisateur, STATUT_ACTIF);
+        try (Connection connexion = getConnection()) {
+            activate(idUtilisateur, connexion);
+        }
+    }
+
+    @Override
+    public void activate(Long idUtilisateur, Connection connexion) throws SQLException {
+        updateStatut(idUtilisateur, STATUT_ACTIF, connexion);
+    }
+
+    @Override
+    public void updateStatut(Long idUtilisateur, String statut, Connection connexion)
+            throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_STATUT)) {
+            statement.setString(1, statut);
+            setNullableLong(statement, 2, idUtilisateur);
+            statement.executeUpdate();
+        }
     }
 
     @Override
     public void updatePasswordHash(Long idUtilisateur, String motDePasseHash) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_MOT_DE_PASSE)) {
+        try (Connection connexion = getConnection()) {
+            updatePasswordHash(idUtilisateur, motDePasseHash, connexion);
+        }
+    }
 
+    @Override
+    public void updatePasswordHash(Long idUtilisateur, String motDePasseHash, Connection connexion)
+            throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_MOT_DE_PASSE)) {
             statement.setString(1, motDePasseHash);
             setNullableLong(statement, 2, idUtilisateur);
             statement.executeUpdate();
@@ -230,9 +260,15 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public void updateCodeAccesHash(Long idUtilisateur, String codeAccesHash) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_CODE_ACCES)) {
+        try (Connection connexion = getConnection()) {
+            updateCodeAccesHash(idUtilisateur, codeAccesHash, connexion);
+        }
+    }
 
+    @Override
+    public void updateCodeAccesHash(Long idUtilisateur, String codeAccesHash, Connection connexion)
+            throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_CODE_ACCES)) {
             setNullableString(statement, 1, codeAccesHash);
             setNullableLong(statement, 2, idUtilisateur);
             statement.executeUpdate();
@@ -273,20 +309,19 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
             Long idUtilisateur,
             OffsetDateTime derniereConnexion
     ) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_DERNIERE_CONNEXION)) {
-
-            setNullableOffsetDateTime(statement, 1, derniereConnexion);
-            setNullableLong(statement, 2, idUtilisateur);
-            statement.executeUpdate();
+        try (Connection connexion = getConnection()) {
+            updateDerniereConnexion(idUtilisateur, derniereConnexion, connexion);
         }
     }
 
-    private void updateStatut(Long idUtilisateur, String statut) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_STATUT)) {
-
-            statement.setString(1, statut);
+    @Override
+    public void updateDerniereConnexion(
+            Long idUtilisateur,
+            OffsetDateTime derniereConnexion,
+            Connection connexion
+    ) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_DERNIERE_CONNEXION)) {
+            setNullableOffsetDateTime(statement, 1, derniereConnexion);
             setNullableLong(statement, 2, idUtilisateur);
             statement.executeUpdate();
         }
@@ -305,7 +340,7 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
         utilisateur.setRole(mapRole(resultat.getString("r_nom_role")));
         utilisateur.setIdFerme(resultat.getObject(prefixe + "id_ferme", Long.class));
         utilisateur.setIdentifiant(resultat.getString(prefixe + "identifiant"));
-        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe"));
+        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe_hash"));
         utilisateur.setCodeAccesHash(resultat.getString(prefixe + "code_acces_hash"));
         utilisateur.setNom(resultat.getString(prefixe + "nom"));
         utilisateur.setPrenom(resultat.getString(prefixe + "prenom"));
