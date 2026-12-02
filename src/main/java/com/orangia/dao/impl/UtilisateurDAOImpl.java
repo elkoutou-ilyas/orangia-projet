@@ -23,21 +23,17 @@ import java.util.Optional;
  * Aucune règle métier, aucun contrôle de permission et aucune journalisation ne sont
  * réalisés ici : ces responsabilités appartiennent à la couche Service.</p>
  *
- * <p>Mapping assumé à partir du Planning v3.4 et du schéma existant :</p>
+ * <p>Mapping basé sur le schéma SQL final (migrations V001-V002+) :</p>
  * <ul>
- *     <li>{@code Utilisateur.motDePasseHash} ↔ {@code UTILISATEUR.mot_de_passe}
- *         (le nom de colonne historique est conservé, aucune migration SQL n'est faite ici) ;</li>
+ *     <li>{@code Utilisateur.motDePasseHash} ↔ {@code UTILISATEUR.mot_de_passe_hash} ;</li>
  *     <li>{@code Utilisateur.role} ↔ {@code UTILISATEUR.id_role} + {@code ROLE.nom_role} ;</li>
- *     <li>{@code ACTIF} / {@code INACTIF} sont les valeurs utilisées pour
- *         {@link #activate(Long)} et {@link #deactivate(Long)} ; la documentation
- *         fonctionnelle ne les énumère pas explicitement, seul {@code ACTIF} apparaît
- *         dans les données initiales.</li>
+ *     <li>{@code ACTIF} / {@code INACTIF} sont utilisés par {@link #activate(Long)} et
+ *         {@link #deactivate(Long)}, en cohérence avec les valeurs de statut du schéma.</li>
  * </ul>
  *
- * <p>Remarque de compatibilité : le Planning v3.4 nomme le rôle administrateur
- * {@code ADMIN}, tandis que {@link Role}, le schéma et les données initiales utilisent
- * {@code ADMINISTRATEUR}. Le mapping accepte les deux libellés en lecture et écrit
- * systématiquement la valeur de l'enum Java.</p>
+ * <p>Compatibilité : le Planning v3.4 nomme le rôle administrateur {@code ADMIN}, tandis que
+ * {@link Role}, le schéma et les données utilisent {@code ADMINISTRATEUR}. Le mapping accepte
+ * les deux libellés en lecture et écrit systématiquement la valeur de l'enum Java.</p>
  */
 public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
@@ -49,7 +45,7 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
             "u.identifiant AS u_identifiant, " +
-            "u.mot_de_passe AS u_mot_de_passe, " +
+            "u.mot_de_passe_hash AS u_mot_de_passe_hash, " +
             "u.code_acces_hash AS u_code_acces_hash, " +
             "u.nom AS u_nom, " +
             "u.prenom AS u_prenom, " +
@@ -78,11 +74,11 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     private static final String INSERT_UTILISATEUR =
             "INSERT INTO UTILISATEUR " +
-            "(id_role, id_ferme, identifiant, mot_de_passe, code_acces_hash, " +
+            "(id_role, id_ferme, identifiant, mot_de_passe_hash, code_acces_hash, " +
             "nom, prenom, telephone, email, statut, derniere_connexion) " +
             "VALUES ((SELECT id_role FROM ROLE WHERE nom_role = ?), " +
             "?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-            "RETURNING id_utilisateur";
+            "RETURNING id_utilisateur, date_creation";
 
     private static final String UPDATE_UTILISATEUR =
             "UPDATE UTILISATEUR SET " +
@@ -100,7 +96,7 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
             "UPDATE UTILISATEUR SET statut = ? WHERE id_utilisateur = ?";
 
     private static final String UPDATE_MOT_DE_PASSE =
-            "UPDATE UTILISATEUR SET mot_de_passe = ? WHERE id_utilisateur = ?";
+            "UPDATE UTILISATEUR SET mot_de_passe_hash = ? WHERE id_utilisateur = ?";
 
     private static final String UPDATE_CODE_ACCES =
             "UPDATE UTILISATEUR SET code_acces_hash = ? WHERE id_utilisateur = ?";
@@ -179,7 +175,10 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
             try (ResultSet resultat = statement.executeQuery()) {
                 if (resultat.next()) {
-                    utilisateur.setIdUtilisateur(resultat.getLong("id_utilisateur"));
+                    utilisateur.setIdUtilisateur(resultat.getObject("id_utilisateur", Long.class));
+                    utilisateur.setDateCreation(
+                            resultat.getObject("date_creation", OffsetDateTime.class)
+                    );
                 }
             }
         }
@@ -305,7 +304,7 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
         utilisateur.setRole(mapRole(resultat.getString("r_nom_role")));
         utilisateur.setIdFerme(resultat.getObject(prefixe + "id_ferme", Long.class));
         utilisateur.setIdentifiant(resultat.getString(prefixe + "identifiant"));
-        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe"));
+        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe_hash"));
         utilisateur.setCodeAccesHash(resultat.getString(prefixe + "code_acces_hash"));
         utilisateur.setNom(resultat.getString(prefixe + "nom"));
         utilisateur.setPrenom(resultat.getString(prefixe + "prenom"));
