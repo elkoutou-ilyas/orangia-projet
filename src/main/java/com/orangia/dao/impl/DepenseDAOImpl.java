@@ -34,6 +34,7 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         }
         d.setModePaiement(rs.getString("mode_paiement"));
         d.setStatut(rs.getString("statut"));
+        d.setJustificatif(rs.getString("motif_annulation"));
         d.setEnregistrePar((Long) rs.getObject("enregistre_par"));
         return d;
     }
@@ -106,8 +107,8 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     @Override
     public Depense save(Depense depense) {
         String sql = "INSERT INTO DEPENSE (id_ferme, id_demande, reference, categorie, description, "
-                + "montant, date_depense, mode_paiement, statut, enregistre_par) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "montant, date_depense, mode_paiement, statut, motif_annulation, enregistre_par) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, depense);
@@ -148,11 +149,11 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     public void update(Depense depense) {
         String sql = "UPDATE DEPENSE SET id_ferme = ?, id_demande = ?, reference = ?, categorie = ?, "
                 + "description = ?, montant = ?, date_depense = ?, mode_paiement = ?, statut = ?, "
-                + "enregistre_par = ? WHERE id_depense = ?";
+                + "motif_annulation = ?, enregistre_par = ? WHERE id_depense = ?";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql)) {
             fill(ps, depense);
-            ps.setLong(11, depense.getIdDepense());
+            ps.setLong(12, depense.getIdDepense());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Erreur modification depense", e);
@@ -172,11 +173,27 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         ps.setBigDecimal(6, d.getMontant());
         ps.setDate(7, d.getDateDepense() == null ? null : Date.valueOf(d.getDateDepense()));
         ps.setString(8, d.getModePaiement());
-        ps.setString(9, d.getStatut() == null ? "VALIDEE" : d.getStatut());
+        String statut = d.getStatut() == null ? "ENREGISTREE" : d.getStatut();
+        ps.setString(9, statut);
+        ps.setString(10, motifAnnulation(d, statut));
         if (d.getEnregistrePar() != null) {
-            ps.setLong(10, d.getEnregistrePar());
+            ps.setLong(11, d.getEnregistrePar());
         } else {
-            ps.setNull(10, Types.BIGINT);
+            ps.setNull(11, Types.BIGINT);
         }
+    }
+
+    /**
+     * La colonne {@code motif_annulation} est obligatoire lorsque le statut vaut
+     * ANNULEE. Le service existant transmet le motif via la propriete
+     * {@code justificatif} (faute de champ dedie) : elle est donc utilisee en
+     * repli pour respecter la contrainte SQL.
+     */
+    private static String motifAnnulation(Depense d, String statut) {
+        if (!"ANNULEE".equals(statut)) {
+            return null;
+        }
+        String motif = d.getJustificatif();
+        return motif == null || motif.isBlank() ? null : motif;
     }
 }

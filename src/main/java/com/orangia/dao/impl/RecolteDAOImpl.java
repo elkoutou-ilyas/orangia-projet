@@ -139,12 +139,17 @@ public class RecolteDAOImpl extends BaseDAO implements RecolteDAO {
 
     @Override
     public void cancel(Long idRecolte, String motifAnnulation) {
-        String sql = "UPDATE RECOLTE SET statut = ?, motif_annulation = ? "
+        // La contrainte chk_recolte_motif impose un motif non nul pour ANNULEE.
+        if (motifAnnulation == null || motifAnnulation.isBlank()) {
+            throw new DatabaseException("Motif d'annulation obligatoire");
+        }
+        String sql = "UPDATE RECOLTE SET statut = ?, motif_annulation = ?, "
+                   + "date_annulation = CURRENT_TIMESTAMP "
                    + "WHERE id_recolte = ? AND statut <> ?";
         try (Connection cn = getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setString(1, STATUT_ANNULEE);
-            ps.setString(2, motifAnnulation);
+            ps.setString(2, motifAnnulation.trim());
             ps.setLong(3, idRecolte);
             ps.setString(4, STATUT_ANNULEE);
             if (ps.executeUpdate() == 0) {

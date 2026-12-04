@@ -10,8 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
-import java.time.ZoneOffset;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,10 +25,9 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
         n.setMessage(rs.getString("message"));
         n.setTypeNotification(rs.getString("type_notification"));
         n.setLu(rs.getBoolean("lu"));
-        Timestamp dc = rs.getTimestamp("date_creation");
-        if (dc != null) {
-            n.setDateCreation(dc.toInstant().atOffset(ZoneOffset.UTC));
-        }
+        // date_creation est un TIMESTAMPTZ : la lecture directe en OffsetDateTime
+        // conserve le decalage horaire reellement stocke.
+        n.setDateCreation(rs.getObject("date_creation", OffsetDateTime.class));
         return n;
     }
 

@@ -8,9 +8,9 @@ import java.time.LocalDate;
  *
  * <p>{@code quantiteKg} correspond à la colonne SQL {@code quantite_kg},
  * conformément à la convention déjà utilisée par {@code Expedition}. Le motif
- * d'annulation est prévu par le planning (§ Membre 5) mais n'a pas encore de
- * colonne dans {@code 001_schema.sql} ; il est conservé et fera l'objet d'une
- * migration dédiée.</p>
+ * d'annulation correspond à la colonne réelle {@code motif_annulation} ; il est
+ * obligatoire lorsque le statut vaut ANNULEE. Les colonnes {@code annule_par}
+ * et {@code date_annulation} restent gérées côté base.</p>
  */
 public class Recolte {
 

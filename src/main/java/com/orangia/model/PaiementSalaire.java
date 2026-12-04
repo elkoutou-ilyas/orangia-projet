@@ -13,6 +13,7 @@ public class PaiementSalaire {
     private String modePaiement;
     private String reference;
     private Long enregistrePar;
+    private String observation;
 
     public PaiementSalaire() {
     }
@@ -83,6 +84,17 @@ public class PaiementSalaire {
 
     public void setEnregistrePar(Long enregistrePar) {
         this.enregistrePar = enregistrePar;
+    }
+
+    /**
+     * Observation libre associee au paiement (colonne reelle {@code observation}).
+     */
+    public String getObservation() {
+        return observation;
+    }
+
+    public void setObservation(String observation) {
+        this.observation = observation;
     }
 
     @Override

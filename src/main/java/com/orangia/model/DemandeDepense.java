@@ -20,6 +20,7 @@ public class DemandeDepense {
     private Long creePar;
     private Long traiteePar;
     private String commentaireComptable;
+    private String motifRefus;
 
     public DemandeDepense() {
     }
@@ -134,5 +135,17 @@ public class DemandeDepense {
 
     public void setCommentaireComptable(String commentaireComptable) {
         this.commentaireComptable = commentaireComptable;
+    }
+
+    /**
+     * Motif de refus (colonne reelle {@code motif_refus}, obligatoire lorsque le
+     * statut vaut REFUSEE).
+     */
+    public String getMotifRefus() {
+        return motifRefus;
+    }
+
+    public void setMotifRefus(String motifRefus) {
+        this.motifRefus = motifRefus;
     }
 }

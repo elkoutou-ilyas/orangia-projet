@@ -22,7 +22,8 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
         PaiementExpedition p = new PaiementExpedition();
         p.setIdPaiement(rs.getLong("id_paiement"));
         p.setIdExpedition(rs.getLong("id_expedition"));
-        p.setMontantPaye(rs.getBigDecimal("montant_paye"));
+        p.setTypeOperation(rs.getString("type_operation"));
+        p.setMontantPaye(rs.getBigDecimal("montant"));
         Date d = rs.getDate("date_paiement");
         if (d != null) {
             p.setDatePaiement(d.toLocalDate());
@@ -83,8 +84,9 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
 
     @Override
     public PaiementExpedition save(PaiementExpedition paiement) {
-        String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant_paye, date_paiement, "
-                + "mode_paiement, reference, enregistre_par) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant, date_paiement, "
+                + "mode_paiement, reference, enregistre_par, type_operation) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, paiement.getIdExpedition());
@@ -98,6 +100,8 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
             } else {
                 ps.setNull(6, Types.BIGINT);
             }
+            ps.setString(7, paiement.getTypeOperation() == null
+                    ? "PAIEMENT" : paiement.getTypeOperation());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
