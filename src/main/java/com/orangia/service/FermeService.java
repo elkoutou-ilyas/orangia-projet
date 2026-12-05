@@ -97,19 +97,19 @@ public class FermeService {
             previousAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
 
-            Utilisateur candidat = utilisateurDAO.findById(idNouveauResponsable)
+            Utilisateur candidat = utilisateurDAO.findById(idNouveauResponsable, connection)
                     .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable : " + idNouveauResponsable));
 
             if (candidat.getRole() != Role.RESPONSABLE || !"ACTIF".equals(candidat.getStatut())) {
                 throw new IllegalStateException("L'utilisateur sélectionné doit être un RESPONSABLE actif.");
             }
 
-            Optional<Utilisateur> actuel = utilisateurDAO.findResponsableActifByFermeId(idFerme);
+            Optional<Utilisateur> actuel = utilisateurDAO.findResponsableActifByFermeId(idFerme, connection);
             if (actuel.isPresent() && !Objects.equals(actuel.get().getIdUtilisateur(), idNouveauResponsable)) {
-                utilisateurDAO.assignFerme(actuel.get().getIdUtilisateur(), null);
+                utilisateurDAO.assignFerme(actuel.get().getIdUtilisateur(), null, connection);
             }
 
-            utilisateurDAO.assignFerme(idNouveauResponsable, idFerme);
+            utilisateurDAO.assignFerme(idNouveauResponsable, idFerme, connection);
             connection.commit();
         } catch (SQLException e) {
             rollbackQuietly();

@@ -2,15 +2,17 @@ package com.orangia.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 /**
  * Dépense réellement effectuée (table DEPENSE).
  *
  * <p>Les champs sont alignés sur {@code 001_schema.sql} et sur le planning
  * (Membre 6). {@code idDemande} est facultatif : une dépense réelle peut, sans
- * y être obligée, provenir d'une demande acceptée. Le justificatif prévu par le
- * planning et l'architecture est conservé ici comme référence de stockage ; sa
- * colonne manque encore dans le schéma SQL actuel.</p>
+ * y être obligée, provenir d'une demande acceptée. Le schéma ne possède pas de
+ * colonne {@code justificatif} : {@code justificatif} est conservé pour les
+ * appelants existants mais n'est pas persisté. Le motif d'annulation réel est
+ * porté par {@code motifAnnulation} (colonne {@code motif_annulation}).</p>
  */
 public class Depense {
 
@@ -20,11 +22,16 @@ public class Depense {
     private String reference;
     private String categorie;
     private String description;
+    private String fournisseur;
     private BigDecimal montant;
     private LocalDate dateDepense;
     private String modePaiement;
     private String statut;
     private Long enregistrePar;
+    private String motifAnnulation;
+    private Long annulePar;
+    private OffsetDateTime dateAnnulation;
+    /** Champ historique non persisté : la table DEPENSE n'a pas de colonne justificatif. */
     private String justificatif;
 
     public Depense() {
@@ -96,6 +103,14 @@ public class Depense {
         this.description = description;
     }
 
+    public String getFournisseur() {
+        return fournisseur;
+    }
+
+    public void setFournisseur(String fournisseur) {
+        this.fournisseur = fournisseur;
+    }
+
     public BigDecimal getMontant() {
         return montant;
     }
@@ -134,6 +149,30 @@ public class Depense {
 
     public void setEnregistrePar(Long enregistrePar) {
         this.enregistrePar = enregistrePar;
+    }
+
+    public String getMotifAnnulation() {
+        return motifAnnulation;
+    }
+
+    public void setMotifAnnulation(String motifAnnulation) {
+        this.motifAnnulation = motifAnnulation;
+    }
+
+    public Long getAnnulePar() {
+        return annulePar;
+    }
+
+    public void setAnnulePar(Long annulePar) {
+        this.annulePar = annulePar;
+    }
+
+    public OffsetDateTime getDateAnnulation() {
+        return dateAnnulation;
+    }
+
+    public void setDateAnnulation(OffsetDateTime dateAnnulation) {
+        this.dateAnnulation = dateAnnulation;
     }
 
     public String getJustificatif() {

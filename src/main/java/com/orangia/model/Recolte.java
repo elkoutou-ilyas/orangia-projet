@@ -2,6 +2,7 @@ package com.orangia.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 /**
  * Récolte d'une parcelle (table RECOLTE).
@@ -9,8 +10,9 @@ import java.time.LocalDate;
  * <p>{@code quantiteKg} correspond à la colonne SQL {@code quantite_kg},
  * conformément à la convention déjà utilisée par {@code Expedition}. Le motif
  * d'annulation correspond à la colonne réelle {@code motif_annulation} ; il est
- * obligatoire lorsque le statut vaut ANNULEE. Les colonnes {@code annule_par}
- * et {@code date_annulation} restent gérées côté base.</p>
+ * obligatoire lorsque le statut vaut ANNULEE. Les colonnes réelles
+ * {@code annule_par} et {@code date_annulation} sont exposées par
+ * {@code annulePar} et {@code dateAnnulation}.</p>
  */
 public class Recolte {
 
@@ -23,6 +25,8 @@ public class Recolte {
     private String statut;
     private String observation;
     private String motifAnnulation;
+    private Long annulePar;
+    private OffsetDateTime dateAnnulation;
     private Utilisateur utilisateurCreateur;
 
     public Recolte() {
@@ -82,6 +86,14 @@ public class Recolte {
         return motifAnnulation;
     }
 
+    public Long getAnnulePar() {
+        return annulePar;
+    }
+
+    public OffsetDateTime getDateAnnulation() {
+        return dateAnnulation;
+    }
+
     public Utilisateur getUtilisateurCreateur() {
         return utilisateurCreateur;
     }
@@ -122,6 +134,14 @@ public class Recolte {
 
     public void setMotifAnnulation(String motifAnnulation) {
         this.motifAnnulation = motifAnnulation;
+    }
+
+    public void setAnnulePar(Long annulePar) {
+        this.annulePar = annulePar;
+    }
+
+    public void setDateAnnulation(OffsetDateTime dateAnnulation) {
+        this.dateAnnulation = dateAnnulation;
     }
 
     public void setUtilisateurCreateur(Utilisateur utilisateurCreateur) {

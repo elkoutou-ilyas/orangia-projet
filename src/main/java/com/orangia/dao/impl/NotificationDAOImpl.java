@@ -9,7 +9,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,14 +100,15 @@ public class NotificationDAOImpl extends BaseDAO implements NotificationDAO {
     @Override
     public Notification save(Notification notification) {
         String sql = "INSERT INTO NOTIFICATION (id_utilisateur, titre, message, type_notification, lu) "
-                + "VALUES (?, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?) RETURNING id_notification, date_creation";
         try (Connection c = getConnection();
-                PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement ps = c.prepareStatement(sql)) {
             fill(ps, notification);
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
+            try (ResultSet keys = ps.executeQuery()) {
                 if (keys.next()) {
-                    notification.setIdNotification(keys.getLong(1));
+                    notification.setIdNotification(keys.getLong("id_notification"));
+                    notification.setDateCreation(
+                            keys.getObject("date_creation", OffsetDateTime.class));
                 }
             }
         } catch (SQLException e) {

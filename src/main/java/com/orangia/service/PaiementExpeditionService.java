@@ -82,6 +82,18 @@ public class PaiementExpeditionService {
     public PaiementExpedition enregistrerPaiement(
             Long idUtilisateur, Long idExpedition, BigDecimal montant,
             LocalDate datePaiement, String modePaiement, String reference) {
+        return enregistrerPaiement(idUtilisateur, idExpedition, montant,
+                datePaiement, modePaiement, reference, null);
+    }
+
+    /**
+     * Variante avec observation libre conservée dans
+     * {@code PAIEMENT_EXPEDITION.observation}.
+     */
+    public PaiementExpedition enregistrerPaiement(
+            Long idUtilisateur, Long idExpedition, BigDecimal montant,
+            LocalDate datePaiement, String modePaiement, String reference,
+            String observation) {
         Utilisateur acteur = requireComptable(idUtilisateur);
         requireId(idExpedition, "Identifiant expédition");
         validateMontant(montant);
@@ -105,7 +117,7 @@ public class PaiementExpeditionService {
             }
             return paiementDAO.save(nouvelleOperation(
                     idExpedition, TYPE_PAIEMENT, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "PAI"));
+                    reference, acteur.getIdUtilisateur(), "PAI", observation));
         }
     }
 
@@ -116,6 +128,14 @@ public class PaiementExpeditionService {
     public PaiementExpedition rembourser(
             Long idUtilisateur, Long idExpedition, BigDecimal montant,
             LocalDate datePaiement, String modePaiement, String reference) {
+        return rembourser(idUtilisateur, idExpedition, montant,
+                datePaiement, modePaiement, reference, null);
+    }
+
+    public PaiementExpedition rembourser(
+            Long idUtilisateur, Long idExpedition, BigDecimal montant,
+            LocalDate datePaiement, String modePaiement, String reference,
+            String observation) {
         Utilisateur acteur = requireComptable(idUtilisateur);
         requireId(idExpedition, "Identifiant expédition");
         validateMontant(montant);
@@ -130,7 +150,7 @@ public class PaiementExpeditionService {
             }
             return paiementDAO.save(nouvelleOperation(
                     idExpedition, TYPE_REMBOURSEMENT, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "RMB"));
+                    reference, acteur.getIdUtilisateur(), "RMB", observation));
         }
     }
 
@@ -141,6 +161,14 @@ public class PaiementExpeditionService {
     public PaiementExpedition traiterAnnulationFinanciere(
             Long idUtilisateur, Long idExpedition, BigDecimal montant,
             LocalDate datePaiement, String modePaiement, String reference) {
+        return traiterAnnulationFinanciere(idUtilisateur, idExpedition, montant,
+                datePaiement, modePaiement, reference, null);
+    }
+
+    public PaiementExpedition traiterAnnulationFinanciere(
+            Long idUtilisateur, Long idExpedition, BigDecimal montant,
+            LocalDate datePaiement, String modePaiement, String reference,
+            String observation) {
         Utilisateur acteur = requireComptable(idUtilisateur);
         requireId(idExpedition, "Identifiant expédition");
         validateMontant(montant);
@@ -155,7 +183,7 @@ public class PaiementExpeditionService {
             }
             return paiementDAO.save(nouvelleOperation(
                     idExpedition, TYPE_ANNULATION, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "ANF"));
+                    reference, acteur.getIdUtilisateur(), "ANF", observation));
         }
     }
 
@@ -265,7 +293,7 @@ public class PaiementExpeditionService {
     private static PaiementExpedition nouvelleOperation(
             Long idExpedition, String typeOperation, BigDecimal montant,
             LocalDate date, String modePaiement, String reference,
-            Long idUtilisateur, String prefixeReference) {
+            Long idUtilisateur, String prefixeReference, String observation) {
         PaiementExpedition operation = new PaiementExpedition();
         operation.setIdPaiement(null);
         operation.setIdExpedition(idExpedition);
@@ -274,6 +302,7 @@ public class PaiementExpeditionService {
         operation.setDatePaiement(date);
         operation.setModePaiement(modePaiement);
         operation.setReference(normaliserReference(reference, prefixeReference));
+        operation.setObservation(observation);
         operation.setEnregistrePar(idUtilisateur);
         return operation;
     }

@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,7 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         d.setReference(rs.getString("reference"));
         d.setCategorie(rs.getString("categorie"));
         d.setDescription(rs.getString("description"));
+        d.setFournisseur(rs.getString("fournisseur"));
         d.setMontant(rs.getBigDecimal("montant"));
         Date dt = rs.getDate("date_depense");
         if (dt != null) {
@@ -34,7 +36,9 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         }
         d.setModePaiement(rs.getString("mode_paiement"));
         d.setStatut(rs.getString("statut"));
-        d.setJustificatif(rs.getString("motif_annulation"));
+        d.setMotifAnnulation(rs.getString("motif_annulation"));
+        d.setAnnulePar(rs.getObject("annule_par", Long.class));
+        d.setDateAnnulation(rs.getObject("date_annulation", OffsetDateTime.class));
         d.setEnregistrePar((Long) rs.getObject("enregistre_par"));
         return d;
     }
@@ -107,8 +111,9 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     @Override
     public Depense save(Depense depense) {
         String sql = "INSERT INTO DEPENSE (id_ferme, id_demande, reference, categorie, description, "
-                + "montant, date_depense, mode_paiement, statut, motif_annulation, enregistre_par) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "fournisseur, montant, date_depense, mode_paiement, statut, motif_annulation, "
+                + "annule_par, date_annulation, enregistre_par) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, depense);
@@ -148,12 +153,13 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
     @Override
     public void update(Depense depense) {
         String sql = "UPDATE DEPENSE SET id_ferme = ?, id_demande = ?, reference = ?, categorie = ?, "
-                + "description = ?, montant = ?, date_depense = ?, mode_paiement = ?, statut = ?, "
-                + "motif_annulation = ?, enregistre_par = ? WHERE id_depense = ?";
+                + "description = ?, fournisseur = ?, montant = ?, date_depense = ?, mode_paiement = ?, "
+                + "statut = ?, motif_annulation = ?, annule_par = ?, date_annulation = ?, "
+                + "enregistre_par = ? WHERE id_depense = ?";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql)) {
             fill(ps, depense);
-            ps.setLong(12, depense.getIdDepense());
+            ps.setLong(15, depense.getIdDepense());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Erreur modification depense", e);
@@ -170,30 +176,40 @@ public class DepenseDAOImpl extends BaseDAO implements DepenseDAO {
         ps.setString(3, d.getReference());
         ps.setString(4, d.getCategorie());
         ps.setString(5, d.getDescription());
-        ps.setBigDecimal(6, d.getMontant());
-        ps.setDate(7, d.getDateDepense() == null ? null : Date.valueOf(d.getDateDepense()));
-        ps.setString(8, d.getModePaiement());
+        ps.setString(6, d.getFournisseur());
+        ps.setBigDecimal(7, d.getMontant());
+        ps.setDate(8, d.getDateDepense() == null ? null : Date.valueOf(d.getDateDepense()));
+        ps.setString(9, d.getModePaiement());
         String statut = d.getStatut() == null ? "ENREGISTREE" : d.getStatut();
-        ps.setString(9, statut);
-        ps.setString(10, motifAnnulation(d, statut));
-        if (d.getEnregistrePar() != null) {
-            ps.setLong(11, d.getEnregistrePar());
+        ps.setString(10, statut);
+        ps.setString(11, motifAnnulation(d, statut));
+        if (d.getAnnulePar() != null) {
+            ps.setLong(12, d.getAnnulePar());
         } else {
-            ps.setNull(11, Types.BIGINT);
+            ps.setNull(12, Types.BIGINT);
+        }
+        if (d.getDateAnnulation() != null) {
+            ps.setObject(13, d.getDateAnnulation());
+        } else {
+            ps.setNull(13, Types.TIMESTAMP_WITH_TIMEZONE);
+        }
+        if (d.getEnregistrePar() != null) {
+            ps.setLong(14, d.getEnregistrePar());
+        } else {
+            ps.setNull(14, Types.BIGINT);
         }
     }
 
     /**
      * La colonne {@code motif_annulation} est obligatoire lorsque le statut vaut
-     * ANNULEE. Le service existant transmet le motif via la propriete
-     * {@code justificatif} (faute de champ dedie) : elle est donc utilisee en
-     * repli pour respecter la contrainte SQL.
+     * ANNULEE. Elle est alimentée uniquement par {@code motifAnnulation}, jamais
+     * par {@code justificatif} (qui n'existe pas dans le schéma).
      */
     private static String motifAnnulation(Depense d, String statut) {
         if (!"ANNULEE".equals(statut)) {
             return null;
         }
-        String motif = d.getJustificatif();
+        String motif = d.getMotifAnnulation();
         return motif == null || motif.isBlank() ? null : motif;
     }
 }

@@ -98,8 +98,14 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public Optional<Utilisateur> findById(Long idUtilisateur) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(FIND_BY_ID)) {
+        try (Connection connexion = getConnection()) {
+            return findById(idUtilisateur, connexion);
+        }
+    }
+
+    @Override
+    public Optional<Utilisateur> findById(Long idUtilisateur, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(FIND_BY_ID)) {
 
             setNullableLong(statement, 1, idUtilisateur);
 
@@ -277,8 +283,15 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public Optional<Utilisateur> findResponsableActifByFermeId(Long idFerme) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(FIND_RESPONSABLE_ACTIF)) {
+        try (Connection connexion = getConnection()) {
+            return findResponsableActifByFermeId(idFerme, connexion);
+        }
+    }
+
+    @Override
+    public Optional<Utilisateur> findResponsableActifByFermeId(Long idFerme, Connection connexion)
+            throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(FIND_RESPONSABLE_ACTIF)) {
 
             setNullableLong(statement, 1, idFerme);
             statement.setString(2, Role.RESPONSABLE.name());
@@ -295,8 +308,14 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
 
     @Override
     public void assignFerme(Long idUtilisateur, Long idFerme) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_FERME)) {
+        try (Connection connexion = getConnection()) {
+            assignFerme(idUtilisateur, idFerme, connexion);
+        }
+    }
+
+    @Override
+    public void assignFerme(Long idUtilisateur, Long idFerme, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_FERME)) {
 
             setNullableLong(statement, 1, idFerme);
             setNullableLong(statement, 2, idUtilisateur);

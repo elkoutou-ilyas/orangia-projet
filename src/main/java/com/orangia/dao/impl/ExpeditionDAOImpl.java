@@ -157,7 +157,7 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 ps.setBigDecimal(i++, e.getPrixUnitaire());
                 ps.setBigDecimal(i++, e.getMontantTotal());
                 ps.setString(i++, statut);
-                ps.setString(i++, motifRefusAEnregistrer(e, statut));
+                ps.setString(i++, e.getMotifRefus());
                 setLong(ps, i++, e.getConfirmePar());
                 ps.setLong(i++, e.getCreePar());
                 ps.setString(i, e.getObservation());
@@ -206,7 +206,7 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 ps.setBigDecimal(i++, e.getPrixUnitaire());
                 ps.setBigDecimal(i++, e.getMontantTotal());
                 ps.setString(i++, statut);
-                ps.setString(i++, motifRefusAEnregistrer(e, statut));
+                ps.setString(i++, e.getMotifRefus());
                 setLong(ps, i++, e.getConfirmePar());
                 ps.setString(i++, e.getObservation());
                 ps.setInt(i++, version);
@@ -220,9 +220,9 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
 
     /**
      * Annulation logique : statut ANNULEE. Le schema ne possede pas de colonnes
-     * dediees a l'annulation ; le motif eventuel reste porte par le statut et
-     * par la colonne reelle motif_refus (voir {@link #motifRefusAEnregistrer}).
-     * Les paiements ne sont jamais touches.
+     * dediees a l'annulation (motif_annulation, annule_par, date_annulation) ;
+     * le motif d'annulation n'est donc pas persiste et motif_refus reste
+     * reserve au refus. Les paiements ne sont jamais touches.
      */
     @Override
     public void cancel(Long idExpedition) {
@@ -355,24 +355,11 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }
     }
 
-    private static boolean estStatutAnnulation(String statut) {
-        return STATUT_ANNULEE.equals(statut) || STATUT_ANNULATION_EN_ATTENTE.equals(statut);
-    }
-
     /**
-     * Le schema ne contient pas de colonne motif_annulation. Pour conserver le
-     * cycle d'annulation existant sans modifier le SQL, le motif d'annulation
-     * est stocke dans la colonne reelle motif_refus lorsqu'aucun motif de refus
-     * n'est fourni. Le mapping inverse est realise dans {@link #map(ResultSet)}.
+     * Le schema ne contient pas de colonne motif_annulation, annule_par ni
+     * date_annulation. Le motif d'annulation n'est donc pas ecrit dans
+     * {@code motif_refus}, qui reste reserve au motif de refus.
      */
-    private static String motifRefusAEnregistrer(Expedition e, String statut) {
-        String motifRefus = e.getMotifRefus();
-        if (motifRefus == null && estStatutAnnulation(statut)) {
-            return e.getMotifAnnulation();
-        }
-        return motifRefus;
-    }
-
     private static void setLong(PreparedStatement ps, int index, Long value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.BIGINT);
@@ -408,7 +395,6 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         Date d = rs.getDate("date_expedition");
         String statut = rs.getString("statut");
         String motifRefus = rs.getString("motif_refus");
-        boolean annulation = estStatutAnnulation(statut);
         return new Expedition(
                 rs.getLong("id_expedition"),
                 rs.getLong("id_ferme"),
@@ -420,9 +406,9 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 rs.getBigDecimal("prix_unitaire"),
                 rs.getBigDecimal("montant_total"),
                 statut,
-                annulation ? null : motifRefus,
+                motifRefus,
                 getLong(rs, "confirme_par"),
-                annulation ? motifRefus : null,
+                null,
                 null,
                 null,
                 getLong(rs, "cree_par"),

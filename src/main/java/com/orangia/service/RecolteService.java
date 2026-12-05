@@ -72,7 +72,7 @@ public class RecolteService {
         Recolte recolte = trouverParId(idRecolte);
         verifierAccesFerme(acteur, recolte.getParcelle().getIdFerme());
         verifierStatutModifiable(recolte);
-        recolteDAO.cancel(idRecolte, motif.trim());
+        recolteDAO.cancel(idRecolte, motif.trim(), acteur.getIdUtilisateur());
     }
 
     public Recolte trouverParId(Long id) {
