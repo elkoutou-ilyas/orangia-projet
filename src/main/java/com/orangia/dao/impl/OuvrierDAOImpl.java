@@ -11,6 +11,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,8 +30,9 @@ public class OuvrierDAOImpl implements OuvrierDAO {
     @Override
     public Ouvrier save(Ouvrier ouvrier) {
         String sql = """
-                INSERT INTO ouvrier (code_ouvrier, nom, prenom, telephone, adresse, date_embauche, categorie_ouvrier, statut)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO ouvrier (code_ouvrier, nom, prenom, cin, date_naissance, poste, type_contrat,
+                                     telephone, adresse, date_embauche, categorie_ouvrier, statut)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conn = openConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -37,11 +40,15 @@ public class OuvrierDAOImpl implements OuvrierDAO {
             ps.setString(1, ouvrier.getCodeOuvrier());
             ps.setString(2, ouvrier.getNom());
             ps.setString(3, ouvrier.getPrenom());
-            ps.setString(4, ouvrier.getTelephone());
-            ps.setString(5, ouvrier.getAdresse());
-            ps.setDate(6, ouvrier.getDateEmbauche() != null ? Date.valueOf(ouvrier.getDateEmbauche()) : null);
-            ps.setString(7, ouvrier.getCategorieOuvrier());
-            ps.setString(8, ouvrier.getStatut() != null ? ouvrier.getStatut() : "ACTIF");
+            ps.setString(4, ouvrier.getCin());
+            setNullableDate(ps, 5, ouvrier.getDateNaissance());
+            ps.setString(6, ouvrier.getPoste());
+            ps.setString(7, ouvrier.getTypeContrat() != null ? ouvrier.getTypeContrat() : "PERMANENT");
+            ps.setString(8, ouvrier.getTelephone());
+            ps.setString(9, ouvrier.getAdresse());
+            setNullableDate(ps, 10, ouvrier.getDateEmbauche());
+            ps.setString(11, ouvrier.getCategorieOuvrier());
+            ps.setString(12, ouvrier.getStatut() != null ? ouvrier.getStatut() : "ACTIF");
 
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -59,7 +66,8 @@ public class OuvrierDAOImpl implements OuvrierDAO {
     public void update(Ouvrier ouvrier) {
         String sql = """
                 UPDATE ouvrier
-                SET code_ouvrier = ?, nom = ?, prenom = ?, telephone = ?, adresse = ?,
+                SET code_ouvrier = ?, nom = ?, prenom = ?, cin = ?, date_naissance = ?,
+                    poste = ?, type_contrat = ?, telephone = ?, adresse = ?,
                     date_embauche = ?, categorie_ouvrier = ?, statut = ?
                 WHERE id_ouvrier = ?
                 """;
@@ -69,12 +77,16 @@ public class OuvrierDAOImpl implements OuvrierDAO {
             ps.setString(1, ouvrier.getCodeOuvrier());
             ps.setString(2, ouvrier.getNom());
             ps.setString(3, ouvrier.getPrenom());
-            ps.setString(4, ouvrier.getTelephone());
-            ps.setString(5, ouvrier.getAdresse());
-            ps.setDate(6, ouvrier.getDateEmbauche() != null ? Date.valueOf(ouvrier.getDateEmbauche()) : null);
-            ps.setString(7, ouvrier.getCategorieOuvrier());
-            ps.setString(8, ouvrier.getStatut());
-            ps.setLong(9, ouvrier.getIdOuvrier());
+            ps.setString(4, ouvrier.getCin());
+            setNullableDate(ps, 5, ouvrier.getDateNaissance());
+            ps.setString(6, ouvrier.getPoste());
+            ps.setString(7, ouvrier.getTypeContrat() != null ? ouvrier.getTypeContrat() : "PERMANENT");
+            ps.setString(8, ouvrier.getTelephone());
+            ps.setString(9, ouvrier.getAdresse());
+            setNullableDate(ps, 10, ouvrier.getDateEmbauche());
+            ps.setString(11, ouvrier.getCategorieOuvrier());
+            ps.setString(12, ouvrier.getStatut());
+            ps.setLong(13, ouvrier.getIdOuvrier());
 
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -180,14 +192,29 @@ public class OuvrierDAOImpl implements OuvrierDAO {
         o.setCodeOuvrier(rs.getString("code_ouvrier"));
         o.setNom(rs.getString("nom"));
         o.setPrenom(rs.getString("prenom"));
+        o.setCin(rs.getString("cin"));
+        o.setDateNaissance(getNullableDate(rs, "date_naissance"));
+        o.setPoste(rs.getString("poste"));
+        o.setTypeContrat(rs.getString("type_contrat"));
         o.setTelephone(rs.getString("telephone"));
         o.setAdresse(rs.getString("adresse"));
-        Date dateEmbauche = rs.getDate("date_embauche");
-        if (dateEmbauche != null) {
-            o.setDateEmbauche(dateEmbauche.toLocalDate());
-        }
+        o.setDateEmbauche(getNullableDate(rs, "date_embauche"));
         o.setCategorieOuvrier(rs.getString("categorie_ouvrier"));
         o.setStatut(rs.getString("statut"));
         return o;
+    }
+
+    private static void setNullableDate(PreparedStatement ps, int index, LocalDate value)
+            throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.DATE);
+        } else {
+            ps.setDate(index, Date.valueOf(value));
+        }
+    }
+
+    private static LocalDate getNullableDate(ResultSet rs, String column) throws SQLException {
+        Date value = rs.getDate(column);
+        return value == null ? null : value.toLocalDate();
     }
 }

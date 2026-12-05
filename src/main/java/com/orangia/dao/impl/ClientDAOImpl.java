@@ -25,6 +25,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
         c.setEmail(rs.getString("email"));
         c.setAdresse(rs.getString("adresse"));
         c.setVille(rs.getString("ville"));
+        c.setNotes(rs.getString("notes"));
         c.setStatut(rs.getString("statut"));
         return c;
     }
@@ -95,8 +96,8 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
 
     @Override
     public Client save(Client client) {
-        String sql = "INSERT INTO CLIENT (code_client, nom_client, telephone, email, adresse, ville, statut) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO CLIENT (code_client, nom_client, telephone, email, adresse, ville, "
+                + "notes, statut) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             fill(ps, client);
@@ -115,11 +116,11 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
     @Override
     public void update(Client client) {
         String sql = "UPDATE CLIENT SET code_client = ?, nom_client = ?, telephone = ?, email = ?, "
-                + "adresse = ?, ville = ?, statut = ? WHERE id_client = ?";
+                + "adresse = ?, ville = ?, notes = ?, statut = ? WHERE id_client = ?";
         try (Connection c = getConnection();
                 PreparedStatement ps = c.prepareStatement(sql)) {
             fill(ps, client);
-            ps.setLong(8, client.getIdClient());
+            ps.setLong(9, client.getIdClient());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Erreur modification client", e);
@@ -145,6 +146,7 @@ public class ClientDAOImpl extends BaseDAO implements ClientDAO {
         ps.setString(4, c.getEmail());
         ps.setString(5, c.getAdresse());
         ps.setString(6, c.getVille());
-        ps.setString(7, c.getStatut() == null ? "ACTIF" : c.getStatut());
+        ps.setString(7, c.getNotes());
+        ps.setString(8, c.getStatut() == null ? "ACTIF" : c.getStatut());
     }
 }

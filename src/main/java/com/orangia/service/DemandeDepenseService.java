@@ -86,6 +86,7 @@ public class DemandeDepenseService {
         aCreer.setCreePar(acteur.getIdUtilisateur());
         aCreer.setTraiteePar(null);
         aCreer.setCommentaireComptable(null);
+        aCreer.setMotifRefus(null);
 
         return demandeDAO.save(aCreer);
     }
@@ -155,6 +156,7 @@ public class DemandeDepenseService {
         decision.setCommentaireComptable(
                 trimToNull(commentaireComptable) == null
                         ? "Demande acceptée." : commentaireComptable.trim());
+        decision.setMotifRefus(null);
         demandeDAO.update(decision);
         return decision;
     }
@@ -172,6 +174,7 @@ public class DemandeDepenseService {
         decision.setTraiteePar(acteur.getIdUtilisateur());
         decision.setDateDecision(LocalDate.now());
         decision.setCommentaireComptable(motif);
+        decision.setMotifRefus(motif);
         demandeDAO.update(decision);
         return decision;
     }
@@ -308,6 +311,7 @@ public class DemandeDepenseService {
         copie.setCreePar(source.getCreePar());
         copie.setTraiteePar(source.getTraiteePar());
         copie.setCommentaireComptable(source.getCommentaireComptable());
+        copie.setMotifRefus(source.getMotifRefus());
         return copie;
     }
 }

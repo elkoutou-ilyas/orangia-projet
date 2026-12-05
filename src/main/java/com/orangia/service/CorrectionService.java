@@ -50,7 +50,7 @@ public class CorrectionService {
         if (commentaireRh != null) {
             demande.setCommentaireRh(commentaireRh);
         }
-        demande.setStatut("APPROUVEE");
+        demande.setStatut("ACCEPTEE");
         demandeCorrectionDAO.update(demande);
     }
 
@@ -62,7 +62,7 @@ public class CorrectionService {
 
         demande.setTraiteePar(traiteePar);
         demande.setCommentaireRh(commentaireRh);
-        demande.setStatut("REJETEE");
+        demande.setStatut("REFUSEE");
         demandeCorrectionDAO.update(demande);
     }
 

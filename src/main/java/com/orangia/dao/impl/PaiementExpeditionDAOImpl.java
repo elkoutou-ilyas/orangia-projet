@@ -22,13 +22,15 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
         PaiementExpedition p = new PaiementExpedition();
         p.setIdPaiement(rs.getLong("id_paiement"));
         p.setIdExpedition(rs.getLong("id_expedition"));
-        p.setMontantPaye(rs.getBigDecimal("montant_paye"));
+        p.setTypeOperation(rs.getString("type_operation"));
+        p.setMontantPaye(rs.getBigDecimal("montant"));
         Date d = rs.getDate("date_paiement");
         if (d != null) {
             p.setDatePaiement(d.toLocalDate());
         }
         p.setModePaiement(rs.getString("mode_paiement"));
         p.setReference(rs.getString("reference"));
+        p.setObservation(rs.getString("observation"));
         p.setEnregistrePar((Long) rs.getObject("enregistre_par"));
         return p;
     }
@@ -83,8 +85,9 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
 
     @Override
     public PaiementExpedition save(PaiementExpedition paiement) {
-        String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant_paye, date_paiement, "
-                + "mode_paiement, reference, enregistre_par) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO PAIEMENT_EXPEDITION (id_expedition, montant, date_paiement, "
+                + "mode_paiement, reference, enregistre_par, type_operation, observation) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, paiement.getIdExpedition());
@@ -98,6 +101,9 @@ public class PaiementExpeditionDAOImpl extends BaseDAO implements PaiementExpedi
             } else {
                 ps.setNull(6, Types.BIGINT);
             }
+            ps.setString(7, paiement.getTypeOperation() == null
+                    ? "PAIEMENT" : paiement.getTypeOperation());
+            ps.setString(8, paiement.getObservation());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {

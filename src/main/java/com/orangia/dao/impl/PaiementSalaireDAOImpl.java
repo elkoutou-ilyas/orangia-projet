@@ -27,9 +27,10 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                 date_paiement,
                 mode_paiement,
                 reference,
-                enregistre_par
+                enregistre_par,
+                observation
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             RETURNING id_paiement_salaire
             """;
 
@@ -40,7 +41,8 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    date_paiement,
                    mode_paiement,
                    reference,
-                   enregistre_par
+                   enregistre_par,
+                   observation
             FROM paiement_salaire
             WHERE id_paiement_salaire = ?
             """;
@@ -52,7 +54,8 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    date_paiement,
                    mode_paiement,
                    reference,
-                   enregistre_par
+                   enregistre_par,
+                   observation
             FROM paiement_salaire
             WHERE id_salaire = ?
             ORDER BY date_paiement DESC, id_paiement_salaire DESC
@@ -65,7 +68,8 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    date_paiement,
                    mode_paiement,
                    reference,
-                   enregistre_par
+                   enregistre_par,
+                   observation
             FROM paiement_salaire
             ORDER BY date_paiement DESC, id_paiement_salaire DESC
             """;
@@ -77,7 +81,8 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    date_paiement,
                    mode_paiement,
                    reference,
-                   enregistre_par
+                   enregistre_par,
+                   observation
             FROM paiement_salaire
             WHERE date_paiement BETWEEN ? AND ?
             ORDER BY date_paiement ASC, id_paiement_salaire ASC
@@ -226,6 +231,7 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
         stmt.setString(4, paiement.getModePaiement());
         stmt.setString(5, paiement.getReference());
         setNullableLong(stmt, 6, paiement.getEnregistrePar());
+        stmt.setString(7, paiement.getObservation());
     }
 
     private PaiementSalaire mapRow(ResultSet rs) throws SQLException {
@@ -238,6 +244,7 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
         paiement.setModePaiement(rs.getString("mode_paiement"));
         paiement.setReference(rs.getString("reference"));
         paiement.setEnregistrePar(getNullableLong(rs, "enregistre_par"));
+        paiement.setObservation(rs.getString("observation"));
         return paiement;
     }
 

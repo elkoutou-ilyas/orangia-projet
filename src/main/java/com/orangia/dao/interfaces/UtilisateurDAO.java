@@ -131,6 +131,31 @@ public interface UtilisateurDAO {
         return save(utilisateur);
     }
 
+    /**
+     * Variante transactionnelle de {@link #findById(Long)} : utilise la
+     * connexion fournie afin de rester dans la transaction de l'appelant.
+     */
+    default Optional<Utilisateur> findById(Long idUtilisateur, Connection connection)
+            throws SQLException {
+        return findById(idUtilisateur);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #findResponsableActifByFermeId(Long)}.
+     */
+    default Optional<Utilisateur> findResponsableActifByFermeId(Long idFerme, Connection connection)
+            throws SQLException {
+        return findResponsableActifByFermeId(idFerme);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #assignFerme(Long, Long)}.
+     */
+    default void assignFerme(Long idUtilisateur, Long idFerme, Connection connection)
+            throws SQLException {
+        assignFerme(idUtilisateur, idFerme);
+    }
+
     default void update(Utilisateur utilisateur, Connection connection) throws SQLException {
         update(utilisateur);
     }

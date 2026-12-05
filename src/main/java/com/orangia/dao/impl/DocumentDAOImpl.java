@@ -9,7 +9,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +17,12 @@ import java.util.Optional;
 /**
  * Implementation JDBC de {@link DocumentDAO} (table DOCUMENT).
  *
+ * <p>La table DOCUMENT ne contient ni colonne {@code type_document} ni colonne
+ * {@code date_creation} dans le schema de reference. Seules les colonnes
+ * reelles sont donc lues et ecrites. Le type metier disponible etant
+ * {@code type_operation}, {@link #findByType(String)} filtre sur cette
+ * colonne.</p>
+ *
  * <p>Ne gere que les metadonnees (nom, chemin, type, entite associee).
  * Aucune suppression physique n'est exposee : les documents associes aux
  * operations metier sont conserves.</p>
@@ -25,11 +30,11 @@ import java.util.Optional;
 public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
 
     private static final String COLS =
-            "id_document, type_document, nom_fichier, chemin_fichier, extension, "
-          + "type_mime, taille_octets, type_operation, id_operation, ajoute_par, date_creation";
+            "id_document, nom_fichier, chemin_fichier, extension, "
+          + "type_mime, taille_octets, type_operation, id_operation, ajoute_par";
 
     private static final String SELECT_BASE = "SELECT " + COLS + " FROM DOCUMENT ";
-    private static final String ORDER = " ORDER BY date_creation DESC, id_document DESC";
+    private static final String ORDER = " ORDER BY id_document DESC";
 
     @Override
     public Optional<Document> findById(Long idDocument) {
@@ -42,9 +47,13 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
         return query(SELECT_BASE + ORDER);
     }
 
+    /**
+     * La table ne portant pas de colonne {@code type_document}, le type
+     * recherche est applique a la colonne reelle {@code type_operation}.
+     */
     @Override
     public List<Document> findByType(String typeDocument) {
-        return query(SELECT_BASE + "WHERE type_document = ?" + ORDER, typeDocument);
+        return query(SELECT_BASE + "WHERE type_operation = ?" + ORDER, typeDocument);
     }
 
     @Override
@@ -58,14 +67,13 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
         if (d == null || d.getNomFichier() == null || d.getCheminFichier() == null) {
             throw new DatabaseException("Document invalide : nom et chemin du fichier obligatoires");
         }
-        String sql = "INSERT INTO DOCUMENT (type_document, nom_fichier, chemin_fichier, extension, "
+        String sql = "INSERT INTO DOCUMENT (nom_fichier, chemin_fichier, extension, "
                    + "type_mime, taille_octets, type_operation, id_operation, ajoute_par) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
-                   + "RETURNING id_document, date_creation";
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                   + "RETURNING id_document";
         try (Connection cn = getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
             int i = 1;
-            ps.setString(i++, d.getTypeDocument());
             ps.setString(i++, d.getNomFichier());
             ps.setString(i++, d.getCheminFichier());
             ps.setString(i++, d.getExtension());
@@ -78,8 +86,6 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 d.setIdDocument(rs.getLong("id_document"));
-                Timestamp ts = rs.getTimestamp("date_creation");
-                d.setDateCreation(ts != null ? ts.toLocalDateTime() : null);
             }
             return d;
         } catch (SQLException e) {
@@ -92,14 +98,13 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
         if (d == null || d.getIdDocument() == null) {
             throw new DatabaseException("Document invalide : identifiant obligatoire");
         }
-        // L'auteur (ajoute_par) et la date de creation ne sont jamais modifies.
-        String sql = "UPDATE DOCUMENT SET type_document = ?, nom_fichier = ?, chemin_fichier = ?, "
+        // L'auteur (ajoute_par) n'est jamais modifie.
+        String sql = "UPDATE DOCUMENT SET nom_fichier = ?, chemin_fichier = ?, "
                    + "extension = ?, type_mime = ?, taille_octets = ?, type_operation = ?, "
                    + "id_operation = ? WHERE id_document = ?";
         try (Connection cn = getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
             int i = 1;
-            ps.setString(i++, d.getTypeDocument());
             ps.setString(i++, d.getNomFichier());
             ps.setString(i++, d.getCheminFichier());
             ps.setString(i++, d.getExtension());
@@ -150,10 +155,11 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
     }
 
     private Document map(ResultSet rs) throws SQLException {
-        Timestamp ts = rs.getTimestamp("date_creation");
+        // type_document et date_creation n'existent pas dans la table reelle :
+        // les proprietes correspondantes du modele restent non renseignees.
         return new Document(
                 rs.getLong("id_document"),
-                rs.getString("type_document"),
+                null,
                 rs.getString("nom_fichier"),
                 rs.getString("chemin_fichier"),
                 rs.getString("extension"),
@@ -162,6 +168,6 @@ public class DocumentDAOImpl extends BaseDAO implements DocumentDAO {
                 rs.getString("type_operation"),
                 getLong(rs, "id_operation"),
                 getLong(rs, "ajoute_par"),
-                ts != null ? ts.toLocalDateTime() : null);
+                null);
     }
 }

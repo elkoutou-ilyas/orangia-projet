@@ -57,7 +57,7 @@ public class FichePresenceService {
     public void rejeterFiche(Long idFiche, String observation) {
         FichePresence fiche = getFicheOrThrow(idFiche);
         fiche.setObservation(observation);
-        fiche.setStatut("REJETEE");
+        fiche.setStatut("RETOURNEE");
         fichePresenceDAO.update(fiche);
     }
 

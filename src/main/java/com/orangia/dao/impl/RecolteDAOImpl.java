@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +31,7 @@ public class RecolteDAOImpl extends BaseDAO implements RecolteDAO {
     private static final String SELECT_BASE =
             "SELECT r.id_recolte, r.id_parcelle, r.reference, r.date_recolte, "
           + "       r.quantite_kg, r.qualite, r.statut, r.observation, "
-          + "       r.motif_annulation, r.cree_par, "
+          + "       r.motif_annulation, r.annule_par, r.date_annulation, r.cree_par, "
           + "       p.id_ferme, p.code_parcelle, p.nom_parcelle, p.superficie, "
           + "       p.variete_orange, p.nombre_arbres, p.annee_plantation, "
           + "       p.statut AS statut_parcelle "
@@ -139,14 +140,29 @@ public class RecolteDAOImpl extends BaseDAO implements RecolteDAO {
 
     @Override
     public void cancel(Long idRecolte, String motifAnnulation) {
-        String sql = "UPDATE RECOLTE SET statut = ?, motif_annulation = ? "
+        cancel(idRecolte, motifAnnulation, null);
+    }
+
+    @Override
+    public void cancel(Long idRecolte, String motifAnnulation, Long annulePar) {
+        // La contrainte chk_recolte_motif impose un motif non nul pour ANNULEE.
+        if (motifAnnulation == null || motifAnnulation.isBlank()) {
+            throw new DatabaseException("Motif d'annulation obligatoire");
+        }
+        String sql = "UPDATE RECOLTE SET statut = ?, motif_annulation = ?, annule_par = ?, "
+                   + "date_annulation = CURRENT_TIMESTAMP "
                    + "WHERE id_recolte = ? AND statut <> ?";
         try (Connection cn = getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setString(1, STATUT_ANNULEE);
-            ps.setString(2, motifAnnulation);
-            ps.setLong(3, idRecolte);
-            ps.setString(4, STATUT_ANNULEE);
+            ps.setString(2, motifAnnulation.trim());
+            if (annulePar != null) {
+                ps.setLong(3, annulePar);
+            } else {
+                ps.setNull(3, Types.BIGINT);
+            }
+            ps.setLong(4, idRecolte);
+            ps.setString(5, STATUT_ANNULEE);
             if (ps.executeUpdate() == 0) {
                 throw new DatabaseException(
                         "Recolte introuvable ou deja annulee : " + idRecolte);
@@ -205,7 +221,7 @@ public class RecolteDAOImpl extends BaseDAO implements RecolteDAO {
         }
 
         Date d = rs.getDate("date_recolte");
-        return new Recolte(
+        Recolte recolte = new Recolte(
                 rs.getLong("id_recolte"),
                 p,
                 rs.getString("reference"),
@@ -216,5 +232,8 @@ public class RecolteDAOImpl extends BaseDAO implements RecolteDAO {
                 rs.getString("observation"),
                 rs.getString("motif_annulation"),
                 createur);
+        recolte.setAnnulePar(rs.getObject("annule_par", Long.class));
+        recolte.setDateAnnulation(rs.getObject("date_annulation", OffsetDateTime.class));
+        return recolte;
     }
 }

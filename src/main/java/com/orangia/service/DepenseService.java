@@ -18,6 +18,7 @@ import com.orangia.model.Utilisateur;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -160,7 +161,9 @@ public class DepenseService {
 
         Depense annulation = copy(existante);
         annulation.setStatut(STATUT_ANNULEE);
-        annulation.setJustificatif(motifAnnulation);
+        annulation.setMotifAnnulation(motifAnnulation);
+        annulation.setAnnulePar(acteur.getIdUtilisateur());
+        annulation.setDateAnnulation(OffsetDateTime.now());
         depenseDAO.update(annulation);
         return annulation;
     }
@@ -275,11 +278,15 @@ public class DepenseService {
         copie.setReference(source.getReference());
         copie.setCategorie(source.getCategorie());
         copie.setDescription(source.getDescription());
+        copie.setFournisseur(source.getFournisseur());
         copie.setMontant(source.getMontant());
         copie.setDateDepense(source.getDateDepense());
         copie.setModePaiement(source.getModePaiement());
         copie.setStatut(source.getStatut());
         copie.setEnregistrePar(source.getEnregistrePar());
+        copie.setMotifAnnulation(source.getMotifAnnulation());
+        copie.setAnnulePar(source.getAnnulePar());
+        copie.setDateAnnulation(source.getDateAnnulation());
         copie.setJustificatif(source.getJustificatif());
         return copie;
     }

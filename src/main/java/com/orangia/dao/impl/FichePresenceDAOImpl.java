@@ -134,11 +134,12 @@ public class FichePresenceDAOImpl implements FichePresenceDAO {
 
     @Override
     public Optional<FichePresence> findFicheActiveByFermeAndDate(Long idFerme, LocalDate dateFiche) {
+        // Les statuts reels sont BROUILLON, TRANSMISE, EN_TRAITEMENT, VALIDEE
+        // et RETOURNEE : il n'existe pas de statut ANNULEE sur FICHE_PRESENCE.
         String sql = """
                 SELECT * FROM fiche_presence
                 WHERE id_ferme = ?
                   AND date_fiche = ?
-                  AND statut <> 'ANNULEE'
                 ORDER BY id_fiche DESC
                 LIMIT 1
                 """;
