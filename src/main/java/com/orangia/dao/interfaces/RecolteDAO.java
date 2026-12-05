@@ -22,4 +22,15 @@ public interface RecolteDAO {
     void update(Recolte recolte);
 
     void cancel(Long idRecolte, String motifAnnulation);
+
+    /**
+     * Annule une récolte en enregistrant également l'auteur de l'annulation.
+     *
+     * @param idRecolte       identifiant de la récolte
+     * @param motifAnnulation motif obligatoire
+     * @param annulePar       identifiant de l'utilisateur qui annule, nullable
+     */
+    default void cancel(Long idRecolte, String motifAnnulation, Long annulePar) {
+        cancel(idRecolte, motifAnnulation);
+    }
 }

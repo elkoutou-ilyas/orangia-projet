@@ -21,6 +21,7 @@ public class PaiementExpedition {
     private LocalDate datePaiement;
     private String modePaiement;
     private String reference;
+    private String observation;
     private Long enregistrePar;
 
     public PaiementExpedition() {
@@ -93,6 +94,14 @@ public class PaiementExpedition {
 
     public void setReference(String reference) {
         this.reference = reference;
+    }
+
+    public String getObservation() {
+        return observation;
+    }
+
+    public void setObservation(String observation) {
+        this.observation = observation;
     }
 
     public Long getEnregistrePar() {

@@ -11,7 +11,11 @@ import java.time.OffsetDateTime;
  * et architecture, § 6.6) : BROUILLON, EN_ATTENTE_CONFIRMATION, CONFIRMEE,
  * REFUSEE, REVISION_EN_ATTENTE, ANNULATION_EN_ATTENTE, ANNULEE. Les attributs
  * {@code motifRefus}/{@code confirmePar} et {@code motifAnnulation}/
- * {@code annulePar}/{@code dateAnnulation} précisent les décisions.</p>
+ * {@code annulePar}/{@code dateAnnulation} précisent les décisions. Le schéma
+ * de référence ne possédant pas de colonnes pour l'annulation
+ * ({@code motif_annulation}, {@code annule_par}, {@code date_annulation}), ces
+ * trois attributs ne sont pas persistés et restent disponibles pour la logique
+ * de service ; {@code motifRefus} reste réservé au refus.</p>
  *
  * <p>{@code numeroVersion} identifie la version de l'expédition : après une
  * révision, l'ancienne version confirmée doit rester consultable. La

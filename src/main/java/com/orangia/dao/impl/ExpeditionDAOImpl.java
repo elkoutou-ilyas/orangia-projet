@@ -14,19 +14,27 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Implementation JDBC de {@link ExpeditionDAO} (tables EXPEDITION et
- * EXPEDITION_VERSION, voir 004_m5_production_expeditions.sql).
+ * Implementation JDBC de {@link ExpeditionDAO} (table EXPEDITION).
+ *
+ * <p>Le versioning est porte par la table EXPEDITION elle-meme au moyen des
+ * colonnes reelles {@code version}, {@code is_current} et
+ * {@code id_version_precedente} : l'historique est conserve dans la meme table,
+ * une seule ligne etant marquee courante par reference. Il n'existe pas de
+ * table EXPEDITION_VERSION dans le schema de reference.</p>
  *
  * <p>Regles portees par le DAO (donnees uniquement, pas de permissions) :</p>
  * <ul>
  *   <li>aucune suppression physique ;</li>
- *   <li>quand une expedition CONFIRMEE est modifiee ou annulee, la version
- *       confirmee est copiee dans EXPEDITION_VERSION (meme transaction) puis
- *       {@code numero_version} est incremente ;</li>
+ *   <li>les lectures de listes ne retournent que les versions courantes
+ *       ({@code is_current = TRUE}) ;</li>
+ *   <li>quand une expedition CONFIRMEE est modifiee ou annulee, un instantane
+ *       de la version courante est conserve (meme transaction) puis
+ *       {@code version} est incremente ;</li>
  *   <li>la verification des transitions de statut, des permissions et du stock
  *       reste dans ExpeditionService.</li>
  * </ul>
@@ -36,16 +44,20 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
     private static final String STATUT_BROUILLON = "BROUILLON";
     private static final String STATUT_EN_ATTENTE = "EN_ATTENTE_CONFIRMATION";
     private static final String STATUT_REVISION = "REVISION_EN_ATTENTE";
+    private static final String STATUT_ANNULATION_EN_ATTENTE = "ANNULATION_EN_ATTENTE";
     private static final String STATUT_CONFIRMEE = "CONFIRMEE";
     private static final String STATUT_ANNULEE = "ANNULEE";
 
-    /** Colonnes communes a EXPEDITION et EXPEDITION_VERSION. */
+    /**
+     * Colonnes reelles de EXPEDITION. Les colonnes historiques
+     * motif_annulation, annule_par, date_annulation, numero_version et
+     * id_document_bon_livraison n'existent pas dans le schema de reference.
+     */
     private static final String COLS =
             "id_expedition, id_ferme, id_client, reference, date_expedition, "
           + "quantite_kg, quantite_facturee, prix_unitaire, montant_total, statut, "
-          + "motif_refus, confirme_par, motif_annulation, annule_par, date_annulation, "
-          + "cree_par, date_creation, date_modification, numero_version, "
-          + "id_document_bon_livraison, observation";
+          + "motif_refus, confirme_par, cree_par, observation, version, is_current, "
+          + "id_version_precedente, date_creation, date_modification";
 
     private static final String SELECT_BASE = "SELECT " + COLS + " FROM EXPEDITION ";
     private static final String ORDER = " ORDER BY date_expedition DESC, id_expedition DESC";
@@ -60,38 +72,58 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
 
     @Override
     public List<Expedition> findAll() {
-        return query(SELECT_BASE + ORDER);
+        return query(SELECT_BASE + "WHERE is_current = TRUE" + ORDER);
     }
 
     @Override
     public List<Expedition> findByFermeId(Long idFerme) {
-        return query(SELECT_BASE + "WHERE id_ferme = ?" + ORDER, idFerme);
+        return query(SELECT_BASE + "WHERE is_current = TRUE AND id_ferme = ?" + ORDER, idFerme);
     }
 
     @Override
     public List<Expedition> findByClientId(Long idClient) {
-        return query(SELECT_BASE + "WHERE id_client = ?" + ORDER, idClient);
+        return query(SELECT_BASE + "WHERE is_current = TRUE AND id_client = ?" + ORDER, idClient);
     }
 
     @Override
     public List<Expedition> findByStatus(String statut) {
-        return query(SELECT_BASE + "WHERE statut = ?" + ORDER, statut);
+        return query(SELECT_BASE + "WHERE is_current = TRUE AND statut = ?" + ORDER, statut);
     }
 
     /** Expeditions a traiter par le Comptable : nouvelles et revisions. */
     @Override
     public List<Expedition> findPendingConfirmation() {
-        return query(SELECT_BASE + "WHERE statut IN (?, ?) ORDER BY date_modification ASC, id_expedition ASC",
+        return query(SELECT_BASE
+                        + "WHERE is_current = TRUE AND statut IN (?, ?) "
+                        + "ORDER BY date_modification ASC, id_expedition ASC",
                 STATUT_EN_ATTENTE, STATUT_REVISION);
     }
 
+    /**
+     * Retourne la version courante et les versions historiques en suivant la
+     * chaine d'auto-reference {@code id_version_precedente}.
+     */
     @Override
     public List<Expedition> findVersionsByExpeditionId(Long idExpedition) {
-        String sql = "SELECT " + COLS + " FROM EXPEDITION_VERSION WHERE id_expedition = ? "
-                   + "UNION ALL "
-                   + "SELECT " + COLS + " FROM EXPEDITION WHERE id_expedition = ? "
-                   + "ORDER BY numero_version ASC";
-        return query(sql, idExpedition, idExpedition);
+        List<Expedition> versions = new ArrayList<>();
+        if (idExpedition == null) {
+            return versions;
+        }
+        try (Connection cn = getConnection()) {
+            Long currentId = idExpedition;
+            while (currentId != null) {
+                Expedition version = findById(cn, currentId);
+                if (version == null) {
+                    break;
+                }
+                versions.add(version);
+                currentId = findIdVersionPrecedente(cn, currentId);
+            }
+        } catch (SQLException ex) {
+            throw new DatabaseException("Erreur lors de la lecture des versions d'expedition", ex);
+        }
+        versions.sort(Comparator.comparingInt(Expedition::getNumeroVersion));
+        return versions;
     }
 
     // ---------- ecritures ----------
@@ -103,9 +135,8 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }
         String sql = "INSERT INTO EXPEDITION (id_expedition, id_ferme, id_client, reference, "
                    + "date_expedition, quantite_kg, quantite_facturee, prix_unitaire, montant_total, "
-                   + "statut, motif_refus, confirme_par, motif_annulation, annule_par, date_annulation, "
-                   + "cree_par, numero_version, id_document_bon_livraison, observation) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?) "
+                   + "statut, motif_refus, confirme_par, cree_par, observation, version, is_current) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, TRUE) "
                    + "RETURNING date_creation, date_modification";
         try (Connection cn = getConnection()) {
             long id = nextId(cn);
@@ -128,11 +159,7 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 ps.setString(i++, statut);
                 ps.setString(i++, e.getMotifRefus());
                 setLong(ps, i++, e.getConfirmePar());
-                ps.setString(i++, e.getMotifAnnulation());
-                setLong(ps, i++, e.getAnnulePar());
-                ps.setObject(i++, e.getDateAnnulation(), Types.TIMESTAMP_WITH_TIMEZONE);
                 ps.setLong(i++, e.getCreePar());
-                setLong(ps, i++, e.getIdDocumentBonLivraison());
                 ps.setString(i, e.getObservation());
 
                 try (ResultSet rs = ps.executeQuery()) {
@@ -158,17 +185,18 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }
         String sql = "UPDATE EXPEDITION SET id_client = ?, date_expedition = ?, quantite_kg = ?, "
                    + "quantite_facturee = ?, prix_unitaire = ?, montant_total = ?, statut = ?, "
-                   + "motif_refus = ?, confirme_par = ?, motif_annulation = ?, annule_par = ?, "
-                   + "date_annulation = ?, id_document_bon_livraison = ?, observation = ?, "
-                   + "numero_version = ?, date_modification = CURRENT_TIMESTAMP "
+                   + "motif_refus = ?, confirme_par = ?, observation = ?, version = ?, "
+                   + "id_version_precedente = ?, date_modification = CURRENT_TIMESTAMP "
                    + "WHERE id_expedition = ?";
         inTransaction(cn -> {
             Expedition current = lockById(cn, e.getIdExpedition());
             int version = current.getNumeroVersion();
+            Long idVersionPrecedente = findIdVersionPrecedente(cn, current.getIdExpedition());
             if (STATUT_CONFIRMEE.equals(current.getStatut())) {
-                archiveCurrentVersion(cn, current.getIdExpedition());
+                idVersionPrecedente = archiveCurrentVersion(cn, current);
                 version++;
             }
+            String statut = e.getStatut();
             try (PreparedStatement ps = cn.prepareStatement(sql)) {
                 int i = 1;
                 ps.setLong(i++, e.getIdClient());
@@ -177,15 +205,12 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 ps.setBigDecimal(i++, e.getQuantiteFacturee());
                 ps.setBigDecimal(i++, e.getPrixUnitaire());
                 ps.setBigDecimal(i++, e.getMontantTotal());
-                ps.setString(i++, e.getStatut());
+                ps.setString(i++, statut);
                 ps.setString(i++, e.getMotifRefus());
                 setLong(ps, i++, e.getConfirmePar());
-                ps.setString(i++, e.getMotifAnnulation());
-                setLong(ps, i++, e.getAnnulePar());
-                ps.setObject(i++, e.getDateAnnulation(), Types.TIMESTAMP_WITH_TIMEZONE);
-                setLong(ps, i++, e.getIdDocumentBonLivraison());
                 ps.setString(i++, e.getObservation());
                 ps.setInt(i++, version);
+                setLong(ps, i++, idVersionPrecedente);
                 ps.setLong(i, e.getIdExpedition());
                 ps.executeUpdate();
             }
@@ -194,9 +219,10 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
     }
 
     /**
-     * Annulation logique : statut ANNULEE + date d'annulation. Le motif et
-     * l'auteur sont portes par {@link #update(Expedition)} (le service les
-     * renseigne avant). Les paiements ne sont jamais touches.
+     * Annulation logique : statut ANNULEE. Le schema ne possede pas de colonnes
+     * dediees a l'annulation (motif_annulation, annule_par, date_annulation) ;
+     * le motif d'annulation n'est donc pas persiste et motif_refus reste
+     * reserve au refus. Les paiements ne sont jamais touches.
      */
     @Override
     public void cancel(Long idExpedition) {
@@ -206,17 +232,19 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 throw new DatabaseException("Expedition deja annulee : " + idExpedition);
             }
             int version = current.getNumeroVersion();
+            Long idVersionPrecedente = findIdVersionPrecedente(cn, idExpedition);
             if (STATUT_CONFIRMEE.equals(current.getStatut())) {
-                archiveCurrentVersion(cn, idExpedition);
+                idVersionPrecedente = archiveCurrentVersion(cn, current);
                 version++;
             }
             try (PreparedStatement ps = cn.prepareStatement(
-                    "UPDATE EXPEDITION SET statut = ?, date_annulation = CURRENT_TIMESTAMP, "
-                  + "numero_version = ?, date_modification = CURRENT_TIMESTAMP "
+                    "UPDATE EXPEDITION SET statut = ?, version = ?, id_version_precedente = ?, "
+                  + "date_modification = CURRENT_TIMESTAMP "
                   + "WHERE id_expedition = ?")) {
                 ps.setString(1, STATUT_ANNULEE);
                 ps.setInt(2, version);
-                ps.setLong(3, idExpedition);
+                setLong(ps, 3, idVersionPrecedente);
+                ps.setLong(4, idExpedition);
                 ps.executeUpdate();
             }
         }, "Erreur lors de l'annulation de l'expedition " + idExpedition);
@@ -260,14 +288,40 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }
     }
 
-    /** Copie l'etat courant de l'expedition dans EXPEDITION_VERSION. */
-    private void archiveCurrentVersion(Connection cn, Long id) throws SQLException {
-        try (PreparedStatement ps = cn.prepareStatement(
-                "INSERT INTO EXPEDITION_VERSION (" + COLS + ") "
-              + "SELECT " + COLS + " FROM EXPEDITION WHERE id_expedition = ?")) {
-            ps.setLong(1, id);
+    /**
+     * Conserve un instantane de la version courante dans EXPEDITION. La copie
+     * n'est pas courante et recoit une reference unique (la contrainte UNIQUE
+     * d'origine sur reference reste active) ; elle est reliee par
+     * id_version_precedente.
+     *
+     * @return identifiant de l'instantane cree
+     */
+    private Long archiveCurrentVersion(Connection cn, Expedition current) throws SQLException {
+        long archiveId = nextId(cn);
+        String base = current.getReference() != null ? current.getReference() : "EXP";
+        String suffix = "-H" + archiveId;
+        int maxBaseLength = 40 - suffix.length();
+        if (base.length() > maxBaseLength) {
+            base = base.substring(0, Math.max(0, maxBaseLength));
+        }
+        String archiveReference = base + suffix;
+
+        String sql = "INSERT INTO EXPEDITION (id_expedition, id_ferme, id_client, reference, "
+                   + "date_expedition, quantite_kg, quantite_facturee, prix_unitaire, montant_total, "
+                   + "statut, motif_refus, confirme_par, cree_par, observation, version, is_current, "
+                   + "id_version_precedente, date_creation, date_modification) "
+                   + "SELECT ?, id_ferme, id_client, ?, date_expedition, quantite_kg, "
+                   + "quantite_facturee, prix_unitaire, montant_total, statut, motif_refus, "
+                   + "confirme_par, cree_par, observation, version, FALSE, id_version_precedente, "
+                   + "date_creation, date_modification "
+                   + "FROM EXPEDITION WHERE id_expedition = ?";
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setLong(1, archiveId);
+            ps.setString(2, archiveReference);
+            ps.setLong(3, current.getIdExpedition());
             ps.executeUpdate();
         }
+        return archiveId;
     }
 
     // ---------- helpers generiques ----------
@@ -281,6 +335,31 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }
     }
 
+    private Expedition findById(Connection cn, Long id) throws SQLException {
+        try (PreparedStatement ps = cn.prepareStatement(
+                SELECT_BASE + "WHERE id_expedition = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    private Long findIdVersionPrecedente(Connection cn, Long id) throws SQLException {
+        try (PreparedStatement ps = cn.prepareStatement(
+                "SELECT id_version_precedente FROM EXPEDITION WHERE id_expedition = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? getLong(rs, "id_version_precedente") : null;
+            }
+        }
+    }
+
+    /**
+     * Le schema ne contient pas de colonne motif_annulation, annule_par ni
+     * date_annulation. Le motif d'annulation n'est donc pas ecrit dans
+     * {@code motif_refus}, qui reste reserve au motif de refus.
+     */
     private static void setLong(PreparedStatement ps, int index, Long value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.BIGINT);
@@ -314,6 +393,8 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
 
     private Expedition map(ResultSet rs) throws SQLException {
         Date d = rs.getDate("date_expedition");
+        String statut = rs.getString("statut");
+        String motifRefus = rs.getString("motif_refus");
         return new Expedition(
                 rs.getLong("id_expedition"),
                 rs.getLong("id_ferme"),
@@ -324,17 +405,17 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
                 rs.getBigDecimal("quantite_facturee"),
                 rs.getBigDecimal("prix_unitaire"),
                 rs.getBigDecimal("montant_total"),
-                rs.getString("statut"),
-                rs.getString("motif_refus"),
+                statut,
+                motifRefus,
                 getLong(rs, "confirme_par"),
-                rs.getString("motif_annulation"),
-                getLong(rs, "annule_par"),
-                rs.getObject("date_annulation", OffsetDateTime.class),
+                null,
+                null,
+                null,
                 getLong(rs, "cree_par"),
                 rs.getObject("date_creation", OffsetDateTime.class),
                 rs.getObject("date_modification", OffsetDateTime.class),
-                rs.getInt("numero_version"),
-                getLong(rs, "id_document_bon_livraison"),
+                rs.getInt("version"),
+                null,
                 rs.getString("observation"));
     }
 }

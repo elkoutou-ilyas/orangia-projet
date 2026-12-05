@@ -7,11 +7,10 @@ import java.time.LocalDateTime;
  *
  * <p>{@code typeOperation}/{@code idOperation} désignent l'entité métier
  * associée (expédition, fiche de présence, demande de correction, demande de
- * dépense ou dépense). {@code typeDocument} conserve le type propre au document
- * prévu par le planning. Les champs {@code dateCreation}, {@code typeDocument}
- * et {@code extension}/{@code typeMime}/{@code tailleOctets} sont conservés :
- * le schéma actuel ne contient pas encore tous ces champs et fera l'objet
- * d'une migration séparée.</p>
+ * dépense ou dépense). La table {@code DOCUMENT} réelle ne possède ni colonne
+ * {@code type_document} ni colonne {@code date_creation} : les propriétés
+ * {@code typeDocument} et {@code dateCreation} sont conservées pour ne pas
+ * casser les appelants existants, mais ne sont pas persistées par le DAO.</p>
  */
 public class Document {
 
