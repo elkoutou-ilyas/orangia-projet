@@ -1,25 +1,12 @@
-
 package com.orangia.dao.interfaces;
 
 import java.util.Map;
 
-/**
- * Interface DAO pour récupérer les indicateurs du tableau de bord.
- */
+/** Accès aux indicateurs clés des vues dashboard. */
 public interface DashboardDAO {
-
-    /**
-     * Récupère les indicateurs du dashboard Comptable.
-     */
     Map<String, Object> findComptableDashboard();
 
-    /**
-     * Récupère les indicateurs du dashboard Administrateur.
-     */
     Map<String, Object> findAdminDashboard();
 
-    /**
-     * Récupère les indicateurs du dashboard RH.
-     */
     Map<String, Object> findRhDashboard();
 }

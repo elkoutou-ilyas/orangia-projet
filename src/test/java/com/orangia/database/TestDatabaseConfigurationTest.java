@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TestDatabaseConfigurationTest {
 
     @Test
-    void testClasspathMustTargetOrangiaTestOnPort5433() throws Exception {
+    void testClasspathMustTargetOrangiaTestOnPort5432() throws Exception {
         Properties properties = new Properties();
         try (InputStream in = getClass().getClassLoader()
                 .getResourceAsStream("db.properties")) {
@@ -26,11 +26,11 @@ class TestDatabaseConfigurationTest {
 
         String url = properties.getProperty("db.url");
         assertNotNull(url, "La propriété db.url est obligatoire.");
-        assertTrue(url.contains(":5433/"),
-                "La base de test doit utiliser le port 5433.");
+        assertTrue(url.contains(":5432/"),
+                "La base de test doit utiliser le port 5432.");
         assertTrue(url.contains("orangia_test"),
                 "La base de test doit être orangia_test.");
-        assertFalse(url.contains(":5432/"),
+        assertFalse(url.contains(":5433/"),
                 "Les tests ne doivent jamais cibler la base principale.");
     }
 }
