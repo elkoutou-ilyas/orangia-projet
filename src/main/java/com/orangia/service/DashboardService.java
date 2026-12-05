@@ -1,5 +1,6 @@
 package com.orangia.service;
 
+import com.orangia.dao.impl.DashboardDAOImpl;
 import com.orangia.dao.interfaces.DashboardDAO;
 import com.orangia.exception.AuthorizationException;
 import com.orangia.model.Role;
@@ -11,6 +12,10 @@ import java.util.Objects;
 /** Orchestration des KPI des vues dashboard (propriétaire : Membre 6). */
 public class DashboardService {
     private final DashboardDAO dashboardDAO;
+
+    public DashboardService() {
+        this(new DashboardDAOImpl());
+    }
 
     public DashboardService(DashboardDAO dashboardDAO) {
         this.dashboardDAO = Objects.requireNonNull(dashboardDAO, "dashboardDAO obligatoire");

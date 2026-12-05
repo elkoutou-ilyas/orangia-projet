@@ -1,64 +1,54 @@
 package com.orangia.dao.impl;
 
-import com.orangia.dao.interfaces.DashboardDAO;
 import com.orangia.database.BaseDAO;
+import com.orangia.dao.interfaces.DashboardDAO;
 import com.orangia.exception.DatabaseException;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Implementation JDBC de {@link DashboardDAO}.
- *
- * <p>Les indicateurs proviennent exclusivement des vues definies dans
- * {@code 003_views.sql} : {@code V_DASHBOARD_ADMIN},
- * {@code V_DASHBOARD_COMPTABLE} et {@code V_DASHBOARD_RH}. Aucun calcul metier
- * n'est duplique ici ; chaque vue retourne une ligne dont les colonnes sont
- * exposees telles quelles dans la {@link Map} resultante.</p>
- */
+/** Implémentation JDBC des vues V_DASHBOARD_* */
 public class DashboardDAOImpl extends BaseDAO implements DashboardDAO {
-
-    private static final String ADMIN_SQL = "SELECT * FROM V_DASHBOARD_ADMIN";
-    private static final String COMPTABLE_SQL = "SELECT * FROM V_DASHBOARD_COMPTABLE";
-    private static final String RH_SQL = "SELECT * FROM V_DASHBOARD_RH";
 
     @Override
     public Map<String, Object> findComptableDashboard() {
-        return readSingleRow(COMPTABLE_SQL, "dashboard comptable");
+        return findOne("V_DASHBOARD_COMPTABLE");
     }
 
     @Override
     public Map<String, Object> findAdminDashboard() {
-        return readSingleRow(ADMIN_SQL, "dashboard administrateur");
+        return findOne("V_DASHBOARD_ADMIN");
     }
 
     @Override
     public Map<String, Object> findRhDashboard() {
-        return readSingleRow(RH_SQL, "dashboard RH");
+        return findOne("V_DASHBOARD_RH");
     }
 
-    private Map<String, Object> readSingleRow(String sql, String libelle) {
-        Map<String, Object> resultat = new LinkedHashMap<>();
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(sql);
-             ResultSet resultatJdbc = statement.executeQuery()) {
+    private Map<String, Object> findOne(String viewName) {
+        String sql = "SELECT * FROM " + viewName;
+        try (Connection connection = getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(sql)) {
 
-            if (resultatJdbc.next()) {
-                ResultSetMetaData metadata = resultatJdbc.getMetaData();
-                int colonnes = metadata.getColumnCount();
-                for (int i = 1; i <= colonnes; i++) {
-                    resultat.put(metadata.getColumnLabel(i), resultatJdbc.getObject(i));
-                }
+            if (!rs.next()) {
+                return new LinkedHashMap<>();
             }
-            return resultat;
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            ResultSetMetaData metadata = rs.getMetaData();
+            for (int column = 1; column <= metadata.getColumnCount(); column++) {
+                String name = metadata.getColumnLabel(column);
+                result.put(name, rs.getObject(column));
+            }
+            return result;
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Erreur lors de la lecture du " + libelle, e);
+            throw new DatabaseException("Erreur lecture du dashboard " + viewName, e);
         }
     }
 }
