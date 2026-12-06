@@ -1194,7 +1194,7 @@ Vérifier les Models, DAO et Services avant de commencer le développement des i
 
 **Environnement :** les tests s'exécutent sur la base `orangia_test` (port 5433) et jamais sur la base principale. Les dossiers de tests sont `dao/`, `service/`, `security/`, `validation/` et `integration/`.
 
-## Membre 2 — Tests Authentification et Administration
+## Membre 2 — Tests Authentification et Administration (moncif & imane)
 
 Tests :
 - Login Admin avec des informations correctes.
@@ -1219,7 +1219,7 @@ Tests :
 - Réinitialisation d'un mot de passe et du code Administrateur, avec journalisation.
 - Consultation du profil.
 
-## Membre 3 — Tests Fermes et Parcelles
+## Membre 3 — Tests Fermes et Parcelles (imane)
 
 Tests :
 - Création d'une ferme.
@@ -1234,7 +1234,7 @@ Tests :
 - Attribution d'un Responsable à une ferme : un seul Responsable principal actif par ferme.
 - Un Responsable ne peut pas consulter les données d'une autre ferme.
 
-## Membre 4 — Tests RH
+## Membre 4 — Tests RH (fatine)
 
 Tests :
 - Création d'un ouvrier.
@@ -1260,7 +1260,7 @@ Tests :
 - RH ne peut pas modifier les quantités d'une expédition.
 - Coûts salariaux agrégés fournis au Comptable.
 
-## Membre 5 — Tests Production et Expéditions
+## Membre 5 — Tests Production et Expéditions (bassma)
 
 Tests :
 - Création d'une récolte.
@@ -1282,7 +1282,7 @@ Tests :
 - Un Responsable ne peut pas consulter une autre ferme.
 - Informations des clients limitées aux données opérationnelles pour le Responsable.
 
-## Membre 6 — Tests Comptabilité
+## Membre 6 — Tests Comptabilité  (idriss)
 
 Tests :
 - Création d'un client.

@@ -17,6 +17,8 @@ Ne pas déclarer exécutée une migration sans preuve vérifiable.
 |---------|----------|-------|------|---------------|
 | `001_schema.sql` | Création de toutes les tables du schéma Orangia | 1 | ⬜ À VÉRIFIER | Exécution non confirmée — à valider |
 | `002_seed.sql` | Données initiales (rôles, utilisateurs, paramètres) | 2 | ⬜ À VÉRIFIER | Exécution non confirmée — à valider |
+| `003_views.sql` | Création de la vue `V_STOCK_FERME` | 3 | ⬜ À VÉRIFIER | Exécution non confirmée — à valider |
+| `004_auth_audit.sql` | Colonnes/tables auth, tentatives de connexion et journal d'audit | 4 | ⬜ À VÉRIFIER | Exécution non confirmée — à valider |
 
 ---
 
@@ -49,5 +51,7 @@ psql -U postgres -p 5433 -d orangia_test -f database/002_seed.sql
 
 ## 📂 Fichiers SQL disponibles
 
-- [`database/001_schema.sql`](../database/001_schema.sql)
-- [`database/002_seed.sql`](../database/002_seed.sql)
+- [`database/migrations/001_schema.sql`](../database/migrations/001_schema.sql)
+- [`database/migrations/002_seed.sql`](../database/migrations/002_seed.sql)
+- [`database/migrations/003_views.sql`](../database/migrations/003_views.sql)
+- [`database/migrations/004_auth_audit.sql`](../database/migrations/004_auth_audit.sql)
