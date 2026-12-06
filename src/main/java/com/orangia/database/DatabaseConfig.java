@@ -8,7 +8,7 @@ import java.util.Properties;
  * Loads JDBC connection parameters from an external properties file.
  *
  * <p>Development : src/main/resources/db.properties  → orangia (port 5432)<br>
- * Test          : src/test/resources/db.properties   → orangia_test (port 5433)</p>
+ * Test          : src/test/resources/db.properties   → orangia_test (port 5432)</p>
  *
  * <p>No credentials are hard-coded in this class.</p>
  */

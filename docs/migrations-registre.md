@@ -43,8 +43,8 @@ psql -U postgres -d orangia -f database/001_schema.sql
 psql -U postgres -d orangia -f database/002_seed.sql
 
 # Connexion à la base orangia_test (tests JUnit)
-psql -U postgres -p 5433 -d orangia_test -f database/001_schema.sql
-psql -U postgres -p 5433 -d orangia_test -f database/002_seed.sql
+psql -U postgres -p 5432 -d orangia_test -f database/001_schema.sql
+psql -U postgres -p 5432 -d orangia_test -f database/002_seed.sql
 ```
 
 ---

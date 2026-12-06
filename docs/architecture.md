@@ -1821,7 +1821,7 @@ Deux environnements sont séparés.
 *Tests*
 
 - PostgreSQL.
-- Port : 5433.
+- Port : 5432.
 - Base recommandée : orangia_test.
 
 Les identifiants de connexion sont configurés séparément.
