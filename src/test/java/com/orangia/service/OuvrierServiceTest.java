@@ -92,10 +92,11 @@ class OuvrierServiceTest {
         o.setCodeOuvrier(code);
         o.setNom("EL AMRANI");
         o.setPrenom("YASSINE");
+        o.setCin("AB123456");
         o.setDateEmbauche(LocalDate.of(2024, 1, 15));
         o.setPoste("Ouvrier agricole");
         o.setTypeContrat("JOURNALIER");
-        o.setCategorieOuvrier("STANDARD");
+        o.setCategorieOuvrier("NORMAL");
         return o;
     }
 

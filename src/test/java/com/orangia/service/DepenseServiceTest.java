@@ -240,7 +240,7 @@ class DepenseServiceTest {
         Depense annulee = service.annulerDepense(comptable, cree.getIdDepense(), "Doublon");
 
         assertEquals("ANNULEE", annulee.getStatut());
-        assertEquals("Doublon", annulee.getJustificatif());
+        assertEquals("Doublon", annulee.getMotifAnnulation());
         assertMontant("450.00", annulee.getMontant());
         assertEquals(1, depenses.store.size());
         assertEquals("ANNULEE", depenses.findById(cree.getIdDepense()).orElseThrow().getStatut());

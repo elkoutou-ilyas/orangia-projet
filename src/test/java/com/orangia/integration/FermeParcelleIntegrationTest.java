@@ -2,13 +2,13 @@ package com.orangia.integration;
 
 import com.orangia.dao.impl.FermeDAOImpl;
 import com.orangia.dao.impl.ParcelleDAOImpl;
+import com.orangia.database.DatabaseConnection;
 import com.orangia.model.Ferme;
 import com.orangia.model.Parcelle;
 import org.junit.jupiter.api.*;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -16,32 +16,22 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FermeParcelleIntegrationTest {
 
-    private static final String URL = "jdbc:postgresql://localhost:5433/orangia_test";
-
     private Connection connection;
     private FermeDAOImpl fermeDAO;
     private ParcelleDAOImpl parcelleDAO;
 
-    private static String dbUser() {
-        return System.getenv().getOrDefault("DB_TEST_USER", "postgres");
-    }
-
-    private static String dbPassword() {
-        return System.getenv().getOrDefault("DB_TEST_PASSWORD", "123456");
-    }
-
     @BeforeAll
     static void verifierBaseTest() throws SQLException {
-        try (Connection conn = DriverManager.getConnection(URL, dbUser(), dbPassword())) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
             assertNotNull(conn.getMetaData().getURL());
             assertTrue(conn.getMetaData().getURL().contains("orangia_test"));
-            assertTrue(conn.getMetaData().getURL().contains(":5433"));
+            assertTrue(conn.getMetaData().getURL().contains(":5432"));
         }
     }
 
     @BeforeEach
     void setUp() throws SQLException {
-        connection = DriverManager.getConnection(URL, dbUser(), dbPassword());
+        connection = DatabaseConnection.getConnection();
         connection.setAutoCommit(true);
         fermeDAO = new FermeDAOImpl(connection);
         parcelleDAO = new ParcelleDAOImpl(connection);

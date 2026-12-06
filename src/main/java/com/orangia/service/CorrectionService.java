@@ -2,9 +2,12 @@ package com.orangia.service;
 
 import com.orangia.dao.interfaces.DemandeCorrectionDAO;
 import com.orangia.dao.interfaces.PresenceDAO;
+import com.orangia.exception.AuthorizationException;
 import com.orangia.exception.BusinessException;
 import com.orangia.model.DemandeCorrection;
 import com.orangia.model.Presence;
+import com.orangia.model.Role;
+import com.orangia.model.Utilisateur;
 
 import java.util.List;
 import java.util.Objects;
@@ -17,6 +20,15 @@ public class CorrectionService {
     public CorrectionService(DemandeCorrectionDAO demandeCorrectionDAO, PresenceDAO presenceDAO) {
         this.demandeCorrectionDAO = Objects.requireNonNull(demandeCorrectionDAO);
         this.presenceDAO = Objects.requireNonNull(presenceDAO);
+    }
+
+    public DemandeCorrection soumettreDemande(DemandeCorrection demande, Utilisateur acteur) {
+        if (acteur == null || acteur.getRole() != Role.RESPONSABLE) {
+            throw new AuthorizationException("Seul un Responsable de ferme peut soumettre une demande de correction.");
+        }
+        Objects.requireNonNull(demande, "La demande de correction ne peut pas être nulle.");
+        demande.setDemandePar(acteur.getIdUtilisateur());
+        return soumettreDemande(demande);
     }
 
     public DemandeCorrection soumettreDemande(DemandeCorrection demande) {

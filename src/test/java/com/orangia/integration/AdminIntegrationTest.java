@@ -49,9 +49,10 @@ class AdminIntegrationTest {
         ProfilUtilisateur comptable = fixture.utilisateurService.creerCompte(
                 "nouveau.comptable", "NouveauPass1!".toCharArray(), null,
                 Role.COMPTABLE, null, "Nouveau", "Comptable", null, "nouveau.comptable@orangia.test");
+        long fermeLibreId = fermeLibreId();
         ProfilUtilisateur responsable = fixture.utilisateurService.creerCompte(
                 "nouveau.resp", "NouveauPass1!".toCharArray(), null,
-                Role.RESPONSABLE, TestDatabase.firstFermeId(), "Nouveau", "Responsable", null, "nouveau.resp@orangia.test");
+                Role.RESPONSABLE, fermeLibreId, "Nouveau", "Responsable", null, "nouveau.resp@orangia.test");
 
         List<ProfilUtilisateur> profils = fixture.utilisateurService.listerUtilisateurs();
 
@@ -59,7 +60,7 @@ class AdminIntegrationTest {
                 () -> assertEquals(Role.RH, rh.role()),
                 () -> assertEquals(Role.COMPTABLE, comptable.role()),
                 () -> assertEquals(Role.RESPONSABLE, responsable.role()),
-                () -> assertEquals(TestDatabase.firstFermeId(), responsable.idFerme()),
+                () -> assertEquals(fermeLibreId, responsable.idFerme()),
                 () -> assertTrue(profils.stream().anyMatch(p -> "nouveau.rh".equals(p.identifiant()))),
                 () -> assertTrue(profils.stream().anyMatch(p -> "nouveau.comptable".equals(p.identifiant()))),
                 () -> assertTrue(profils.stream().noneMatch(p -> p.identifiant() == null))
@@ -171,7 +172,7 @@ class AdminIntegrationTest {
     @DisplayName("Responsable farm assignment is persisted")
     void should_assign_responsable_to_farm() throws Exception {
         loginAdmin();
-        long fermeId = TestDatabase.firstFermeId();
+        long fermeId = fermeLibreId();
 
         ProfilUtilisateur responsable = fixture.utilisateurService.creerCompte(
                 "resp.affecte", "NouveauPass1!".toCharArray(), null,
@@ -183,5 +184,18 @@ class AdminIntegrationTest {
                 () -> assertEquals(fermeId, relu.idFerme()),
                 () -> assertEquals("resp.affecte", relu.identifiant())
         );
+    }
+
+    private long fermeLibreId() throws Exception {
+        try (var conn = com.orangia.database.DatabaseConnection.getConnection();
+             var st = conn.createStatement();
+             var rs = st.executeQuery(
+                     "SELECT f.id_ferme FROM FERME f WHERE NOT EXISTS ("
+                             + "SELECT 1 FROM UTILISATEUR u JOIN ROLE r ON r.id_role = u.id_role "
+                             + "WHERE u.id_ferme = f.id_ferme AND r.nom_role = 'RESPONSABLE' AND u.statut = 'ACTIF'"
+                             + ") ORDER BY f.id_ferme LIMIT 1")) {
+            assertTrue(rs.next(), "Une ferme sans responsable actif est requise dans orangia_test");
+            return rs.getLong(1);
+        }
     }
 }
