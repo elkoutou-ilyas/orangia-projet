@@ -24,6 +24,7 @@ public class JournalAction {
     private String nouvellesValeurs;
     private String resultat;   // SUCCES ou ECHEC
     private String motif;
+    private String identifiantTente;
 
     public JournalAction() {
     }
@@ -86,4 +87,7 @@ public class JournalAction {
 
     public String getMotif() { return motif; }
     public void setMotif(String motif) { this.motif = motif; }
+
+    public String getIdentifiantTente() { return identifiantTente; }
+    public void setIdentifiantTente(String identifiantTente) { this.identifiantTente = identifiantTente; }
 }

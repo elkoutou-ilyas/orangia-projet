@@ -1,6 +1,7 @@
 package com.orangia.dao.interfaces;
 
 import com.orangia.model.Utilisateur;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -125,4 +126,72 @@ public interface UtilisateurDAO {
             Long idUtilisateur,
             OffsetDateTime derniereConnexion
     ) throws SQLException;
+
+    default Utilisateur save(Utilisateur utilisateur, Connection connection) throws SQLException {
+        return save(utilisateur);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #findById(Long)} : utilise la
+     * connexion fournie afin de rester dans la transaction de l'appelant.
+     */
+    default Optional<Utilisateur> findById(Long idUtilisateur, Connection connection)
+            throws SQLException {
+        return findById(idUtilisateur);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #findResponsableActifByFermeId(Long)}.
+     */
+    default Optional<Utilisateur> findResponsableActifByFermeId(Long idFerme, Connection connection)
+            throws SQLException {
+        return findResponsableActifByFermeId(idFerme);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #assignFerme(Long, Long)}.
+     */
+    default void assignFerme(Long idUtilisateur, Long idFerme, Connection connection)
+            throws SQLException {
+        assignFerme(idUtilisateur, idFerme);
+    }
+
+    default void update(Utilisateur utilisateur, Connection connection) throws SQLException {
+        update(utilisateur);
+    }
+
+    default void deactivate(Long idUtilisateur, Connection connection) throws SQLException {
+        deactivate(idUtilisateur);
+    }
+
+    default void activate(Long idUtilisateur, Connection connection) throws SQLException {
+        activate(idUtilisateur);
+    }
+
+    default void updateStatut(Long idUtilisateur, String statut, Connection connection)
+            throws SQLException {
+        if ("ACTIF".equals(statut)) {
+            activate(idUtilisateur, connection);
+        } else {
+            deactivate(idUtilisateur, connection);
+        }
+    }
+
+    default void updatePasswordHash(Long idUtilisateur, String motDePasseHash, Connection connection)
+            throws SQLException {
+        updatePasswordHash(idUtilisateur, motDePasseHash);
+    }
+
+    default void updateCodeAccesHash(Long idUtilisateur, String codeAccesHash, Connection connection)
+            throws SQLException {
+        updateCodeAccesHash(idUtilisateur, codeAccesHash);
+    }
+
+    default void updateDerniereConnexion(
+            Long idUtilisateur,
+            OffsetDateTime derniereConnexion,
+            Connection connection
+    ) throws SQLException {
+        updateDerniereConnexion(idUtilisateur, derniereConnexion);
+    }
 }

@@ -20,22 +20,9 @@ import java.util.Optional;
 /**
  * Implémentation JDBC de {@link ParametreSystemeDAO}.
  *
- * <p>Le Planning v3.4 et le Model {@link ParametreSysteme} imposent une date de
- * modification. La colonne {@code date_modification} n'existe pas encore dans
- * {@code PARAMETRE_SYSTEME}. Aucune migration n'est réalisée ici : le mapping est
- * conservé tel quel dans le code et l'évolution SQL nécessaire est documentée
- * dans le rapport final.</p>
- *
- * <p>Évolution SQL à prévoir ultérieurement, sans modification des migrations
- * existantes :</p>
- * <pre>
- * ALTER TABLE PARAMETRE_SYSTEME
- *     ADD COLUMN date_modification TIMESTAMPTZ;
- * </pre>
- *
- * <p>La clé fonctionnelle {@code cle} est bien le « nom du paramètre » visé par
- * {@link #findByName(String)}. L'utilisateur de modification est joint pour
- * mapper intégralement {@code modifiePar}.</p>
+ * <p>Alignée sur {@code 001_schema.sql} (V011) : la colonne {@code date_modification}
+ * existe dans {@code PARAMETRE_SYSTEME}. Les lectures ne sélectionnent jamais les hashes
+ * ({@code mot_de_passe_hash}, {@code code_acces_hash}) des utilisateurs.</p>
  */
 public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSystemeDAO {
 
@@ -50,15 +37,9 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
             "r.nom_role AS r_nom_role, " +
             "u.id_ferme AS u_id_ferme, " +
             "u.identifiant AS u_identifiant, " +
-            "u.mot_de_passe AS u_mot_de_passe, " +
-            "u.code_acces_hash AS u_code_acces_hash, " +
             "u.nom AS u_nom, " +
             "u.prenom AS u_prenom, " +
-            "u.telephone AS u_telephone, " +
-            "u.email AS u_email, " +
-            "u.statut AS u_statut, " +
-            "u.date_creation AS u_date_creation, " +
-            "u.derniere_connexion AS u_derniere_connexion " +
+            "u.statut AS u_statut " +
             "FROM PARAMETRE_SYSTEME p " +
             "LEFT JOIN UTILISATEUR u ON u.id_utilisateur = p.modifie_par " +
             "LEFT JOIN ROLE r ON r.id_role = u.id_role ";
@@ -118,15 +99,24 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
 
     @Override
     public ParametreSysteme save(ParametreSysteme parametre) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(INSERT_PARAMETRE)) {
+        try (Connection connexion = getConnection()) {
+            return save(parametre, connexion);
+        }
+    }
+
+    @Override
+    public ParametreSysteme save(ParametreSysteme parametre, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(INSERT_PARAMETRE)) {
 
             int position = 1;
             statement.setString(position++, parametre.getCle());
             setNullableString(statement, position++, parametre.getValeur());
             setNullableString(statement, position++, parametre.getDescription());
             setNullableLong(statement, position++, idUtilisateur(parametre.getModifiePar()));
-            setNullableOffsetDateTime(statement, position, parametre.getDateModification());
+            setNullableOffsetDateTime(statement, position,
+                    parametre.getDateModification() != null
+                            ? parametre.getDateModification()
+                            : OffsetDateTime.now());
 
             try (ResultSet resultat = statement.executeQuery()) {
                 if (resultat.next()) {
@@ -140,15 +130,24 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
 
     @Override
     public void update(ParametreSysteme parametre) throws SQLException {
-        try (Connection connexion = getConnection();
-             PreparedStatement statement = connexion.prepareStatement(UPDATE_PARAMETRE)) {
+        try (Connection connexion = getConnection()) {
+            update(parametre, connexion);
+        }
+    }
+
+    @Override
+    public void update(ParametreSysteme parametre, Connection connexion) throws SQLException {
+        try (PreparedStatement statement = connexion.prepareStatement(UPDATE_PARAMETRE)) {
 
             int position = 1;
             statement.setString(position++, parametre.getCle());
             setNullableString(statement, position++, parametre.getValeur());
             setNullableString(statement, position++, parametre.getDescription());
             setNullableLong(statement, position++, idUtilisateur(parametre.getModifiePar()));
-            setNullableOffsetDateTime(statement, position++, parametre.getDateModification());
+            setNullableOffsetDateTime(statement, position++,
+                    parametre.getDateModification() != null
+                            ? parametre.getDateModification()
+                            : OffsetDateTime.now());
             setNullableLong(statement, position, parametre.getIdParametre());
 
             statement.executeUpdate();
@@ -162,7 +161,7 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
         parametre.setCle(resultat.getString("p_cle"));
         parametre.setValeur(resultat.getString("p_valeur"));
         parametre.setDescription(resultat.getString("p_description"));
-        parametre.setModifiePar(mapUtilisateur(resultat, "u_"));
+        parametre.setModifiePar(mapUtilisateurSansSecrets(resultat, "u_"));
         parametre.setDateModification(
                 resultat.getObject("p_date_modification", OffsetDateTime.class)
         );
@@ -170,7 +169,7 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
         return parametre;
     }
 
-    private static Utilisateur mapUtilisateur(ResultSet resultat, String prefixe)
+    private static Utilisateur mapUtilisateurSansSecrets(ResultSet resultat, String prefixe)
             throws SQLException {
 
         Long id = resultat.getObject(prefixe + "id_utilisateur", Long.class);
@@ -183,19 +182,9 @@ public class ParametreSystemeDAOImpl extends BaseDAO implements ParametreSysteme
         utilisateur.setRole(mapRole(resultat.getString("r_nom_role")));
         utilisateur.setIdFerme(resultat.getObject(prefixe + "id_ferme", Long.class));
         utilisateur.setIdentifiant(resultat.getString(prefixe + "identifiant"));
-        utilisateur.setMotDePasseHash(resultat.getString(prefixe + "mot_de_passe"));
-        utilisateur.setCodeAccesHash(resultat.getString(prefixe + "code_acces_hash"));
         utilisateur.setNom(resultat.getString(prefixe + "nom"));
         utilisateur.setPrenom(resultat.getString(prefixe + "prenom"));
-        utilisateur.setTelephone(resultat.getString(prefixe + "telephone"));
-        utilisateur.setEmail(resultat.getString(prefixe + "email"));
         utilisateur.setStatut(resultat.getString(prefixe + "statut"));
-        utilisateur.setDateCreation(
-                resultat.getObject(prefixe + "date_creation", OffsetDateTime.class)
-        );
-        utilisateur.setDerniereConnexion(
-                resultat.getObject(prefixe + "derniere_connexion", OffsetDateTime.class)
-        );
 
         return utilisateur;
     }
