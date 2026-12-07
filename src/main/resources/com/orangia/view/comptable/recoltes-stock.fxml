@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.comptable.RecoltesStockComptableController"
+            prefWidth="1200.0"
+            prefHeight="780.0"
+            style="-fx-background-color: #F8F5ED;">
+
+    <top>
+        <VBox spacing="15">
+            <padding>
+                <Insets top="22" right="25" bottom="15" left="25"/>
+            </padding>
+
+            <Label text="Gestion des récoltes et du stock"
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+            <Label text="Consultation des récoltes et suivi du stock disponible par ferme."
+                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="6">
+                    <Label text="Date de début"
+                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                    <DatePicker fx:id="dateDebut" prefWidth="165"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Date de fin"
+                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                    <DatePicker fx:id="dateFin" prefWidth="165"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text=" "/>
+                    <Button text="Filtrer les récoltes"
+                            onAction="#chargerRecoltes"
+                            style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text=" "/>
+                    <Button text="Actualiser tout"
+                            onAction="#actualiserDonnees"
+                            style="-fx-background-color: #285943; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                </VBox>
+            </HBox>
+
+            <GridPane hgap="12">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <VBox spacing="8" GridPane.columnIndex="0"
+                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                    <Label text="Total récolté"
+                           style="-fx-text-fill: #777777;"/>
+                    <Label fx:id="lblTotalRecoltes"
+                           text="0 kg"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                </VBox>
+
+                <VBox spacing="8" GridPane.columnIndex="1"
+                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                    <Label text="Nombre de récoltes"
+                           style="-fx-text-fill: #777777;"/>
+                    <Label fx:id="lblNombreRecoltes"
+                           text="0"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                </VBox>
+
+                <VBox spacing="8" GridPane.columnIndex="2"
+                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                    <Label text="Stock disponible"
+                           style="-fx-text-fill: #777777;"/>
+                    <Label fx:id="lblTotalStock"
+                           text="0 kg"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #E58A24;"/>
+                </VBox>
+
+                <VBox spacing="8" GridPane.columnIndex="3"
+                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                    <Label text="Nombre de fermes"
+                           style="-fx-text-fill: #777777;"/>
+                    <Label fx:id="lblNombreFermes"
+                           text="0"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #E58A24;"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+
+                <Tab text="Récoltes">
+                    <content>
+                        <VBox spacing="12">
+                            <padding>
+                                <Insets top="15" right="25" bottom="20" left="25"/>
+                            </padding>
+
+                            <Label text="Liste des récoltes"
+                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+                            <TableView fx:id="tableRecoltes"
+                                       VBox.vgrow="ALWAYS"
+                                       style="-fx-background-radius: 8;">
+
+                                <columns>
+                                    <TableColumn fx:id="colIdRecolte"
+                                                 text="ID"
+                                                 prefWidth="55"/>
+
+                                    <TableColumn fx:id="colReference"
+                                                 text="Référence"
+                                                 prefWidth="110"/>
+
+                                    <TableColumn fx:id="colParcelle"
+                                                 text="Parcelle"
+                                                 prefWidth="130"/>
+
+                                    <TableColumn fx:id="colIdFermeRecolte"
+                                                 text="ID Ferme"
+                                                 prefWidth="75"/>
+
+                                    <TableColumn fx:id="colDateRecolte"
+                                                 text="Date récolte"
+                                                 prefWidth="105"/>
+
+                                    <TableColumn fx:id="colQuantiteRecolte"
+                                                 text="Quantité (kg)"
+                                                 prefWidth="110"/>
+
+                                    <TableColumn fx:id="colQualite"
+                                                 text="Qualité"
+                                                 prefWidth="90"/>
+
+                                    <TableColumn fx:id="colStatutRecolte"
+                                                 text="Statut"
+                                                 prefWidth="90"/>
+
+                                    <TableColumn fx:id="colObservation"
+                                                 text="Observation"
+                                                 prefWidth="140"/>
+
+                                    <TableColumn fx:id="colMotifAnnulation"
+                                                 text="Motif annulation"
+                                                 prefWidth="150"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Aucune récolte disponible."
+                                           style="-fx-text-fill: #888888;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab text="Stock disponible">
+                    <content>
+                        <VBox spacing="12">
+                            <padding>
+                                <Insets top="15" right="25" bottom="20" left="25"/>
+                            </padding>
+
+                            <Label text="Stock disponible par ferme"
+                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+                            <Button text="Actualiser le stock"
+                                    onAction="#chargerStocks"
+                                    style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+
+                            <TableView fx:id="tableStocks"
+                                       VBox.vgrow="ALWAYS"
+                                       style="-fx-background-radius: 8;">
+
+                                <columns>
+                                    <TableColumn fx:id="colIdFermeStock"
+                                                 text="Identifiant de la ferme"
+                                                 prefWidth="250"/>
+
+                                    <TableColumn fx:id="colStockDisponible"
+                                                 text="Stock disponible (kg)"
+                                                 prefWidth="300"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Aucune donnée de stock disponible."
+                                           style="-fx-text-fill: #888888;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+                    </content>
+                </Tab>
+
+            </tabs>
+        </TabPane>
+    </center>
+
+</BorderPane>
