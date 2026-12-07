@@ -1344,397 +1344,875 @@ Responsabilités :
 
 ---
 
-# 7. SPRINT 5 — CONTROLLERS JAVAFX
+# SPRINT 5 — CONTROLLERS JAVAFX avec view/FXML
 
-**Durée estimée : 4 à 5 jours**
-
-## Objectif
-
-Créer les Controllers qui assurent la communication entre les interfaces FXML et les Services.
-
-Les Controllers doivent :
-- Récupérer les événements de l'interface.
-- Appeler les Services.
-- Afficher les résultats.
-- Gérer les messages d'erreur.
-- Contrôler les interactions de l'utilisateur.
-
-**Interdictions :**
-- Pas de requêtes SQL dans les Controllers.
-- Pas de logique métier complexe.
-- Pas de contournement des permissions.
-- Aucune requête JDBC ni opération longue sur le JavaFX Application Thread (utiliser `Task`, un Service JavaFX ou un `ExecutorService`).
-
-## Membre 2 — Authentification et Administration
-
-Fichiers :
-
-```text
-src/main/java/com/orangia/controller/
-├── LoginController.java
-├── WelcomeController.java
-├── UtilisateurController.java
-├── DashboardAdminController.java
-├── SupervisionController.java
-├── HistoriqueAdminController.java
-├── ParametresController.java
-└── ProfilController.java
-```
-
-Responsabilités :
-- Choix de l'espace.
-- Connexion des utilisateurs.
-- Connexion spécifique de l'Administrateur avec code alphanumérique.
-- Gestion des utilisateurs.
-- Dashboard Admin.
-- Supervision.
-- Historique des actions.
-- Paramètres système.
-- Réinitialisation des mots de passe et du code Administrateur (via UtilisateurController).
-- Consultation du profil.
-
-## Membre 3 — Fermes et Parcelles
-
-Fichiers :
-
-```text
-src/main/java/com/orangia/controller/
-├── FermeController.java
-└── ParcelleController.java
-```
-
-Responsabilités :
-- Affichage des fermes.
-- Création et modification.
-- Désactivation.
-- Attribution du Responsable à une ferme.
-- Affichage des parcelles.
-- Création et modification.
-- Recherche par ferme.
-
-## Membre 4 — Ressources Humaines
-
-Fichiers :
-
-```text
-src/main/java/com/orangia/controller/
-├── OuvrierController.java
-├── AffectationController.java
-├── TarifController.java
-├── PresenceController.java
-├── CorrectionController.java
-├── SalaireController.java
-├── PaiementSalaireController.java
-├── DashboardRHController.java
-└── RapportRHController.java
-```
-
-Responsabilités :
-- Gestion des ouvriers.
-- Affectations et transferts.
-- Gestion des tarifs.
-- Gestion des présences.
-- Validation des corrections.
-- Calcul et consultation des salaires.
-- Paiements.
-- Dashboard RH.
-- Rapports RH.
-
-## Membre 5 — Responsable de Ferme et Production
-
-Fichiers :
-
-```text
-src/main/java/com/orangia/controller/
-├── RecolteController.java
-├── ExpeditionController.java
-├── StockController.java
-├── ExpeditionConfirmationController.java
-├── PresenceTransmissionController.java
-├── CorrectionResponsableController.java
-├── ClientResponsableController.java
-├── DemandeDepenseResponsableController.java
-├── DashboardResponsableController.java
-└── HistoriqueResponsableController.java
-```
-
-Responsabilités :
-- Gestion des récoltes.
-- Consultation du stock.
-- Création et suivi des expéditions.
-- Transmission des expéditions au Comptable.
-- Écrans nécessaires au traitement des confirmations selon les permissions.
-- Transmission des fiches de présence.
-- Consultation des demandes de dépenses.
-- Dashboard Responsable avec cinq indicateurs : récoltes aujourd'hui, expéditions aujourd'hui, stock disponible, présences envoyées, demandes en attente.
-- Historique des opérations de la ferme.
-- Soumission des demandes de correction de présence (appel du CorrectionService).
-- Gestion des informations opérationnelles des clients (appel du ClientService, sans données financières).
-- Ajout du bon de livraison aux expéditions (appel du DocumentService).
-
-## Membre 6 — Comptabilité
-
-Fichiers :
-
-```text
-src/main/java/com/orangia/controller/
-├── ClientController.java
-├── PaiementController.java
-├── DepenseController.java
-├── DemandeDepenseComptableController.java
-├── RapportController.java
-├── DocumentController.java
-├── NotificationController.java
-├── RecoltesStockComptableController.java
-└── DashboardController.java
-```
-
-Responsabilités :
-- Gestion des clients.
-- Consultation financière des clients.
-- Paiements des expéditions.
-- Gestion des dépenses.
-- Traitement des demandes de dépenses.
-- Rapports financiers.
-- Documents.
-- Notifications.
-- Dashboard Comptable.
-- Consultation des récoltes et du stock en lecture seule (RecoltesStockComptableController, appelle RecolteService et StockService).
-- Consultation des coûts salariaux agrégés.
-
-**Attention :** le Membre 5 reste propriétaire du module technique Expédition. Le Controller du Comptable doit appeler le Service correspondant pour confirmer ou refuser une expédition, sans créer un deuxième module Expédition.
-
-## Livrables du Sprint 5
-
-- Controllers créés.
-- Services correctement appelés.
-- Navigation préparée.
-- Événements gérés.
-- Gestion des erreurs d'interface.
-- Respect des permissions.
-- Opérations longues exécutées hors du JavaFX Application Thread.
+**Durée estimée :** 2 à 4 jours
 
 ---
 
-# 8. SPRINT 6 — FXML + CSS
+# OBJECTIF GÉNÉRAL
 
-**Durée estimée : 5 à 7 jours**
+Créer les Controllers JavaFX assurant la communication entre les interfaces FXML et les Services métier.
 
-## Objectif
+Architecture obligatoire :
 
-Créer les interfaces graphiques complètes de l'application et connecter les écrans aux Controllers.
+```text
+FXML
+ ↓
+Controller
+ ↓
+Service
+ ↓
+DAO
+ ↓
+PostgreSQL
+```
 
-Les interfaces doivent respecter :
-- Le thème visuel ORANGIA.
-- Une présentation professionnelle.
-- Une navigation cohérente.
-- Les permissions de chaque rôle.
-- Les composants communs de l'application.
+Les Controllers :
 
-## Membre 2 — Authentification et Administration
+- Récupèrent les événements utilisateur.
+- Effectuent les validations de base de l'interface.
+- Appellent les Services.
+- Affichent les données.
+- Gèrent les erreurs.
+- Pilotent la navigation.
+
+Les Controllers ne doivent jamais :
+
+- Contenir du SQL.
+- Accéder directement aux DAO.
+- Contenir la logique métier.
+- Gérer les transactions.
+
+---
+
+# MEMBRE 2 — AUTHENTIFICATION ET ADMINISTRATION (Moncef)
+
+## Packages
+
+```text
+com.orangia.controller.auth
+├── WorkspaceSelectionController.java
+├── LoginController.java
+└── AdminLoginController.java
+
+com.orangia.controller.common
+└── MainLayoutController.java
+
+com.orangia.controller.admin
+├── AdminDashboardController.java
+├── UtilisateursController.java
+├── ParametresController.java
+├── AuditController.java
+└── ProfilController.java
+```
+
+## Services utilisés
+
+```text
+AuthService
+UtilisateurService
+ParametreSystemeService
+JournalActionService
+AuditService
+DashboardService
+SessionManager
+NavigationManager
+```
+
+## Fonctionnalités détaillées
+
+### WorkspaceSelectionController
 
 FXML :
 
 ```text
-src/main/resources/com/orangia/view/
-├── WelcomeView.fxml
-├── LoginView.fxml
-├── AdminLoginView.fxml
-├── UtilisateursView.fxml
-├── DashboardAdminView.fxml
-├── SupervisionView.fxml
-├── HistoriqueAdminView.fxml
-├── ParametresView.fxml
-└── ProfilView.fxml
-```
-
-CSS :
-
-```text
-src/main/resources/com/orangia/css/
-├── auth.css
-└── admin.css
+view/common/workspace-selection.fxml
 ```
 
 Responsabilités :
-- Écran de choix des espaces.
-- Écran de connexion classique.
-- Écran Admin avec code alphanumérique.
-- Gestion des utilisateurs.
-- Dashboard Admin.
-- Supervision.
+
+- Afficher les quatre espaces.
+- Choisir un espace.
+- Rediriger vers le formulaire approprié.
+- Sauvegarder le contexte sélectionné.
+
+---
+
+### LoginController
+
+FXML :
+
+```text
+view/common/login.fxml
+```
+
+Responsabilités :
+
+- Authentification Responsable.
+- Authentification RH.
+- Authentification Comptable.
+- Validation des champs.
+- Gestion des erreurs.
+- Création de session.
+
+---
+
+### AdminLoginController
+
+FXML :
+
+```text
+view/common/admin-login.fxml
+```
+
+Responsabilités :
+
+- Authentification Administrateur.
+- Vérification identifiant.
+- Vérification mot de passe.
+- Vérification code alphanumérique.
+- Limitation des tentatives.
+- Journalisation.
+
+---
+
+### MainLayoutController
+
+FXML :
+
+```text
+view/common/main-layout.fxml
+```
+
+Responsabilités :
+
+- Sidebar.
+- Topbar.
+- Navigation.
+- Chargement des écrans.
+- Déconnexion.
+
+---
+
+### AdminDashboardController
+
+FXML :
+
+```text
+view/admin/dashboard.fxml
+```
+
+Responsabilités :
+
+- Afficher statistiques globales.
+- Nombre utilisateurs.
+- Nombre fermes.
+- Nombre ouvriers.
+- Indicateurs d'activité.
+
+---
+
+### UtilisateursController
+
+FXML :
+
+```text
+view/admin/utilisateurs.fxml
+```
+
+Responsabilités :
+
+- Créer utilisateur.
+- Modifier utilisateur.
+- Désactiver compte.
+- Réactiver compte.
+- Réinitialiser mot de passe.
+- Réinitialiser code Administrateur.
+
+---
+
+### ParametresController
+
+FXML :
+
+```text
+view/admin/parametres.fxml
+```
+
+Responsabilités :
+
+- Gestion horaires.
+- Gestion bonus Cabran.
+- Paramètres système.
+
+---
+
+### AuditController
+
+FXML :
+
+```text
+view/admin/audit.fxml
+```
+
+Responsabilités :
+
+- Consultation JournalAction.
+- Recherche.
+- Filtres.
+- Historique sécurité.
+
+---
+
+### ProfilController
+
+FXML :
+
+```text
+view/admin/profil.fxml
+```
+
+Responsabilités :
+
+- Consultation profil.
+- Modification profil.
+- Modification mot de passe.
+
+---
+
+# MEMBRE 3 — FERMES ET PARCELLES (Imane)
+
+## Packages
+
+```text
+com.orangia.controller.admin
+├── FermesController.java
+└── ParcellesController.java
+```
+
+## Services utilisés
+
+```text
+FermeService
+ParcelleService
+```
+
+### FermesController
+
+FXML :
+
+```text
+view/admin/fermes.fxml
+```
+
+Responsabilités :
+
+- Lister fermes.
+- Créer ferme.
+- Modifier ferme.
+- Désactiver ferme.
+- Réactiver ferme.
+- Rechercher.
+- Afficher détails.
+- Affecter Responsable.
+
+---
+
+### ParcellesController
+
+FXML :
+
+```text
+view/admin/parcelles.fxml
+```
+
+Responsabilités :
+
+- Lister parcelles.
+- Créer parcelle.
+- Modifier parcelle.
+- Désactiver parcelle.
+- Rechercher par ferme.
+- Consulter détails.
+
+---
+
+# MEMBRE 4 — RESSOURCES HUMAINES (Fatine)
+
+## Packages
+
+```text
+com.orangia.controller.rh
+├── RHDashboardController.java
+├── OuvriersController.java
+├── AffectationsController.java
+├── ValidationPresencesController.java
+├── SalairesController.java
+├── PaiementsSalairesController.java
+├── TarifsController.java
+├── CorrectionsController.java
+└── RapportsRHController.java
+```
+
+## Services utilisés
+
+```text
+OuvrierService
+AffectationService
+PresenceService
+CorrectionService
+SalaireService
+PaiementService
+TarifService
+RapportRHService
+DashboardService
+```
+
+### RHDashboardController
+
+FXML :
+
+```text
+view/rh/dashboard.fxml
+```
+
+Responsabilités :
+
+- Nombre ouvriers.
+- Présences validées.
+- Absences.
+- Statistiques RH.
+
+---
+
+### OuvriersController
+
+FXML :
+
+```text
+view/rh/ouvriers.fxml
+```
+
+Responsabilités :
+
+- Création ouvrier.
+- Modification.
+- Désactivation.
+- Recherche.
+
+---
+
+### AffectationsController
+
+FXML :
+
+```text
+view/rh/affectations.fxml
+```
+
+Responsabilités :
+
+- Affectation.
+- Transfert.
 - Historique.
-- Paramètres.
-- Réinitialisation des mots de passe et du code Administrateur.
-- Profil utilisateur.
 
-## Membre 3 — Fermes et Parcelles
+---
 
-FXML :
-
-```text
-src/main/resources/com/orangia/view/
-├── FermesView.fxml
-└── ParcellesView.fxml
-```
-
-CSS :
-
-```text
-src/main/resources/com/orangia/css/
-└── fermes.css
-```
-
-Responsabilités :
-- Liste des fermes.
-- Formulaire d'ajout et modification.
-- Détails d'une ferme.
-- Attribution du Responsable à une ferme.
-- Liste des parcelles.
-- Formulaires de parcelles.
-- Recherche et filtres.
-
-## Membre 4 — Ressources Humaines
+### ValidationPresencesController
 
 FXML :
 
 ```text
-src/main/resources/com/orangia/view/
-├── OuvriersView.fxml
-├── AffectationsView.fxml
-├── TarifsView.fxml
-├── PresencesView.fxml
-├── CorrectionsView.fxml
-├── SalairesView.fxml
-├── PaiementsSalairesView.fxml
-├── DashboardRHView.fxml
-└── RapportsRHView.fxml
-```
-
-CSS :
-
-```text
-src/main/resources/com/orangia/css/
-└── rh.css
+view/rh/presences.fxml
 ```
 
 Responsabilités :
-- Gestion du personnel.
-- Formulaires des ouvriers.
-- Affectations et transferts.
+
+- Consulter fiches.
+- Valider.
+- Retourner fiche.
+- Commentaires RH.
+
+---
+
+### TarifsController
+
+FXML :
+
+```text
+view/rh/tarifs.fxml
+```
+
+Responsabilités :
+
+- Créer tarif.
+- Modifier tarif.
+- Historiser tarifs.
+
+---
+
+### CorrectionsController
+
+FXML :
+
+```text
+view/rh/corrections.fxml
+```
+
+Responsabilités :
+
+- Consulter demandes.
+- Accepter.
+- Refuser.
 - Historique.
-- Tarifs.
-- Présences et absences.
-- Corrections et justifications.
-- Salaires.
-- Paiements.
-- Dashboard RH.
-- Rapports RH.
 
-## Membre 5 — Responsable de Ferme et Production
+---
+
+### SalairesController
 
 FXML :
 
 ```text
-src/main/resources/com/orangia/view/
-├── RecoltesView.fxml
-├── ExpeditionsView.fxml
-├── StockView.fxml
-├── ConfirmationExpeditionView.fxml
-├── PresenceTransmissionView.fxml
-├── CorrectionsResponsableView.fxml
-├── ClientsResponsableView.fxml
-├── DemandesDepensesResponsableView.fxml
-├── DashboardResponsableView.fxml
-└── HistoriqueResponsableView.fxml
-```
-
-CSS :
-
-```text
-src/main/resources/com/orangia/css/
-└── responsable.css
+view/rh/salaires.fxml
 ```
 
 Responsabilités :
-- Gestion des récoltes.
-- Consultation du stock.
-- Création et suivi des expéditions.
-- État des expéditions.
-- Transmission des présences.
-- Consultation des demandes de dépenses.
-- Dashboard du Responsable avec ses cinq indicateurs.
-- Demandes de correction de présence.
-- Clients (informations opérationnelles uniquement).
+
+- Calcul salaires.
+- Consultation.
+- Historique salaire.
+
+---
+
+### PaiementsSalairesController
+
+FXML :
+
+```text
+view/rh/paiements-salaires.fxml
+```
+
+Responsabilités :
+
+- Paiement salaire.
+- Historique paiements.
+
+---
+
+### RapportsRHController
+
+FXML :
+
+```text
+view/rh/rapports-rh.fxml
+```
+
+Responsabilités :
+
+- Génération PDF.
+- Export RH.
+- Statistiques RH.
+
+---
+
+# MEMBRE 5 — RESPONSABLE DE FERME (Idriss)
+
+## Packages
+
+```text
+com.orangia.controller.responsable
+├── ResponsableDashboardController.java
+├── RecoltesController.java
+├── PresencesController.java
+├── DemandesDepensesController.java
+├── ExpeditionsController.java
+├── HistoriqueResponsableController.java
+├── ClientResponsableController.java
+└── CorrectionResponsableController.java
+```
+
+## Services utilisés
+
+```text
+RecolteService
+StockService
+ExpeditionService
+PresenceService
+DemandeDepenseService
+ClientService
+CorrectionService
+DocumentService
+DashboardService
+```
+
+### ResponsableDashboardController
+
+FXML :
+
+```text
+view/responsable/dashboard.fxml
+```
+
+Affiche :
+
+- Récoltes du jour.
+- Expéditions du jour.
+- Stock disponible.
+- Présences transmises.
+- Demandes en attente.
+
+---
+
+### RecoltesController
+
+FXML :
+
+```text
+view/responsable/recoltes.fxml
+```
+
+Responsabilités :
+
+- Créer récolte.
+- Modifier récolte.
+- Annuler récolte.
+- Recherche.
+
+---
+
+### PresencesController
+
+FXML :
+
+```text
+view/responsable/presences.fxml
+```
+
+Responsabilités :
+
+- Préparer fiche.
+- Gérer présences.
+- Gérer absences.
+- Transmettre RH.
+
+---
+
+### DemandesDepensesController
+
+FXML :
+
+```text
+view/responsable/demandes-depenses.fxml
+```
+
+Responsabilités :
+
+- Créer demande.
+- Suivi.
+- Historique.
+
+---
+
+### ExpeditionsController
+
+FXML :
+
+```text
+view/responsable/expeditions.fxml
+```
+
+Responsabilités :
+
+- Créer expédition.
+- Modifier brouillon.
+- Joindre bon livraison.
+- Envoyer comptable.
+- Consulter statut.
+
+---
+
+### ClientResponsableController
+
+FXML :
+
+```text
+view/responsable/clients.fxml
+```
+
+Responsabilités :
+
+- Consultation clients.
+- Informations opérationnelles.
+
+---
+
+### CorrectionResponsableController
+
+FXML :
+
+```text
+view/responsable/corrections.fxml
+```
+
+Responsabilités :
+
+- Soumettre correction.
+- Suivi correction.
+
+---
+
+### HistoriqueResponsableController
+
+FXML :
+
+```text
+view/responsable/historique.fxml
+```
+
+Responsabilités :
+
+- Historique récoltes.
+- Historique expéditions.
 - Historique opérationnel.
 
-## Membre 6 — Comptabilité
+---
+
+# MEMBRE 6 — COMPTABILITÉ (Bassma)
+
+## Packages
+
+```text
+com.orangia.controller.comptable
+├── ComptableDashboardController.java
+├── ClientsController.java
+├── StockController.java
+├── ConfirmationsExpeditionsController.java
+├── PaiementsExpeditionsController.java
+├── DepensesController.java
+├── RapportsFinanciersController.java
+├── DocumentsController.java
+└── NotificationsController.java
+```
+
+## Services utilisés
+
+```text
+ClientService
+StockService
+ExpeditionService
+PaiementExpeditionService
+DepenseService
+DemandeDepenseService
+RapportService
+DocumentService
+NotificationService
+DashboardService
+```
+
+### ComptableDashboardController
 
 FXML :
 
 ```text
-src/main/resources/com/orangia/view/
-├── ClientsView.fxml
-├── ClientsFinanciersView.fxml
-├── PaiementsView.fxml
-├── DepensesView.fxml
-├── DemandesDepensesComptableView.fxml
-├── RapportsView.fxml
-├── DocumentsView.fxml
-├── NotificationsView.fxml
-├── RecoltesStockView.fxml
-└── DashboardView.fxml
+view/comptable/dashboard.fxml
 ```
 
-CSS :
+Affiche :
+
+- Recettes.
+- Dépenses.
+- Paiements.
+- Clients actifs.
+
+---
+
+### ClientsController
+
+FXML :
 
 ```text
-src/main/resources/com/orangia/css/
+view/comptable/clients.fxml
+```
+
+Responsabilités :
+
+- Gestion clients.
+- Informations financières.
+
+---
+
+### StockController
+
+FXML :
+
+```text
+view/comptable/stock.fxml
+```
+
+Responsabilités :
+
+- Consultation V_STOCK_FERME.
+- Lecture seule.
+
+---
+
+### ConfirmationsExpeditionsController
+
+FXML :
+
+```text
+view/comptable/expeditions.fxml
+```
+
+Responsabilités :
+
+- Confirmer expédition.
+- Refuser expédition.
+- Révision.
+- Historique.
+
+---
+
+### PaiementsExpeditionsController
+
+FXML :
+
+```text
+view/comptable/paiements.fxml
+```
+
+Responsabilités :
+
+- Paiements.
+- Historique.
+- Solde restant.
+
+---
+
+### DepensesController
+
+FXML :
+
+```text
+view/comptable/depenses.fxml
+```
+
+Responsabilités :
+
+- Dépenses.
+- Validation demandes.
+- Historique.
+
+---
+
+### RapportsFinanciersController
+
+FXML :
+
+```text
+view/comptable/rapports-financiers.fxml
+```
+
+Responsabilités :
+
+- Rapports financiers.
+- Export PDF.
+
+---
+
+### DocumentsController
+
+FXML :
+
+```text
+view/comptable/documents.fxml
+```
+
+Responsabilités :
+
+- Gestion documents.
+- Consultation.
+
+---
+
+### NotificationsController
+
+FXML :
+
+```text
+view/comptable/notifications.fxml
+```
+
+Responsabilités :
+
+- Consultation notifications.
+- Marquer comme lu.
+
+---
+
+#### LIVRABLES SPRINT 5
+
+- Tous les Controllers implémentés.
+- Tous les Services reliés.
+- Tous les FXML mappés.
+- Navigation fonctionnelle.
+- Gestion des erreurs opérationnelle.
+- Permissions respectées.
+- Projet compilable.
+
+---
+# 8. SPRINT 6 — FXML + CSS
+
+Objectif :
+
+Créer toutes les interfaces utilisateur et intégrer le design ORANGIA.
+
+Structure :
+
+```text
+view/common/
+view/admin/
+view/responsable/
+view/rh/
+view/comptable/
+
+css/
+├── global.css
+├── login.css
+├── dashboard.css
+├── components.css
+├── admin.css
+├── responsable.css
+├── rh.css
 └── comptable.css
 ```
 
-Responsabilités :
-- Gestion des clients.
-- Informations financières des clients.
-- Paiements des expéditions.
-- Dépenses.
-- Demandes de dépenses.
-- Rapports financiers.
-- Documents.
-- Notifications.
-- Dashboard Comptable.
-- Récoltes et stock en lecture seule.
-- Coûts salariaux agrégés.
+Chaque membre crée les FXML correspondant aux Controllers développés pendant le Sprint 5.
 
-## Composants communs
-
-Les composants communs doivent être attribués par le Chef de projet avant leur développement.
-
-Fichiers concernés :
+Exemple :
 
 ```text
-src/main/resources/com/orangia/view/
-├── MainLayoutView.fxml
-├── SidebarView.fxml
-├── TopbarView.fxml
-└── ConfirmationDialog.fxml
+dashboard.fxml
+ ↓
+AdminDashboardController
 
-src/main/resources/com/orangia/css/
-├── style.css
-└── components.css
+recoltes.fxml
+ ↓
+RecoltesController
+
+salaires.fxml
+ ↓
+SalairesController
 ```
 
-**Règle :** un seul propriétaire par composant commun. Aucun membre ne doit modifier les composants partagés sans coordination.
+Livrables :
 
-## Livrables du Sprint 6
-
-- Interfaces FXML créées.
-- CSS appliqué.
+- Tous les FXML créés.
+- Tous les CSS créés.
 - Navigation fonctionnelle.
-- Formulaires et tableaux opérationnels.
-- Controllers correctement associés.
-- Affichage des données réelles.
-- Permissions respectées dans les espaces.
+- Design homogène.
+- Permissions visuelles respectées.
 
 ---
 
