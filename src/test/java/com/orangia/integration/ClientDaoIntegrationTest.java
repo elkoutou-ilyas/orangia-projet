@@ -232,8 +232,6 @@ class ClientDaoIntegrationTest {
     // ---------------- BUG CONNU ----------------
 
     @Test
-    @Disabled("BUG CONNU : ClientDAOImpl ignore la colonne 'notes' (INSERT, UPDATE et map). "
-            + "Retirer @Disabled après correction du DAO.")
     void notesDuClientSontPersistees() {
         Client c = nouveauClient();
         c.setNotes("Client régulier, paiement à 30 jours");

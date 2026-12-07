@@ -140,9 +140,11 @@ public class ExpeditionService {
         exigerRole(comptable, Role.COMPTABLE);
         Expedition e = charger(idExpedition);
         exigerStatut(e, ANNULATION_EN_ATTENTE);
-        // Le motif d'annulation est obligatoire au moment de la demande, mais
-        // le schema EXPEDITION ne possede pas de colonne pour le conserver :
-        // il ne peut donc pas etre revalide ici apres rechargement.
+        if (e.getMotifAnnulation() == null || e.getMotifAnnulation().isBlank()) {
+            throw new BusinessException("Le motif d'annulation est obligatoire.");
+        }
+        // Le motif doit être conservé par le modèle ou la base pour être
+        // vérifiable lors de la confirmation ; l'absence bloque l'annulation.
         e.setAnnulePar(comptable.getIdUtilisateur());
         e.setDateAnnulation(OffsetDateTime.now());
         expeditionDAO.update(e);

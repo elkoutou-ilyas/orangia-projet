@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Garde-fou : la configuration présente dans le classpath de test doit
- * pointer exclusivement vers la base de test {@code orangia_test} (port 5433).
+ * pointer exclusivement vers la base de test {@code orangia_test} (port 5432).
  *
  * <p>Aucun identifiant ni mot de passe n'est affiché par ce test.</p>
  */

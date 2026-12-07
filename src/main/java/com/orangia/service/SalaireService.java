@@ -1,23 +1,28 @@
 package com.orangia.service;
 
 import com.orangia.dao.interfaces.AffectationOuvrierDAO;
+import com.orangia.dao.interfaces.OuvrierDAO;
 import com.orangia.dao.interfaces.PresenceDAO;
 import com.orangia.dao.interfaces.SalaireDAO;
 import com.orangia.dao.interfaces.TarifOuvrierDAO;
 import com.orangia.exception.BusinessException;
 import com.orangia.model.AffectationOuvrier;
+import com.orangia.model.Ouvrier;
 import com.orangia.model.Presence;
 import com.orangia.model.Salaire;
 import com.orangia.model.TarifOuvrier;
+import com.orangia.service.ParametreSystemeService.ParametresTravailSnapshot;
 import com.orangia.validation.SalaireValidator;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public class SalaireService {
 
@@ -25,6 +30,8 @@ public class SalaireService {
     private final PresenceDAO presenceDAO;
     private final TarifOuvrierDAO tarifDAO;
     private final AffectationOuvrierDAO affectationDAO;
+    private final OuvrierDAO ouvrierDAO;
+    private final Supplier<ParametresTravailSnapshot> parametresSupplier;
     private final SalaireValidator validator;
 
     /**
@@ -48,11 +55,35 @@ public class SalaireService {
             AffectationOuvrierDAO affectationDAO,
             SalaireValidator validator
     ) {
+        this(salaireDAO, presenceDAO, tarifDAO, affectationDAO, null, null, validator);
+    }
+
+    public SalaireService(
+            SalaireDAO salaireDAO,
+            PresenceDAO presenceDAO,
+            TarifOuvrierDAO tarifDAO,
+            AffectationOuvrierDAO affectationDAO,
+            OuvrierDAO ouvrierDAO,
+            Supplier<ParametresTravailSnapshot> parametresSupplier,
+            SalaireValidator validator
+    ) {
         this.salaireDAO = Objects.requireNonNull(salaireDAO);
         this.presenceDAO = Objects.requireNonNull(presenceDAO);
         this.tarifDAO = Objects.requireNonNull(tarifDAO);
         this.affectationDAO = affectationDAO;
+        this.ouvrierDAO = ouvrierDAO;
+        this.parametresSupplier = parametresSupplier != null ? parametresSupplier : SalaireService::defaultParametres;
         this.validator = validator != null ? validator : new SalaireValidator();
+    }
+
+    private static ParametresTravailSnapshot defaultParametres() {
+        return new ParametresTravailSnapshot(
+                ParametreSystemeService.DEFAULT_HEURE_DEBUT,
+                ParametreSystemeService.DEFAULT_HEURE_FIN,
+                ParametreSystemeService.DEFAULT_JOURS_REPOS,
+                ParametreSystemeService.DEFAULT_PRIME_CABRAN,
+                ParametreSystemeService.DEFAULT_ABSENCES_MAX_CABRAN
+        );
     }
 
     public Salaire calculerSalairePeriode(Long idOuvrier, LocalDate dateDebut, LocalDate dateFin) {
@@ -67,14 +98,23 @@ public class SalaireService {
                         && !p.getDatePresence().isAfter(dateFin))
                 .toList();
 
+        ParametresTravailSnapshot params = parametresSupplier.get();
+        Set<DayOfWeek> joursRepos = params != null && params.joursRepos() != null
+                ? params.joursRepos()
+                : ParametreSystemeService.DEFAULT_JOURS_REPOS;
+
         BigDecimal joursTravailles = BigDecimal.ZERO;
+        long absencesInjustifiees = 0L;
         for (Presence p : presences) {
             String statut = p.getStatutPresence() != null ? p.getStatutPresence().trim().toUpperCase() : "";
+            boolean estJourRepos = p.getDatePresence() != null && joursRepos.contains(p.getDatePresence().getDayOfWeek());
             switch (statut) {
                 case "PRESENT", "RETARD" -> joursTravailles = joursTravailles.add(BigDecimal.ONE);
                 case "ABSENT" -> {
                     if (p.isAbsenceJustifiee() && p.isJustificationAcceptee()) {
                         joursTravailles = joursTravailles.add(BigDecimal.ONE);
+                    } else if (!estJourRepos) {
+                        absencesInjustifiees++;
                     }
                 }
                 case "CONGE" -> {
@@ -91,7 +131,7 @@ public class SalaireService {
 
         BigDecimal montantUnitaire = tarif.getMontant() != null ? tarif.getMontant() : BigDecimal.ZERO;
         BigDecimal montantBase = montantUnitaire.multiply(joursTravailles).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal montantPrime = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal montantPrime = calculerPrime(idOuvrier, absencesInjustifiees, params);
         BigDecimal montantTotal = montantBase.add(montantPrime);
 
         Salaire salaire = new Salaire();
@@ -107,6 +147,31 @@ public class SalaireService {
 
         validator.validateSalaire(salaire);
         return salaireDAO.save(salaire);
+    }
+
+    /**
+     * Calcule la prime applicable : seul un ouvrier de catégorie CABRAN reçoit
+     * le bonus configuré, à condition que ses absences injustifiées restent
+     * inférieures ou égales au seuil autorisé (ex. 2 ; perdu à partir de 3).
+     * Les NAIB et ouvriers ordinaires ne perçoivent pas le bonus Cabran.
+     */
+    private BigDecimal calculerPrime(Long idOuvrier, long absencesInjustifiees, ParametresTravailSnapshot params) {
+        if (ouvrierDAO == null) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        Ouvrier ouvrier = ouvrierDAO.findById(idOuvrier).orElse(null);
+        if (ouvrier == null || !"CABRAN".equalsIgnoreCase(
+                ouvrier.getCategorieOuvrier() != null ? ouvrier.getCategorieOuvrier().trim() : "")) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        int seuilMax = params != null ? params.nombreAbsencesMaxPrimeCabran() : ParametreSystemeService.DEFAULT_ABSENCES_MAX_CABRAN;
+        BigDecimal primeCabran = params != null && params.primeCabran() != null
+                ? params.primeCabran()
+                : ParametreSystemeService.DEFAULT_PRIME_CABRAN;
+        if (absencesInjustifiees <= seuilMax) {
+            return primeCabran.setScale(2, RoundingMode.HALF_UP);
+        }
+        return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     }
 
     public List<Salaire> listerParOuvrier(Long idOuvrier) {

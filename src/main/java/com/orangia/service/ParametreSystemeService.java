@@ -103,15 +103,23 @@ public class ParametreSystemeService {
     public LocalTime getHeureDebutTravail() {
         authorizationService.requireAuthenticated();
         return findByName(CLE_HEURE_DEBUT)
-                .map(p -> InputValidator.parseTime(p.getValeur(), CLE_HEURE_DEBUT))
+                .map(p -> parseTimeAsBusiness(p.getValeur(), CLE_HEURE_DEBUT))
                 .orElse(DEFAULT_HEURE_DEBUT);
     }
 
     public LocalTime getHeureFinTravail() {
         authorizationService.requireAuthenticated();
         return findByName(CLE_HEURE_FIN)
-                .map(p -> InputValidator.parseTime(p.getValeur(), CLE_HEURE_FIN))
+                .map(p -> parseTimeAsBusiness(p.getValeur(), CLE_HEURE_FIN))
                 .orElse(DEFAULT_HEURE_FIN);
+    }
+
+    private LocalTime parseTimeAsBusiness(String valeur, String cle) {
+        try {
+            return InputValidator.parseTime(valeur, cle);
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
     }
 
     public Set<DayOfWeek> getJoursRepos() {

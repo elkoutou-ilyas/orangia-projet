@@ -141,7 +141,8 @@ class AuthIntegrationTest {
                 .orElseThrow();
 
         assertAll(
-                () -> assertEquals("Identifiant ou mot de passe incorrect.", stripAccents(ex.getMessage())),
+                () -> assertEquals(stripAccents(com.orangia.service.AuthService.MSG_IDENTIFIANTS_INCORRECTS),
+                        stripAccents(ex.getMessage())),
                 () -> assertEquals(TestDatabase.RH_IDENTIFIANT, echec.getIdentifiantTente()),
                 () -> assertEquals("MOT_DE_PASSE_INCORRECT", echec.getMotif()),
                 () -> assertEquals("ECHEC", echec.getResultat()),
@@ -164,7 +165,8 @@ class AuthIntegrationTest {
                 .orElseThrow();
 
         assertAll(
-                () -> assertEquals("Identifiant ou mot de passe incorrect.", stripAccents(ex.getMessage())),
+                () -> assertEquals(stripAccents(com.orangia.service.AuthService.MSG_IDENTIFIANTS_INCORRECTS),
+                        stripAccents(ex.getMessage())),
                 () -> assertNull(echec.getUtilisateur()),
                 () -> assertEquals("fantome.sprint4", echec.getIdentifiantTente()),
                 () -> assertEquals("IDENTIFIANT_INCONNU", echec.getMotif())
@@ -203,7 +205,7 @@ class AuthIntegrationTest {
                         Role.COMPTABLE));
 
         assertAll(
-                () -> assertEquals("Ce compte n'appartient pas à l'espace sélectionné.",
+                () -> assertEquals(stripAccents(com.orangia.service.AuthService.MSG_MAUVAIS_ESPACE),
                         stripAccents(ex.getMessage())),
                 () -> assertFalse(fixture.sessionManager.isAuthenticated()),
                 () -> assertTrue(journalSecurite().stream().anyMatch(j ->

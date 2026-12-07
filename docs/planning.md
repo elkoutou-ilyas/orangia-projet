@@ -32,7 +32,7 @@ Responsabilités :
 - creation la strecture de projet (folder) .
 - Configurer le `pom.xml` : `maven.compiler.release` à 21, dépendances (javafx-controls, javafx-fxml, postgresql, junit-jupiter), plugins (maven-compiler-plugin, javafx-maven-plugin, maven-surefire-plugin), versions centralisées dans les propriétés Maven.
 - Gérer les migrations de base de données : numéro unique, nom explicite, description, date, objectif, procédure de vérification, registre des migrations réellement exécutées, aucune modification d'une migration déjà appliquée, test sur la base `orangia_test` avant la base principale.
-- Préparer l'environnement de test (base `orangia_test`, port 5433) et vérifier que les tests ne se connectent jamais à la base principale.
+- Préparer l'environnement de test (base `orangia_test`, port 5432) et vérifier que les tests ne se connectent jamais à la base principale.
 - Attribuer les fichiers des packages communs `exception/`, `validation/` et `util/` (voir Sprint 1).
 
 **Participation au développement :**
@@ -217,7 +217,7 @@ README.md
 | Environnement | Base | Port |
 |---|---|---|
 | Principal / développement | `orangia` | 5432 |
-| Tests | `orangia_test` | 5433 |
+| Tests | `orangia_test` | 5432 |
 
 - Les identifiants de connexion sont configurés séparément pour chaque environnement.
 - Aucun identifiant n'est écrit dans le code ; les fichiers de configuration contenant des secrets ne sont pas versionnés.
@@ -709,7 +709,7 @@ Règles :
 - Valider les interfaces avant le début de leur implémentation.
 - Configurer le `pom.xml` (Java 21, JavaFX 21, JUnit 5, plugins).
 - Préparer le registre des migrations et valider les migrations de ce Sprint (`code_acces_hash`, vue `V_STOCK_FERME`).
-- Préparer la base de test `orangia_test` (port 5433).
+- Préparer la base de test `orangia_test` (port 5432).
 - Valider l'attribution des fichiers des packages `exception/`, `validation/` et `util/`.
 
 ## Livrables du Sprint 1
@@ -1192,9 +1192,9 @@ Responsabilités :
 
 Vérifier les Models, DAO et Services avant de commencer le développement des interfaces graphiques.
 
-**Environnement :** les tests s'exécutent sur la base `orangia_test` (port 5433) et jamais sur la base principale. Les dossiers de tests sont `dao/`, `service/`, `security/`, `validation/` et `integration/`.
+**Environnement :** les tests s'exécutent sur la base `orangia_test` (port 5432) et jamais sur la base principale. Les dossiers de tests sont `dao/`, `service/`, `security/`, `validation/` et `integration/`.
 
-## Membre 2 — Tests Authentification et Administration
+## Membre 2 — Tests Authentification et Administration (moncif & imane)
 
 Tests :
 - Login Admin avec des informations correctes.
@@ -1219,7 +1219,7 @@ Tests :
 - Réinitialisation d'un mot de passe et du code Administrateur, avec journalisation.
 - Consultation du profil.
 
-## Membre 3 — Tests Fermes et Parcelles
+## Membre 3 — Tests Fermes et Parcelles (imane)
 
 Tests :
 - Création d'une ferme.
@@ -1234,7 +1234,7 @@ Tests :
 - Attribution d'un Responsable à une ferme : un seul Responsable principal actif par ferme.
 - Un Responsable ne peut pas consulter les données d'une autre ferme.
 
-## Membre 4 — Tests RH
+## Membre 4 — Tests RH (fatine)
 
 Tests :
 - Création d'un ouvrier.
@@ -1260,7 +1260,7 @@ Tests :
 - RH ne peut pas modifier les quantités d'une expédition.
 - Coûts salariaux agrégés fournis au Comptable.
 
-## Membre 5 — Tests Production et Expéditions
+## Membre 5 — Tests Production et Expéditions (bassma)
 
 Tests :
 - Création d'une récolte.
@@ -1282,7 +1282,7 @@ Tests :
 - Un Responsable ne peut pas consulter une autre ferme.
 - Informations des clients limitées aux données opérationnelles pour le Responsable.
 
-## Membre 6 — Tests Comptabilité
+## Membre 6 — Tests Comptabilité  (idriss)
 
 Tests :
 - Création d'un client.
@@ -1985,7 +1985,7 @@ docs: update development planning
 17. Les migrations SQL doivent être coordonnées et versionnées.
 18. Ne pas réintroduire les anciennes tables de permissions dynamiques si l'architecture validée utilise des permissions statiques en Java.
 19. Les Services déterminent la ferme du Responsable à partir de la session ; ils ne font jamais confiance à un identifiant de ferme transmis par l'interface.
-20. Les tests ne se connectent jamais à la base principale : ils utilisent `orangia_test` (port 5433).
+20. Les tests ne se connectent jamais à la base principale : ils utilisent `orangia_test` (port 5432).
 21. Une migration appliquée n'est jamais modifiée ; les corrections passent par une nouvelle migration, testée sur `orangia_test` avant la base principale.
 22. Les requêtes JDBC et les opérations longues ne s'exécutent pas sur le JavaFX Application Thread.
 23. Les fichiers des packages `exception/`, `validation/` et `util/` ont un propriétaire unique attribué par le Chef de projet.
