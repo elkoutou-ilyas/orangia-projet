@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.ParametresController"
+            styleClass="admin-root"
+            stylesheets="@../css/admin.css">
+
+    <top>
+        <VBox styleClass="page-header" spacing="4">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="3">
+                    <Label text="Paramètres système" styleClass="page-title"/>
+                    <Label text="Horaires de travail, jours de repos et règles de prime Cabran."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="rafraichirButton"
+                        text="Actualiser"
+                        onAction="#handleRafraichir"
+                        styleClass="header-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="panel-scroll">
+            <content>
+                <VBox spacing="14" styleClass="page-body">
+                    <padding>
+                        <Insets top="18" right="24" bottom="24" left="24"/>
+                    </padding>
+
+                    <Label fx:id="messageLabel"
+                           styleClass="message-label"
+                           visible="false"
+                           managed="false"
+                           wrapText="true"/>
+
+                    <GridPane hgap="14" vgap="14">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <VBox spacing="10" styleClass="panel"
+                              GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+                            <Label text="Horaires de travail" styleClass="panel-title"/>
+                            <GridPane hgap="10" vgap="8">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Heure de début (HH:mm)" styleClass="field-label"/>
+                                    <TextField fx:id="heureDebutField"
+                                               promptText="08:00"
+                                               styleClass="text-field"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Heure de fin (HH:mm)" styleClass="field-label"/>
+                                    <TextField fx:id="heureFinField"
+                                               promptText="17:00"
+                                               styleClass="text-field"/>
+                                </VBox>
+                            </GridPane>
+                            <Region VBox.vgrow="ALWAYS"/>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button fx:id="enregistrerHorairesButton"
+                                        text="Enregistrer les horaires"
+                                        onAction="#handleEnregistrerHoraires"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="10" styleClass="panel"
+                              GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+                            <Label text="Jours de repos hebdomadaire" styleClass="panel-title"/>
+                            <Label text="Sélectionnez au moins un jour de repos."
+                                   styleClass="muted-label" wrapText="true"/>
+                            <TilePane hgap="10" vgap="8" prefColumns="2">
+                                <CheckBox fx:id="lundiCheckBox" text="Lundi" styleClass="space-option"/>
+                                <CheckBox fx:id="mardiCheckBox" text="Mardi" styleClass="space-option"/>
+                                <CheckBox fx:id="mercrediCheckBox" text="Mercredi" styleClass="space-option"/>
+                                <CheckBox fx:id="jeudiCheckBox" text="Jeudi" styleClass="space-option"/>
+                                <CheckBox fx:id="vendrediCheckBox" text="Vendredi" styleClass="space-option"/>
+                                <CheckBox fx:id="samediCheckBox" text="Samedi" styleClass="space-option"/>
+                                <CheckBox fx:id="dimancheCheckBox" text="Dimanche" styleClass="space-option"/>
+                            </TilePane>
+                            <Region VBox.vgrow="ALWAYS"/>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button fx:id="enregistrerJoursReposButton"
+                                        text="Enregistrer les jours de repos"
+                                        onAction="#handleEnregistrerJoursRepos"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="10" styleClass="panel"
+                              GridPane.columnIndex="0" GridPane.rowIndex="1"
+                              GridPane.columnSpan="2">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+                            <Label text="Prime Cabran" styleClass="panel-title"/>
+                            <GridPane hgap="10" vgap="8">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Montant de la prime (DH)" styleClass="field-label"/>
+                                    <TextField fx:id="primeCabranField"
+                                               promptText="0.00"
+                                               styleClass="text-field"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Absences injustifiées maximales" styleClass="field-label"/>
+                                    <TextField fx:id="absencesMaxField"
+                                               promptText="0"
+                                               styleClass="text-field"/>
+                                </VBox>
+                            </GridPane>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button fx:id="enregistrerPrimeButton"
+                                        text="Enregistrer la prime Cabran"
+                                        onAction="#handleEnregistrerPrime"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+                    </GridPane>
+
+                    <VBox spacing="8" styleClass="panel">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
+                        <Label text="Tous les paramètres" styleClass="panel-title"/>
+                        <TableView fx:id="parametresTable" prefHeight="280">
+                            <columns>
+                                <TableColumn fx:id="cleColumn" text="Clé" prefWidth="220"/>
+                                <TableColumn fx:id="valeurColumn" text="Valeur" prefWidth="180"/>
+                                <TableColumn fx:id="descriptionColumn" text="Description" prefWidth="330"/>
+                                <TableColumn fx:id="dateModificationColumn" text="Dernière modification" prefWidth="160"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>
