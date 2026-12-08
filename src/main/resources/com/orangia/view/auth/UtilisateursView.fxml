@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.UtilisateurController"
+            styleClass="admin-root"
+            stylesheets="@../css/admin.css">
+
+    <top>
+        <VBox styleClass="page-header" spacing="4">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <Label text="Gestion des utilisateurs" styleClass="page-title"/>
+            <Label text="Créez, modifiez et sécurisez les comptes de la plateforme."
+                   styleClass="page-subtitle"/>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.56" styleClass="page-body">
+            <items>
+                <VBox spacing="10" styleClass="panel">
+                    <padding>
+                        <Insets top="14" right="14" bottom="14" left="14"/>
+                    </padding>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="rechercheField"
+                                   promptText="Rechercher un identifiant, un nom, un rôle…"
+                                   styleClass="text-field"
+                                   HBox.hgrow="ALWAYS"/>
+                        <Button text="Rafraîchir"
+                                onAction="#handleRafraichir"
+                                styleClass="secondary-button"/>
+                    </HBox>
+
+                    <TableView fx:id="utilisateursTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="idColumn" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="identifiantColumn" text="Identifiant" prefWidth="130"/>
+                            <TableColumn fx:id="nomPrenomColumn" text="Nom complet" prefWidth="170"/>
+                            <TableColumn fx:id="roleColumn" text="Rôle" prefWidth="135"/>
+                            <TableColumn fx:id="fermeColumn" text="Ferme" prefWidth="70"/>
+                            <TableColumn fx:id="statutColumn" text="Statut" prefWidth="90"/>
+                            <TableColumn fx:id="derniereConnexionColumn" text="Dernière connexion" prefWidth="145"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button fx:id="desactiverButton"
+                                text="Désactiver"
+                                onAction="#handleDesactiver"
+                                styleClass="danger-button"
+                                disable="true"/>
+                        <Button fx:id="reactiverButton"
+                                text="Réactiver"
+                                onAction="#handleReactiver"
+                                styleClass="secondary-button"
+                                disable="true"/>
+                        <Button fx:id="suspendreButton"
+                                text="Suspendre"
+                                onAction="#handleSuspendre"
+                                styleClass="warning-button"
+                                disable="true"/>
+                        <Button fx:id="reinitialiserMotDePasseButton"
+                                text="Réinitialiser le mot de passe"
+                                onAction="#handleReinitialiserMotDePasse"
+                                styleClass="secondary-button"
+                                disable="true"/>
+                        <Button fx:id="reinitialiserCodeButton"
+                                text="Réinitialiser le code Admin"
+                                onAction="#handleReinitialiserCodeAdmin"
+                                styleClass="secondary-button"
+                                disable="true"/>
+                    </HBox>
+                </VBox>
+
+                <ScrollPane fitToWidth="true" styleClass="panel-scroll">
+                    <content>
+                        <VBox spacing="12" styleClass="panel">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+
+                            <Label fx:id="modeLabel" text="Nouveau compte" styleClass="panel-title"/>
+
+                            <GridPane hgap="10" vgap="10" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Identifiant *" styleClass="field-label"/>
+                                    <TextField fx:id="identifiantField"
+                                               promptText="Identifiant unique"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Rôle *" styleClass="field-label"/>
+                                    <ComboBox fx:id="roleComboBox"
+                                              promptText="Sélectionner un rôle"
+                                              maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                    <Label text="Nom *" styleClass="field-label"/>
+                                    <TextField fx:id="nomField"
+                                               promptText="Nom"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                    <Label text="Prénom *" styleClass="field-label"/>
+                                    <TextField fx:id="prenomField"
+                                               promptText="Prénom"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                    <Label text="Téléphone" styleClass="field-label"/>
+                                    <TextField fx:id="telephoneField"
+                                               promptText="+212 6 00 00 00 00"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                    <Label text="Email" styleClass="field-label"/>
+                                    <TextField fx:id="emailField"
+                                               promptText="adresse@exemple.com"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                    <Label text="Identifiant de ferme" styleClass="field-label"/>
+                                    <TextField fx:id="idFermeField"
+                                               promptText="Responsable uniquement"
+                                               styleClass="text-field"/>
+                                </VBox>
+
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                    <Label text="Mot de passe *" styleClass="field-label"/>
+                                    <PasswordField fx:id="motDePasseField"
+                                                   promptText="À la création uniquement"
+                                                   styleClass="password-field"/>
+                                </VBox>
+
+                                <VBox fx:id="codeAdminContainer"
+                                      spacing="5"
+                                      visible="false"
+                                      managed="false"
+                                      GridPane.columnIndex="0"
+                                      GridPane.rowIndex="4"
+                                      GridPane.columnSpan="2">
+                                    <Label text="Code Administrateur" styleClass="field-label"/>
+                                    <PasswordField fx:id="codeAdminField"
+                                                   promptText="Code alphanumérique"
+                                                   styleClass="password-field"/>
+                                </VBox>
+                            </GridPane>
+
+                            <Label text="Les champs marqués d'un astérisque sont obligatoires. Les secrets ne sont jamais affichés après enregistrement."
+                                   styleClass="muted-label" wrapText="true"/>
+
+                            <Label fx:id="messageLabel"
+                                   styleClass="message-label"
+                                   visible="false"
+                                   managed="false"
+                                   wrapText="true"/>
+
+                            <Region VBox.vgrow="ALWAYS"/>
+
+                            <HBox spacing="10" alignment="CENTER_RIGHT">
+                                <Button fx:id="annulerButton"
+                                        text="Annuler"
+                                        onAction="#handleAnnuler"
+                                        styleClass="secondary-button"/>
+                                <Button fx:id="enregistrerButton"
+                                        text="Créer le compte"
+                                        onAction="#handleEnregistrer"
+                                        styleClass="primary-button"
+                                        defaultButton="true"/>
+                            </HBox>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </items>
+        </SplitPane>
+    </center>
+</BorderPane>

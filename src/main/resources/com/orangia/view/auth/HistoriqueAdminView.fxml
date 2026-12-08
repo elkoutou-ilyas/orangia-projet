@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.HistoriqueAdminController"
+            styleClass="admin-root"
+            stylesheets="@../css/admin.css">
+
+    <top>
+        <VBox styleClass="page-header" spacing="4">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="3">
+                    <Label text="Historique des actions" styleClass="page-title"/>
+                    <Label text="Journal d'audit en lecture seule : toutes les opérations sensibles sont tracées."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="reinitialiserButton"
+                        text="Réinitialiser"
+                        onAction="#handleReinitialiser"
+                        styleClass="secondary-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="12" styleClass="page-body">
+            <padding>
+                <Insets top="16" right="24" bottom="20" left="24"/>
+            </padding>
+
+            <VBox spacing="12" styleClass="panel">
+                <padding>
+                    <Insets top="14" right="14" bottom="14" left="14"/>
+                </padding>
+
+                <Label text="Critères de recherche" styleClass="panel-title"/>
+
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="ID utilisateur" styleClass="field-label"/>
+                        <TextField fx:id="idUtilisateurField"
+                                   promptText="Identifiant interne"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Module" styleClass="field-label"/>
+                        <TextField fx:id="moduleField"
+                                   promptText="AUTH, RH, FERME…"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                        <Label text="Type d'opération" styleClass="field-label"/>
+                        <TextField fx:id="typeOperationField"
+                                   promptText="CREATION, MODIFICATION…"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                        <Label text="ID opération" styleClass="field-label"/>
+                        <TextField fx:id="idOperationField"
+                                   promptText="Identifiant de l'objet"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="0">
+                        <Label text="ID ferme" styleClass="field-label"/>
+                        <TextField fx:id="idFermeField"
+                                   promptText="Filtrer par ferme"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Du" styleClass="field-label"/>
+                        <DatePicker fx:id="debutPicker" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Au (inclus)" styleClass="field-label"/>
+                        <DatePicker fx:id="finPicker" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                        <Label text="Limite de résultats" styleClass="field-label"/>
+                        <TextField fx:id="limiteField"
+                                   promptText="Nombre maximum"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <HBox spacing="10" alignment="BOTTOM_RIGHT"
+                          GridPane.columnIndex="3"
+                          GridPane.rowIndex="1"
+                          GridPane.columnSpan="2">
+                        <Button fx:id="rechercherButton"
+                                text="Rechercher"
+                                onAction="#handleRechercher"
+                                styleClass="primary-button"
+                                defaultButton="true"/>
+                    </HBox>
+                </GridPane>
+            </VBox>
+
+            <Label fx:id="messageLabel"
+                   styleClass="message-label"
+                   visible="false"
+                   managed="false"
+                   wrapText="true"/>
+
+            <VBox spacing="8" styleClass="panel" VBox.vgrow="ALWAYS">
+                <padding>
+                    <Insets top="12" right="12" bottom="12" left="12"/>
+                </padding>
+
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Journal d'audit" styleClass="panel-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="resultatsLabel" text="0 entrée(s) affichée(s)." styleClass="muted-label"/>
+                </HBox>
+
+                <TableView fx:id="historiqueTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="dateColumn" text="Date" prefWidth="130"/>
+                        <TableColumn fx:id="actionColumn" text="Action" prefWidth="110"/>
+                        <TableColumn fx:id="moduleColumn" text="Module" prefWidth="90"/>
+                        <TableColumn fx:id="typeOperationColumn" text="Opération" prefWidth="120"/>
+                        <TableColumn fx:id="utilisateurColumn" text="Utilisateur" prefWidth="160"/>
+                        <TableColumn fx:id="descriptionColumn" text="Description" prefWidth="280"/>
+                        <TableColumn fx:id="resultatColumn" text="Résultat" prefWidth="90"/>
+                        <TableColumn fx:id="motifColumn" text="Motif" prefWidth="160"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

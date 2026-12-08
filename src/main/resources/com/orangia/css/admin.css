@@ -1,0 +1,323 @@
+/*
+ * ORANGIA — Feuille de style des écrans d'administration
+ * (Utilisateurs, Dashboard, Supervision, Historique, Paramètres, Profil).
+ */
+
+.admin-root {
+    -fx-background-color: #f4f6f4;
+}
+
+.page-header {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #e2e8e2 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 8, 0, 0, 2);
+}
+
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b3a22;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #75807a;
+}
+
+.page-body {
+    -fx-background-color: #f4f6f4;
+}
+
+.panel-scroll,
+.panel-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.panel {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+    -fx-border-color: #e4eae4;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(20, 40, 25, 0.06), 10, 0, 0, 3);
+}
+
+.panel-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b5e20;
+}
+
+.field-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4c5a4f;
+}
+
+.muted-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #7a857c;
+}
+
+.text-field,
+.password-field,
+.combo-box,
+.date-picker > .text-field {
+    -fx-background-color: #f7f9f7;
+    -fx-background-radius: 8;
+    -fx-border-color: #d9e1da;
+    -fx-border-radius: 8;
+    -fx-padding: 8 11 8 11;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #1f2a21;
+    -fx-prompt-text-fill: #9aa79c;
+}
+
+.text-field:focused,
+.password-field:focused,
+.combo-box:focused,
+.date-picker:focused > .text-field {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #2e7d32;
+}
+
+.combo-box {
+    -fx-padding: 0;
+}
+
+.combo-box .list-cell {
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: #1f2a21;
+}
+
+.date-picker {
+    -fx-background-color: transparent;
+}
+
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: #e4eae4;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-table-cell-border-color: #eef2ee;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #eef4ee;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 34;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d4a3f;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: #ffffff;
+    -fx-cell-size: 30;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #fafcfa;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #e3f1e4;
+}
+
+.table-view .table-cell {
+    -fx-font-size: 12px;
+    -fx-text-fill: #263238;
+}
+
+.header-user {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b5e20;
+    -fx-background-color: #e8f5e9;
+    -fx-background-radius: 16;
+    -fx-padding: 7 14 7 14;
+}
+
+.header-search {
+    -fx-pref-width: 280;
+    -fx-background-color: #f5f7f5;
+    -fx-background-radius: 18;
+    -fx-border-color: #dfe6df;
+    -fx-border-radius: 18;
+    -fx-padding: 8 14 8 14;
+    -fx-font-size: 12.5px;
+    -fx-prompt-text-fill: #9aa79c;
+}
+
+.header-search:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #2e7d32;
+}
+
+.header-button {
+    -fx-background-color: #eef4ee;
+    -fx-text-fill: #1b5e20;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 9;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.header-button:hover {
+    -fx-background-color: #e0ece1;
+}
+
+.primary-button {
+    -fx-background-color: #2e7d32;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 9;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1b5e20;
+}
+
+.primary-button:disabled {
+    -fx-opacity: 0.55;
+}
+
+.secondary-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #37474f;
+    -fx-font-size: 12.5px;
+    -fx-border-color: #cfd8cf;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #f1f4f1;
+    -fx-border-color: #b0bcb1;
+}
+
+.secondary-button:disabled {
+    -fx-opacity: 0.55;
+}
+
+.danger-button {
+    -fx-background-color: #fdecea;
+    -fx-text-fill: #b3261e;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 9;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #f9dcd7;
+}
+
+.danger-button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.warning-button {
+    -fx-background-color: #fff4e0;
+    -fx-text-fill: #a15c00;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 9;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.warning-button:hover {
+    -fx-background-color: #ffe8c2;
+}
+
+.warning-button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.kpi-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+    -fx-border-color: #e4eae4;
+    -fx-border-radius: 12;
+    -fx-padding: 16 18 16 18;
+    -fx-min-width: 190;
+    -fx-pref-width: 240;
+    -fx-effect: dropshadow(gaussian, rgba(20, 40, 25, 0.06), 10, 0, 0, 3);
+}
+
+.kpi-title {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #75807a;
+}
+
+.kpi-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b5e20;
+}
+
+.badge {
+    -fx-background-color: #e8f5e9;
+    -fx-text-fill: #1b5e20;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 4 12 4 12;
+}
+
+.badge-neutral {
+    -fx-background-color: #eceff1;
+    -fx-text-fill: #455a64;
+}
+
+.space-option {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #263238;
+}
+
+.message-label {
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 8;
+    -fx-padding: 9 12 9 12;
+    -fx-background-color: #f1f8e9;
+}
+
+.avatar {
+    -fx-background-color: linear-gradient(to bottom right, #2e7d32, #1b5e20);
+    -fx-background-radius: 36;
+}
+
+.avatar-text {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.profile-name {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b3a22;
+}
+
+.profile-value {
+    -fx-font-size: 13px;
+    -fx-text-fill: #263238;
+}
