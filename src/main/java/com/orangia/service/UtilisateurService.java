@@ -16,6 +16,7 @@ import com.orangia.validation.LoginValidator;
 
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -170,6 +171,111 @@ public class UtilisateurService {
         });
 
         return ProfilUtilisateur.from(cree);
+    }
+
+    /**
+     * Crée le tout premier compte Administrateur depuis l'écran de connexion.
+     *
+     * <p>Cette opération est volontairement ouverte sans session : elle n'est
+     * autorisée que si aucun compte Administrateur n'existe. La règle est
+     * vérifiée une première fois avant le hachage, puis de nouveau dans la
+     * transaction avec un verrou PostgreSQL (trigger
+     * {@code trg_utilisateur_admin_unique}) pour empêcher deux créations
+     * concurrentes.</p>
+     *
+     * @return le profil créé, sans aucun hash
+     */
+    public ProfilUtilisateur creerPremierAdministrateur(
+            String identifiant,
+            char[] motDePasse,
+            char[] confirmationMotDePasse,
+            char[] codeAdmin,
+            char[] confirmationCodeAdmin,
+            String nom,
+            String prenom,
+            String email
+    ) {
+        String idNorm = LoginValidator.validateIdentifiant(identifiant);
+        LoginValidator.validateNewPassword(motDePasse);
+        if (confirmationMotDePasse == null || !Arrays.equals(motDePasse, confirmationMotDePasse)) {
+            throw new BusinessException("Les deux mots de passe ne correspondent pas.");
+        }
+        LoginValidator.validateAdminCodeFormat(codeAdmin);
+        if (confirmationCodeAdmin == null || !Arrays.equals(codeAdmin, confirmationCodeAdmin)) {
+            throw new BusinessException("Les deux codes d'accès ne correspondent pas.");
+        }
+
+        String nomNorm = InputValidator.requireMaxLength(nom, 100, "nom");
+        String prenomNorm = InputValidator.requireMaxLength(prenom, 100, "prénom");
+        if (!InputValidator.isValidEmail(email)) {
+            throw new BusinessException("Format d'email invalide.");
+        }
+
+        if (administrateurExiste()) {
+            throw new BusinessException(
+                    "Un compte Administrateur existe déjà. La création d'un second compte est interdite.");
+        }
+
+        String passwordHash = passwordHasher.hash(motDePasse);
+        String codeHash = adminCodeHasher.hash(codeAdmin);
+
+        Utilisateur nouveau = new Utilisateur();
+        nouveau.setIdentifiant(idNorm);
+        nouveau.setRole(Role.ADMINISTRATEUR);
+        nouveau.setIdFerme(null);
+        nouveau.setMotDePasseHash(passwordHash);
+        nouveau.setCodeAccesHash(codeHash);
+        nouveau.setNom(nomNorm);
+        nouveau.setPrenom(prenomNorm);
+        nouveau.setTelephone(null);
+        nouveau.setEmail(InputValidator.isBlank(email) ? null : email.trim());
+        nouveau.setStatut(STATUT_ACTIF);
+
+        Utilisateur cree = transactionManager.executeInTransaction(conn -> {
+            if (utilisateurDAO.existsByRole(Role.ADMINISTRATEUR, conn)) {
+                throw new BusinessException(
+                        "Un compte Administrateur existe déjà. La création d'un second compte est interdite.");
+            }
+
+            Utilisateur saved = utilisateurDAO.save(nouveau, conn);
+            Map<String, Object> nouvelles = new LinkedHashMap<>();
+            nouvelles.put("identifiant", saved.getIdentifiant());
+            nouvelles.put("role", saved.getRole().name());
+            nouvelles.put("statut", saved.getStatut());
+
+            journalActionService.logAction(
+                    saved.getIdUtilisateur(),
+                    null,
+                    "CREATION_ADMINISTRATEUR_INITIAL",
+                    "ADMINISTRATION",
+                    "UTILISATEUR",
+                    saved.getIdUtilisateur(),
+                    "Création du premier compte Administrateur " + saved.getIdentifiant(),
+                    null,
+                    nouvelles,
+                    JournalActionService.RESULTAT_SUCCES,
+                    null,
+                    conn
+            );
+            return saved;
+        });
+
+        return ProfilUtilisateur.from(cree);
+    }
+
+    /**
+     * Indique si un compte Administrateur existe déjà.
+     *
+     * <p>Utilisé par l'écran de connexion pour masquer le lien d'inscription
+     * une fois le compte unique créé.</p>
+     */
+    public boolean administrateurExiste() {
+        try {
+            return utilisateurDAO.existsByRole(Role.ADMINISTRATEUR);
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Erreur lors de la vérification du compte Administrateur.", e);
+        }
     }
 
     /**
