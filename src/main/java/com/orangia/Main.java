@@ -1,6 +1,7 @@
-
 package com.orangia;
 
+import com.orangia.controller.admin.FermeController;
+import com.orangia.controller.admin.ParcelleController;
 import com.orangia.controller.auth.DashboardAdminController;
 import com.orangia.controller.auth.LoginController;
 import com.orangia.controller.auth.ProfilController;
@@ -20,14 +21,15 @@ import com.orangia.security.SessionManager;
 import com.orangia.security.SessionManager.UserSession;
 import com.orangia.service.AuthService;
 import com.orangia.service.DashboardService;
+import com.orangia.service.FermeService;
 import com.orangia.service.JournalActionService;
+import com.orangia.service.ParcelleService;
 import com.orangia.service.UtilisateurService;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import java.net.URL;
 
 import java.io.IOException;
 import java.net.URL;
@@ -68,34 +70,33 @@ public class Main extends Application {
     );
     private final DashboardService dashboardService = new DashboardService();
 
+    private FermeService fermeService;
+    private ParcelleService parcelleService;
+
     @Override
     public void start(Stage stage) throws Exception {
         this.stage = stage;
         stage.setMinWidth(900);
         stage.setMinHeight(600);
-        afficherAccueil();
+
+        afficherFermes();
+
         stage.centerOnScreen();
-    @Override
-    public void start(Stage stage) throws Exception {
-
-        URL fxml = Main.class.getResource(
-                "/com/orangia/view/comptable/clients.fxml");
-
-        if (fxml == null) {
-            throw new IllegalStateException(
-                    "Impossible de trouver clients.fxml");
-        }
-
-        FXMLLoader loader = new FXMLLoader(fxml);
-        Parent root = loader.load();
-
-        Scene scene = new Scene(root, 1100, 700);
-
-        stage.setTitle("Orangia - Gestion des clients");
-        stage.setScene(scene);
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
         stage.show();
+    }
+
+    public void afficherFermes() throws IOException {
+        chargerVue(
+                "/com/orangia/view/admin/fermes.fxml",
+                "ORANGIA - Gestion des Fermes"
+        );
+    }
+
+    public void afficherParcelles() throws IOException {
+        chargerVue(
+                "/com/orangia/view/admin/parcelles.fxml",
+                "ORANGIA - Gestion des Parcelles"
+        );
     }
 
     private void afficherAccueil() throws IOException {
@@ -157,8 +158,6 @@ public class Main extends Application {
     }
 
     private void afficherDashboardNonAdmin(Role role) throws IOException {
-        // Aucun Dashboard Responsable/RH/Comptable n'existe dans les fichiers du projet.
-        // On ouvre la vue Profil existante pour confirmer l'authentification sans créer de nouveau fichier.
         chargerVue(
                 "/com/orangia/view/auth/ProfilView.fxml",
                 "ORANGIA - Espace " + WelcomeController.libelleEspace(role));
@@ -172,6 +171,49 @@ public class Main extends Application {
         FXMLLoader loader = new FXMLLoader(fxml);
         loader.setControllerFactory(this::creerControleur);
         Parent root = loader.load();
+
+        T controller = loader.getController();
+        if (controller instanceof FermeController fc) {
+            UserSession s = sessionManager.getCurrentSession().orElse(null);
+            Role role = (s != null && s.role() != null) ? s.role() : Role.ADMINISTRATEUR;
+            Long idFerme = (s != null) ? s.idFerme() : null;
+            if (fermeService != null && utilisateurService != null) {
+                fc.initContext(fermeService, utilisateurService, role, idFerme);
+            }
+            fc.setOnAllerParcelles(() -> {
+                try {
+                    afficherParcelles();
+                } catch (IOException e) {
+                    throw new IllegalStateException("Impossible d'ouvrir les parcelles.", e);
+                }
+            });
+            fc.setOnQuitter(() -> {
+                try {
+                    sessionManager.invalidate();
+                    afficherAccueil();
+                } catch (IOException e) {
+                    throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                }
+            });
+        } else if (controller instanceof ParcelleController pc) {
+            // pc.initContext(parcelleService, fermeService, Role.ADMINISTRATEUR, null);
+            pc.setOnAllerFermes(() -> {
+                try {
+                    afficherFermes();
+                } catch (IOException e) {
+                    throw new IllegalStateException("Impossible d'ouvrir les fermes.", e);
+                }
+            });
+            pc.setOnQuitter(() -> {
+                try {
+                    sessionManager.invalidate();
+                    afficherAccueil();
+                } catch (IOException e) {
+                    throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                }
+            });
+        }
+
         Scene scene = stage.getScene();
         if (scene == null) {
             stage.setScene(new Scene(root));
@@ -179,7 +221,7 @@ public class Main extends Application {
             scene.setRoot(root);
         }
         stage.setTitle(titre);
-        return loader.getController();
+        return controller;
     }
 
     private Object creerControleur(Class<?> type) {
@@ -204,6 +246,12 @@ public class Main extends Application {
                     }
                 });
                 return controller;
+            }
+            if (type == FermeController.class) {
+                return new FermeController(fermeService, utilisateurService);
+            }
+            if (type == ParcelleController.class) {
+                return new ParcelleController(parcelleService, fermeService);
             }
             return type.getDeclaredConstructor().newInstance();
         } catch (RuntimeException e) {
