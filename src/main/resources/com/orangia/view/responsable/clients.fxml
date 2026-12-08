@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="18" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.ClientResponsableController">
+<VBox spacing="3"><Label text="Clients" styleClass="titre"/><Label text="Informations opérationnelles" styleClass="sous-titre"/></VBox>
+<VBox spacing="14" styleClass="carte"><Label text="Recherche" styleClass="section"/><FlowPane hgap="14" vgap="12"><VBox spacing="5"><Label text="Nom du client" styleClass="champ"/><TextField fx:id="recherche" promptText="Nom du client"/></VBox></FlowPane><HBox spacing="10"><Button text="Rechercher" onAction="#chercher" styleClass=""/></HBox></VBox><ListView fx:id="liste" VBox.vgrow="ALWAYS"><placeholder><Label text="Aucune donnée à afficher"/></placeholder></ListView>
+</VBox>
