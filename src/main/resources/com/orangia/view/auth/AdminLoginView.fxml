@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.orangia.controller.auth.LoginController"
+           styleClass="auth-root"
+           stylesheets="@../../css/auth.css">
+
+    <ScrollPane fitToWidth="true"
+                hbarPolicy="NEVER"
+                vbarPolicy="AS_NEEDED"
+                maxWidth="540"
+                styleClass="auth-scroll">
+        <VBox alignment="TOP_CENTER" spacing="0">
+            <padding>
+                <Insets top="10" right="10" bottom="20" left="10"/>
+            </padding>
+
+            <VBox maxWidth="Infinity" spacing="14" styleClass="auth-card auth-card-compact">
+                <padding>
+                    <Insets top="30" right="34" bottom="28" left="34"/>
+                </padding>
+
+                <Label text="ORANGIA" styleClass="brand-title"/>
+
+                <!-- ================= Connexion Administrateur ================= -->
+                <VBox fx:id="loginBox" spacing="14">
+                    <Label fx:id="espaceLabel"
+                           text="Connexion Administrateur"
+                           styleClass="section-title"/>
+                    <Label text="Authentification renforcée : identifiant, mot de passe et code d'accès Administrateur."
+                           styleClass="muted-label" wrapText="true"/>
+
+                    <VBox spacing="6">
+                        <Label text="Identifiant Administrateur" styleClass="field-label"/>
+                        <TextField fx:id="identifiantField"
+                                   promptText="Identifiant"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Mot de passe" styleClass="field-label"/>
+                        <PasswordField fx:id="motDePasseField"
+                                       promptText="Mot de passe"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <VBox fx:id="codeAdminContainer"
+                          spacing="6"
+                          visible="true"
+                          managed="true">
+                        <Label text="Code d'accès Administrateur" styleClass="field-label"/>
+                        <PasswordField fx:id="codeAdminField"
+                                       promptText="Code alphanumérique"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <Label text="Toute tentative échouée est journalisée. Les tentatives répétées peuvent entraîner un blocage temporaire."
+                           styleClass="security-note" wrapText="true"/>
+
+                    <Label fx:id="messageLabel"
+                           styleClass="message-label"
+                           visible="false"
+                           managed="false"
+                           wrapText="true"/>
+
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button fx:id="retourButton"
+                                text="Retour"
+                                onAction="#handleRetour"
+                                styleClass="secondary-button"/>
+                        <Button fx:id="connexionButton"
+                                text="Se connecter"
+                                onAction="#handleConnexion"
+                                styleClass="primary-button"
+                                defaultButton="true"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity"/>
+                    </HBox>
+
+                    <Button fx:id="ouvrirInscriptionButton"
+                            text="Créer un compte Administrateur"
+                            onAction="#handleOuvrirInscription"
+                            styleClass="link-button"
+                            visible="false"
+                            managed="false"
+                            maxWidth="Infinity"/>
+                </VBox>
+
+                <!-- ================= Inscription unique ================= -->
+                <VBox fx:id="inscriptionBox"
+                      spacing="12"
+                      visible="false"
+                      managed="false">
+                    <Label text="Créer le compte Administrateur" styleClass="section-title"/>
+                    <Label text="Ce compte est unique : une fois créé, il ne pourra plus être recréé depuis cette interface."
+                           styleClass="muted-label" wrapText="true"/>
+
+                    <VBox spacing="6">
+                        <Label text="Identifiant Administrateur" styleClass="field-label"/>
+                        <TextField fx:id="identifiantInscriptionField"
+                                   promptText="Identifiant de connexion"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <HBox spacing="10">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                            <Label text="Nom" styleClass="field-label"/>
+                            <TextField fx:id="nomInscriptionField"
+                                       promptText="Nom"
+                                       styleClass="text-field"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                            <Label text="Prénom" styleClass="field-label"/>
+                            <TextField fx:id="prenomInscriptionField"
+                                       promptText="Prénom"
+                                       styleClass="text-field"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="6">
+                        <Label text="Email (optionnel)" styleClass="field-label"/>
+                        <TextField fx:id="emailInscriptionField"
+                                   promptText="admin@orangia.ma"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Mot de passe" styleClass="field-label"/>
+                        <PasswordField fx:id="motDePasseInscriptionField"
+                                       promptText="6 caractères minimum"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Confirmer le mot de passe" styleClass="field-label"/>
+                        <PasswordField fx:id="confirmationMotDePasseField"
+                                       promptText="Répéter le mot de passe"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Code d'accès Administrateur" styleClass="field-label"/>
+                        <PasswordField fx:id="codeAdminInscriptionField"
+                                       promptText="6 à 32 caractères alphanumériques"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Confirmer le code d'accès" styleClass="field-label"/>
+                        <PasswordField fx:id="confirmationCodeAdminField"
+                                       promptText="Répéter le code d'accès"
+                                       styleClass="password-field"/>
+                    </VBox>
+
+                    <Label text="Le mot de passe et le code d'accès sont hachés avant enregistrement. Aucun secret n'est stocké ni journalisé en clair."
+                           styleClass="security-note" wrapText="true"/>
+
+                    <Label fx:id="inscriptionMessageLabel"
+                           styleClass="message-label"
+                           visible="false"
+                           managed="false"
+                           wrapText="true"/>
+
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button fx:id="annulerInscriptionButton"
+                                text="Annuler"
+                                onAction="#handleAnnulerInscription"
+                                styleClass="secondary-button"
+                                cancelButton="true"/>
+                        <Button fx:id="creerCompteButton"
+                                text="Créer le compte"
+                                onAction="#handleCreerCompte"
+                                styleClass="primary-button"
+                                defaultButton="false"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</StackPane>

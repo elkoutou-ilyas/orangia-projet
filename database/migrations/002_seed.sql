@@ -25,7 +25,8 @@ INSERT INTO PARAMETRE_SYSTEME (cle, valeur, description) VALUES
 ('PRIME_CABRAN',                     '800',   'Prime mensuelle Cabran (DH)'),
 ('NOMBRE_ABSENCES_MAX_PRIME_CABRAN', '2',     'Nombre max absences injustifiées pour conserver prime'),
 ('BACKUP_DIRECTORY',                 '~/Orangia/backups/', 'Répertoire des sauvegardes'),
-('DUREE_RETENTION_SAUVEGARDE_JOURS', '7',     'Durée de conservation des sauvegardes (jours)');
+('DUREE_RETENTION_SAUVEGARDE_JOURS', '7',     'Durée de conservation des sauvegardes (jours)')
+ON CONFLICT (cle) DO NOTHING;
 
 -- =====================================================
 -- 3. FERMES (3 fermes de démonstration)

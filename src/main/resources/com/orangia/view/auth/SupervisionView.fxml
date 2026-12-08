@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.SupervisionController"
+            styleClass="admin-root"
+            stylesheets="@../css/admin.css">
+
+    <top>
+        <VBox styleClass="page-header" spacing="6">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="3">
+                    <Label text="Supervision globale" styleClass="page-title"/>
+                    <Label text="Consultation en lecture seule des fermes et des ouvriers."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="rechercheField"
+                           promptText="Filtrer les fermes et les ouvriers…"
+                           styleClass="header-search"/>
+                <Button fx:id="rafraichirButton"
+                        text="Actualiser"
+                        onAction="#handleRafraichir"
+                        styleClass="header-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="12" styleClass="page-body">
+            <padding>
+                <Insets top="16" right="24" bottom="20" left="24"/>
+            </padding>
+
+            <Label fx:id="messageLabel"
+                   styleClass="message-label"
+                   visible="false"
+                   managed="false"
+                   wrapText="true"/>
+
+            <SplitPane dividerPositions="0.5" VBox.vgrow="ALWAYS">
+                <items>
+                    <VBox spacing="8" styleClass="panel">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Fermes" styleClass="panel-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Total :" styleClass="muted-label"/>
+                            <Label fx:id="nombreFermesLabel" text="0" styleClass="badge"/>
+                        </HBox>
+                        <TableView fx:id="fermesTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="fermeCodeColumn" text="Code" prefWidth="80"/>
+                                <TableColumn fx:id="fermeNomColumn" text="Nom" prefWidth="150"/>
+                                <TableColumn fx:id="fermeLocalisationColumn" text="Localisation" prefWidth="140"/>
+                                <TableColumn fx:id="fermeSuperficieColumn" text="Superficie (ha)" prefWidth="100"/>
+                                <TableColumn fx:id="fermeStatutColumn" text="Statut" prefWidth="90"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <VBox spacing="8" styleClass="panel">
+                        <padding>
+                            <Insets top="12" right="12" bottom="12" left="12"/>
+                        </padding>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Ouvriers" styleClass="panel-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Total :" styleClass="muted-label"/>
+                            <Label fx:id="nombreOuvriersLabel" text="0" styleClass="badge"/>
+                        </HBox>
+                        <TableView fx:id="ouvriersTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="ouvrierCodeColumn" text="Code" prefWidth="70"/>
+                                <TableColumn fx:id="ouvrierNomColumn" text="Nom" prefWidth="100"/>
+                                <TableColumn fx:id="ouvrierPrenomColumn" text="Prénom" prefWidth="100"/>
+                                <TableColumn fx:id="ouvrierPosteColumn" text="Poste" prefWidth="110"/>
+                                <TableColumn fx:id="ouvrierCategorieColumn" text="Catégorie" prefWidth="100"/>
+                                <TableColumn fx:id="ouvrierStatutColumn" text="Statut" prefWidth="80"/>
+                                <TableColumn fx:id="ouvrierEmbaucheColumn" text="Embauche" prefWidth="95"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </items>
+            </SplitPane>
+        </VBox>
+    </center>
+</BorderPane>

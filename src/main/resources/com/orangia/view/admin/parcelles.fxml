@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.admin.ParcelleController"
+            stylesheets="@../../css/fermes-parcelles.css"
+            styleClass="fp-root"
+            prefWidth="1280.0" prefHeight="740.0">
+
+    <left>
+        <VBox styleClass="fp-sidebar" spacing="6">
+            <VBox styleClass="fp-sidebar-header" spacing="2">
+                <Label text="ORANGIA" styleClass="fp-brand-title"/>
+                <Label text="Exploitation &amp; Parcelles" styleClass="fp-brand-sub"/>
+            </VBox>
+
+            <Region prefHeight="8"/>
+
+            <Button text="Fermes" onAction="#onAllerFermes" styleClass="fp-nav-btn" maxWidth="Infinity"/>
+            <Button text="Parcelles" styleClass="fp-nav-btn, fp-nav-btn-active" maxWidth="Infinity"/>
+            <Button text="Actualiser" onAction="#onActualiser" styleClass="fp-nav-btn" maxWidth="Infinity"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Quitter" onAction="#onQuitter" styleClass="fp-nav-btn" maxWidth="Infinity"/>
+            <Label text="Module Fermes &amp; Parcelles" styleClass="fp-brand-sub"/>
+        </VBox>
+    </left>
+
+    <center>
+        <BorderPane>
+            <top>
+                <VBox spacing="10" styleClass="fp-header">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="2">
+                            <Label text="Gestion des Parcelles" styleClass="fp-title"/>
+                            <Label text="Administration — Parcelles, variétés d'orange et rattachement aux fermes" styleClass="fp-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ProgressIndicator fx:id="progressIndicator" visible="false" managed="false" prefWidth="22" prefHeight="22"/>
+                        <Label fx:id="lblStatutAction" text="" styleClass="fp-btn-secondary"/>
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <ComboBox fx:id="cmbFiltreFerme" promptText="Filtrer par ferme" prefWidth="220" styleClass="fp-input"/>
+                        <TextField fx:id="txtRecherche"
+                                   promptText="Rechercher une parcelle..."
+                                   onAction="#onRechercher"
+                                   styleClass="fp-input"
+                                   HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnRechercher" text="Rechercher" onAction="#onRechercher" styleClass="fp-btn-primary"/>
+                        <Button fx:id="btnActualiser" text="Actualiser" onAction="#onActualiser" styleClass="fp-btn-secondary"/>
+                    </HBox>
+
+                    <Label fx:id="lblErreur" text="" visible="false" managed="false"/>
+                </VBox>
+            </top>
+
+            <center>
+                <SplitPane dividerPositions="0.58" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets top="16" right="18" bottom="16" left="18"/>
+                    </padding>
+
+                    <VBox spacing="10" styleClass="fp-card">
+                        <Label text="Liste des parcelles" styleClass="fp-card-title"/>
+                        <TableView fx:id="tableParcelles" styleClass="fp-table" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colCode" text="Code" prefWidth="85"/>
+                                <TableColumn fx:id="colNom" text="Nom" prefWidth="135"/>
+                                <TableColumn fx:id="colFerme" text="Ferme" prefWidth="135"/>
+                                <TableColumn fx:id="colSuperficie" text="Superficie" prefWidth="90"/>
+                                <TableColumn fx:id="colVariete" text="Variété" prefWidth="110"/>
+                                <TableColumn fx:id="colArbres" text="Arbres" prefWidth="75"/>
+                                <TableColumn fx:id="colStatut" text="Statut" prefWidth="85"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <VBox spacing="14" styleClass="fp-card">
+                        <Label text="Détails et formulaire parcelle" styleClass="fp-card-title"/>
+
+                        <GridPane hgap="10" vgap="11">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="140"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+
+                            <Label text="Ferme :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cmbFormFerme" promptText="Sélectionner une ferme" maxWidth="Infinity" styleClass="fp-input" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                            <Label text="Code parcelle :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtCodeParcelle" promptText="Ex: PRC-01" styleClass="fp-input" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <Label text="Nom parcelle :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtNomParcelle" promptText="Nom de la parcelle" styleClass="fp-input" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                            <Label text="Superficie (ha) :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtSuperficie" promptText="Ex: 10.5" styleClass="fp-input" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                            <Label text="Variété orange :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtVarieteOrange" promptText="Ex: Valencia / Maroc Late" styleClass="fp-input" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                            <Label text="Nombre d'arbres :" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtNombreArbres" promptText="Ex: 350" styleClass="fp-input" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                            <Label text="Année plantation :" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtAnneePlantation" promptText="Ex: 2018" styleClass="fp-input" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                            <Label text="Statut :" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cmbStatut" maxWidth="Infinity" styleClass="fp-input" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                        </GridPane>
+
+                        <HBox spacing="8">
+                            <Button fx:id="btnNouveau" text="Nouveau" onAction="#onNouveau" styleClass="fp-btn-secondary"/>
+                            <Button fx:id="btnEnregistrer" text="Enregistrer" onAction="#onEnregistrer" styleClass="fp-btn-primary"/>
+                            <Button fx:id="btnDesactiver" text="Désactiver" onAction="#onDesactiver" styleClass="fp-btn-danger"/>
+                        </HBox>
+                    </VBox>
+                </SplitPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,534 @@
+/*
+ * ORANGIA — Authentification (v2)
+ * JavaFX 21 · Palette « Verger » : orange mûr + vert feuille
+ *
+ * Principes
+ *  1. Tout passe par des couleurs nommées (looked-up colors) → un seul endroit à modifier.
+ *  2. Une seule note forte : le bouton principal orange. Le reste reste calme et vert.
+ *  3. Rayons hiérarchisés : carte 24 > option 16 > champ 12 > pastille/bouton pill.
+ *  4. États complets : hover, focus clavier, pressed, disabled, erreur, succès.
+ *
+ * Classes conservées (compatibles avec ton FXML/Java actuel) :
+ *   auth-root, auth-card, auth-card-compact, brand-title, brand-subtitle,
+ *   section-title, muted-label, security-note, field-label, space-option,
+ *   message-label, primary-button, secondary-button
+ *
+ * Classes nouvelles (optionnelles) :
+ *   brand-mark, field-error, field-hint, message-error, message-warning,
+ *   link-button, auth-divider, badge, step-dot / step-dot-active
+ */
+
+/* =========================================================
+   0. TOKENS
+   ========================================================= */
+
+.root {
+    /* Orange (accent d'action) */
+    -orn-orange-50:  #fff6ea;
+    -orn-orange-100: #ffe9cc;
+    -orn-orange-300: #f7b56b;
+    -orn-orange-500: #ee8420;
+    -orn-orange-600: #dd6f0f;
+    -orn-orange-700: #b9580a;
+    -orn-orange-900: #6e3407;
+
+    /* Vert (identité, texte, succès) */
+    -orn-green-50:   #f3f8ee;
+    -orn-green-100:  #e4f0da;
+    -orn-green-300:  #a9c996;
+    -orn-green-500:  #4e8b47;
+    -orn-green-700:  #2c6334;
+    -orn-green-900:  #17391f;
+
+    /* Neutres (légèrement teintés vert pour rester dans la famille) */
+    -orn-ink:        #1f2f24;
+    -orn-ink-soft:   #4a5a4e;
+    -orn-ink-muted:  #7c887e;
+    -orn-line:       #dfe6d9;
+    -orn-line-hover: #c3d1ba;
+    -orn-surface:    #ffffff;
+    -orn-surface-2:  #f9fbf6;
+
+    /* États */
+    -orn-danger:     #c8402f;
+    -orn-danger-bg:  #fdeeeb;
+    -orn-danger-line:#f1c2ba;
+
+    /* Remplace le bleu système du focus JavaFX par l'orange de la marque */
+    -fx-focus-color:       -orn-orange-500;
+    -fx-faint-focus-color: transparent;
+    -fx-accent:            -orn-orange-500;
+
+    /* Typo : Inter si chargée via Font.loadFont, sinon polices système */
+    -fx-font-family: "Inter", "Segoe UI Variable", "Segoe UI", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* =========================================================
+   1. FOND DE LA FENÊTRE
+   ========================================================= */
+
+.auth-root {
+    -fx-background-color:
+        linear-gradient(to bottom right, #fff7ea 0%, #ffeccf 45%, #eef5e4 100%);
+    -fx-padding: 32;
+}
+
+/* Conteneur défilant de la carte (formulaire d'inscription Administrateur) */
+.auth-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.auth-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.auth-scroll .corner {
+    -fx-background-color: transparent;
+}
+
+/* =========================================================
+   2. CARTE PRINCIPALE
+   ========================================================= */
+
+.auth-card {
+    -fx-background-color:
+        linear-gradient(to right, -orn-orange-500, -orn-green-500),   /* liseré de marque (haut) */
+        -orn-surface;
+    -fx-background-insets: 0, 4 0 0 0;
+    -fx-background-radius: 24, 22 22 24 24;
+    -fx-border-color: #efe3d0;
+    -fx-border-radius: 24;
+    -fx-padding: 36 40 32 40;
+    -fx-effect: dropshadow(gaussian, rgba(61, 45, 20, 0.14), 36, 0.08, 0, 14);
+}
+
+.auth-card-compact {
+    -fx-background-radius: 20, 18 18 20 20;
+    -fx-border-radius: 20;
+    -fx-padding: 26 28 24 28;
+}
+
+/* =========================================================
+   3. MARQUE
+   ========================================================= */
+
+.brand-title {
+    -fx-font-size: 36px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -orn-green-700;
+    -fx-letter-spacing: -0.5px;
+}
+
+.brand-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+/* Pastille logo (ex. un StackPane contenant une icône ou « O ») */
+.brand-mark {
+    -fx-background-color: linear-gradient(to bottom right, -orn-orange-300, -orn-orange-600);
+    -fx-background-radius: 16;
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-max-width: 52;
+    -fx-max-height: 52;
+    -fx-effect: dropshadow(gaussian, rgba(221, 111, 15, 0.35), 14, 0, 0, 5);
+}
+
+/* =========================================================
+   4. TITRES & TEXTES
+   ========================================================= */
+
+.section-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -orn-ink;
+    -fx-padding: 14 0 4 0;
+}
+
+.muted-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -orn-ink-soft;
+    -fx-padding: 0 0 2 2;
+}
+
+.field-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -orn-ink-muted;
+    -fx-padding: 0 0 0 2;
+}
+
+.field-error {
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -orn-danger;
+    -fx-padding: 0 0 0 2;
+}
+
+/* Séparateur « ou » */
+.auth-divider {
+    -fx-font-size: 11px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+.separator .line {
+    -fx-border-color: -orn-line;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* =========================================================
+   5. NOTE DE SÉCURITÉ
+   ========================================================= */
+
+.security-note {
+    -fx-font-size: 12px;
+    -fx-text-fill: -orn-orange-900;
+    -fx-background-color: -orn-orange-50;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-orange-100 -orn-orange-100 -orn-orange-100 -orn-orange-500;
+    -fx-border-width: 1 1 1 4;          /* barre d'accent à gauche : signale une info importante */
+    -fx-border-radius: 12;
+    -fx-padding: 12 16 12 14;
+    -fx-line-spacing: 2;
+}
+
+/* =========================================================
+   6. CHAMPS DE SAISIE
+   ========================================================= */
+
+.text-field,
+.password-field {
+    -fx-background-color: -orn-surface-2;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.2;
+    -fx-padding: 12 14 12 14;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -orn-ink;
+    -fx-prompt-text-fill: #a7b0a4;
+    -fx-highlight-fill: -orn-orange-100;
+    -fx-highlight-text-fill: -orn-orange-900;
+    -fx-cursor: text;
+}
+
+.text-field:hover,
+.password-field:hover {
+    -fx-border-color: -orn-line-hover;
+    -fx-background-color: #ffffff;
+}
+
+.text-field:focused,
+.password-field:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 1.6;
+    -fx-background-insets: 0;
+    -fx-effect: dropshadow(gaussian, rgba(238, 132, 32, 0.22), 10, 0.15, 0, 0);
+}
+
+.text-field:disabled,
+.password-field:disabled {
+    -fx-background-color: #f1f3ee;
+    -fx-text-fill: -orn-ink-muted;
+    -fx-opacity: 0.8;
+}
+
+/* Erreur : ajouter le style-class "field-error-state" au champ */
+.text-field.field-error-state,
+.password-field.field-error-state {
+    -fx-background-color: -orn-danger-bg;
+    -fx-border-color: -orn-danger;
+}
+
+.text-field.field-error-state:focused,
+.password-field.field-error-state:focused {
+    -fx-effect: dropshadow(gaussian, rgba(200, 64, 47, 0.25), 10, 0.15, 0, 0);
+}
+
+/* =========================================================
+   7. CHOIX DE L'ESPACE DE TRAVAIL (RadioButton / ToggleButton)
+   ========================================================= */
+
+.space-option {
+    -fx-background-color: -orn-surface-2;
+    -fx-background-radius: 16;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 16;
+    -fx-border-width: 1.2;
+    -fx-padding: 18 18 18 18;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -orn-ink;
+    -fx-cursor: hand;
+}
+
+.space-option:hover {
+    -fx-background-color: -orn-orange-50;
+    -fx-border-color: -orn-orange-300;
+    -fx-effect: dropshadow(gaussian, rgba(238, 132, 32, 0.12), 12, 0, 0, 4);
+}
+
+.space-option:focused {
+    -fx-border-color: -orn-orange-500;
+    -fx-background-insets: 0;
+}
+
+.space-option:selected {
+    -fx-background-color: linear-gradient(to bottom right, #fff4e3, #ffe9cc);
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 2;
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-weight: 700;
+    -fx-effect: dropshadow(gaussian, rgba(238, 132, 32, 0.20), 14, 0, 0, 5);
+}
+
+.space-option:pressed {
+    -fx-scale-x: 0.99;
+    -fx-scale-y: 0.99;
+}
+
+/* Indicateur radio */
+.space-option .radio {
+    -fx-background-color: white;
+    -fx-background-radius: 100;
+    -fx-border-color: #c6cfc0;
+    -fx-border-radius: 100;
+    -fx-border-width: 1.5;
+    -fx-padding: 4.5;
+}
+
+.space-option:hover .radio {
+    -fx-border-color: -orn-orange-300;
+}
+
+.space-option:selected .radio {
+    -fx-border-color: -orn-orange-500;
+    -fx-background-color: -orn-orange-50;
+}
+
+.space-option .radio .dot {
+    -fx-background-color: transparent;
+}
+
+.space-option:selected .radio .dot {
+    -fx-background-color: -orn-orange-500;
+}
+
+/* =========================================================
+   8. MESSAGES (succès par défaut, variantes erreur / alerte)
+   ========================================================= */
+
+.message-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -orn-green-700;
+    -fx-background-color: -orn-green-50;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-green-100 -orn-green-100 -orn-green-100 -orn-green-500;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 12;
+    -fx-padding: 11 15 11 13;
+    -fx-wrap-text: true;
+}
+
+.message-label.message-error {
+    -fx-text-fill: #8f2a1d;
+    -fx-background-color: -orn-danger-bg;
+    -fx-border-color: -orn-danger-line -orn-danger-line -orn-danger-line -orn-danger;
+}
+
+.message-label.message-warning {
+    -fx-text-fill: -orn-orange-900;
+    -fx-background-color: -orn-orange-50;
+    -fx-border-color: -orn-orange-100 -orn-orange-100 -orn-orange-100 -orn-orange-500;
+}
+
+/* =========================================================
+   9. BOUTONS
+   ========================================================= */
+
+/* Retire le halo de focus système, remplacé par un anneau de marque */
+.primary-button:focused,
+.secondary-button:focused,
+.link-button:focused {
+    -fx-background-insets: 0;
+}
+
+/* ----- Principal : l'élément le plus visible de l'écran ----- */
+
+.primary-button {
+    -fx-background-color:
+        linear-gradient(to bottom, #f6932b 0%, #e8760f 100%);
+    -fx-background-radius: 26;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-padding: 13 32 13 32;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(221, 111, 15, 0.32), 14, 0.05, 0, 6);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #f98a1c 0%, #d96a08 100%);
+    -fx-effect: dropshadow(gaussian, rgba(221, 111, 15, 0.42), 18, 0.08, 0, 8);
+}
+
+.primary-button:focused {
+    -fx-border-color: rgba(255, 255, 255, 0.85);
+    -fx-border-radius: 26;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(238, 132, 32, 0.55), 12, 0.35, 0, 0);
+}
+
+.primary-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #d96a08, #bd5708);
+    -fx-effect: dropshadow(gaussian, rgba(185, 88, 10, 0.25), 6, 0, 0, 2);
+    -fx-translate-y: 1;
+}
+
+.primary-button:disabled {
+    -fx-opacity: 0.5;
+    -fx-effect: none;
+}
+
+/* ----- Secondaire : discret, contour vert ----- */
+
+.secondary-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 26;
+    -fx-border-color: -orn-line-hover;
+    -fx-border-radius: 26;
+    -fx-border-width: 1.3;
+    -fx-text-fill: -orn-green-700;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-padding: 11 22 11 22;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -orn-green-50;
+    -fx-border-color: -orn-green-500;
+}
+
+.secondary-button:focused {
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 1.8;
+}
+
+.secondary-button:pressed {
+    -fx-background-color: -orn-green-100;
+}
+
+.secondary-button:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* ----- Tertiaire : lien texte (« Mot de passe oublié ? ») ----- */
+
+.link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 4 6 4 6;
+    -fx-cursor: hand;
+}
+
+.link-button:hover {
+    -fx-text-fill: -orn-orange-900;
+    -fx-underline: true;
+}
+
+/* =========================================================
+   10. COMPOSANTS DE SOUTIEN
+   ========================================================= */
+
+/* Pastille d'état (ex. « Espace Pro ») */
+.badge {
+    -fx-background-color: -orn-green-100;
+    -fx-text-fill: -orn-green-700;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-background-radius: 20;
+    -fx-padding: 3 10 3 10;
+}
+
+/* Indicateur d'étapes (inscription en plusieurs temps) */
+.step-dot {
+    -fx-background-color: -orn-line;
+    -fx-background-radius: 10;
+    -fx-min-width: 8;
+    -fx-min-height: 8;
+    -fx-max-width: 8;
+    -fx-max-height: 8;
+}
+
+.step-dot-active {
+    -fx-background-color: -orn-orange-500;
+    -fx-min-width: 24;
+    -fx-max-width: 24;
+}
+
+/* Case à cocher (« Se souvenir de moi ») */
+.check-box {
+    -fx-text-fill: -orn-ink-soft;
+    -fx-font-size: 12.5px;
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #c6cfc0;
+    -fx-border-radius: 6;
+    -fx-border-width: 1.4;
+    -fx-padding: 3;
+}
+
+.check-box:hover .box {
+    -fx-border-color: -orn-orange-300;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -orn-orange-500;
+    -fx-border-color: -orn-orange-500;
+}
+
+.check-box .mark {
+    -fx-background-color: white;
+}
+
+/* Spinner de chargement aux couleurs de la marque */
+.progress-indicator {
+    -fx-progress-color: -orn-orange-500;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, -orn-orange-500, -orn-green-500);
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .track {
+    -fx-background-color: -orn-line;
+    -fx-background-radius: 6;
+}
+
+/* Infobulles */
+.tooltip {
+    -fx-background-color: -orn-green-900;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
+}

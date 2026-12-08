@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.orangia.controller.comptable.DemandeDepenseComptableController"
+      spacing="18"
+      style="-fx-background-color: #F8F6EF;">
+
+    <padding>
+        <Insets top="25" right="25" bottom="25" left="25"/>
+    </padding>
+
+    <!-- HEADER -->
+    <VBox spacing="6">
+        <Label text="Gestion des demandes de dépenses"
+               style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+        <Label text="Consulter, accepter ou refuser les demandes de dépenses des fermes."
+               style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+    </VBox>
+
+    <!-- FILTERS -->
+    <VBox spacing="12"
+          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+
+        <padding>
+            <Insets top="16" right="18" bottom="16" left="18"/>
+        </padding>
+
+        <Label text="Recherche et filtres"
+               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+
+            <Label text="ID Ferme :"
+                   style="-fx-font-weight: bold;"/>
+
+            <TextField fx:id="txtIdFerme"
+                       promptText="Identifiant de la ferme"
+                       prefWidth="210"/>
+
+            <Button text="Rechercher"
+                    onAction="#rechercherParFerme"
+                    style="-fx-background-color: #E89B32; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+            <Button text="Toutes les demandes"
+                    onAction="#chargerDemandes"
+                    style="-fx-background-color: #285943; -fx-text-fill: white;"/>
+
+            <Button text="En attente"
+                    onAction="#chargerDemandesEnAttente"
+                    style="-fx-background-color: #D9A441; -fx-text-fill: white;"/>
+        </HBox>
+    </VBox>
+
+    <!-- TABLE -->
+    <VBox spacing="12"
+          VBox.vgrow="ALWAYS"
+          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+
+        <padding>
+            <Insets top="16" right="18" bottom="18" left="18"/>
+        </padding>
+
+        <Label text="Liste des demandes"
+               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+        <TableView fx:id="tableDemandes"
+                   VBox.vgrow="ALWAYS"
+                   >
+
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                <TableColumn fx:id="colFerme" text="ID Ferme" prefWidth="75"/>
+                <TableColumn fx:id="colReference" text="Référence" prefWidth="100"/>
+                <TableColumn fx:id="colSujet" text="Sujet" prefWidth="130"/>
+                <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="100"/>
+                <TableColumn fx:id="colMontant" text="Montant estimé" prefWidth="110"/>
+                <TableColumn fx:id="colDateDemande" text="Date demande" prefWidth="105"/>
+                <TableColumn fx:id="colStatut" text="Statut" prefWidth="100"/>
+                <TableColumn fx:id="colCreePar" text="Créé par" prefWidth="75"/>
+            </columns>
+
+            <placeholder>
+                <Label text="Aucune demande à afficher."/>
+            </placeholder>
+        </TableView>
+    </VBox>
+
+    <!-- DECISION -->
+    <VBox spacing="14"
+          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+
+        <padding>
+            <Insets top="16" right="18" bottom="18" left="18"/>
+        </padding>
+
+        <Label text="Traitement de la demande sélectionnée"
+               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+        <GridPane hgap="12" vgap="10">
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="25"/>
+                <ColumnConstraints percentWidth="75"/>
+            </columnConstraints>
+
+            <Label text="Commentaire comptable :"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="0"/>
+
+            <TextField fx:id="txtCommentaireComptable"
+                       promptText="Commentaire facultatif"
+                       GridPane.rowIndex="0"
+                       GridPane.columnIndex="1"/>
+
+            <Label text="Motif de refus :"
+                   GridPane.rowIndex="1"
+                   GridPane.columnIndex="0"/>
+
+            <TextField fx:id="txtMotifRefus"
+                       promptText="Motif obligatoire en cas de refus"
+                       GridPane.rowIndex="1"
+                       GridPane.columnIndex="1"/>
+
+        </GridPane>
+
+        <HBox spacing="12" alignment="CENTER_RIGHT">
+
+            <Button text="Vider les champs"
+                    onAction="#viderChampsDecision"
+                    style="-fx-background-color: #777777; -fx-text-fill: white;"/>
+
+            <Button text="Refuser la demande"
+                    onAction="#refuserDemande"
+                    style="-fx-background-color: #C94C4C; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+            <Button text="Accepter la demande"
+                    onAction="#accepterDemande"
+                    style="-fx-background-color: #285943; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+        </HBox>
+    </VBox>
+
+</VBox>

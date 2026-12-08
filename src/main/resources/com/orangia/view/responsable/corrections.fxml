@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="18" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.CorrectionResponsableController">
+<VBox spacing="3"><Label text="Corrections" styleClass="titre"/><Label text="Corriger une présence" styleClass="sous-titre"/></VBox>
+<VBox spacing="14" styleClass="carte"><Label text="Nouvelle correction" styleClass="section"/><FlowPane hgap="14" vgap="12"><VBox spacing="5"><Label text="ID présence" styleClass="champ"/><TextField fx:id="presence" promptText="ID présence"/></VBox><VBox spacing="5"><Label text="Motif" styleClass="champ"/><TextField fx:id="motif" promptText="Motif"/></VBox><VBox spacing="5"><Label text="Description" styleClass="champ"/><TextField fx:id="description" promptText="Description"/></VBox></FlowPane><HBox spacing="10"><Button text="Soumettre" onAction="#soumettre" styleClass=""/></HBox></VBox><Label fx:id="resultat" styleClass="section"/>
+</VBox>

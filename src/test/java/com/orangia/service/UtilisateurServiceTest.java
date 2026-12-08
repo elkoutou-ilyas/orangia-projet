@@ -300,4 +300,75 @@ class UtilisateurServiceTest {
                 "resp.concurrent", "NouveauPass1!".toCharArray(), null, Role.RESPONSABLE, 5L,
                 "Nom", "Prenom", null, null));
     }
+
+    @Test
+    @DisplayName("Le premier Administrateur est créé ACTIF avec mot de passe et code hachés")
+    void should_create_first_admin_with_hashed_secrets() throws SQLException {
+        when(utilisateurDAO.existsByRole(Role.ADMINISTRATEUR)).thenReturn(false);
+        when(utilisateurDAO.existsByRole(eq(Role.ADMINISTRATEUR), same(connection))).thenReturn(false);
+        when(utilisateurDAO.save(any(Utilisateur.class), same(connection))).thenAnswer(invocation -> {
+            Utilisateur u = invocation.getArgument(0);
+            u.setIdUtilisateur(50L);
+            return u;
+        });
+
+        char[] motDePasse = "AdminPass1!".toCharArray();
+        char[] codeAdmin = "ADMCODE1".toCharArray();
+
+        ProfilUtilisateur profil = service.creerPremierAdministrateur(
+                "admin.unique", motDePasse, motDePasse.clone(),
+                codeAdmin, codeAdmin.clone(),
+                "Admin", "Unique", "admin@orangia.test");
+
+        ArgumentCaptor<Utilisateur> captor = ArgumentCaptor.forClass(Utilisateur.class);
+        verify(utilisateurDAO).save(captor.capture(), same(connection));
+        Utilisateur enregistre = captor.getValue();
+
+        assertAll(
+                () -> assertEquals(50L, profil.idUtilisateur()),
+                () -> assertEquals(Role.ADMINISTRATEUR, profil.role()),
+                () -> assertNull(profil.idFerme()),
+                () -> assertEquals("ACTIF", profil.statut()),
+                () -> assertNotNull(enregistre.getMotDePasseHash()),
+                () -> assertNotNull(enregistre.getCodeAccesHash()),
+                () -> assertFalse(enregistre.getMotDePasseHash().contains("AdminPass1!")),
+                () -> assertFalse(enregistre.getCodeAccesHash().contains("ADMCODE1")),
+                () -> assertTrue(passwordHasher.verify(
+                        "AdminPass1!".toCharArray(), enregistre.getMotDePasseHash())),
+                () -> assertTrue(adminCodeHasher.verify(
+                        "ADMCODE1".toCharArray(), enregistre.getCodeAccesHash()))
+        );
+        verify(journalDAO).save(
+                org.mockito.ArgumentMatchers.argThat(j -> j != null
+                        && "CREATION_ADMINISTRATEUR_INITIAL".equals(j.getAction())),
+                same(connection));
+    }
+
+    @Test
+    @DisplayName("Un second Administrateur est refusé sans écriture en base")
+    void should_refuse_second_admin_when_one_exists() throws SQLException {
+        when(utilisateurDAO.existsByRole(Role.ADMINISTRATEUR)).thenReturn(true);
+
+        char[] motDePasse = "AdminPass1!".toCharArray();
+        char[] codeAdmin = "ADMCODE1".toCharArray();
+
+        assertThrows(BusinessException.class, () -> service.creerPremierAdministrateur(
+                "admin.second", motDePasse, motDePasse.clone(),
+                codeAdmin, codeAdmin.clone(),
+                "Admin", "Second", null));
+
+        verify(utilisateurDAO, never()).save(any(Utilisateur.class), same(connection));
+    }
+
+    @Test
+    @DisplayName("Une confirmation de mot de passe différente est refusée")
+    void should_refuse_first_admin_when_password_confirmation_differs() {
+        char[] motDePasse = "AdminPass1!".toCharArray();
+        char[] codeAdmin = "ADMCODE1".toCharArray();
+
+        assertThrows(BusinessException.class, () -> service.creerPremierAdministrateur(
+                "admin.mismatch", motDePasse, "AutrePass2!".toCharArray(),
+                codeAdmin, codeAdmin.clone(),
+                "Admin", "Mismatch", null));
+    }
 }

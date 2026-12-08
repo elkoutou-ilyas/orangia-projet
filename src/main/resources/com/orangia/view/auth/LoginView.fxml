@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.orangia.controller.auth.LoginController"
+           styleClass="auth-root"
+           stylesheets="@../../css/auth.css">
+
+    <VBox maxWidth="460" spacing="14" styleClass="auth-card auth-card-compact">
+        <padding>
+            <Insets top="34" right="38" bottom="34" left="38"/>
+        </padding>
+
+        <Label text="ORANGIA" styleClass="brand-title"/>
+        <Label fx:id="espaceLabel" text="Connexion" styleClass="section-title"/>
+        <Label text="Saisissez vos identifiants pour accéder à votre espace."
+               styleClass="muted-label" wrapText="true"/>
+
+        <VBox spacing="6">
+            <Label text="Identifiant" styleClass="field-label"/>
+            <TextField fx:id="identifiantField"
+                       promptText="Votre identifiant"
+                       styleClass="text-field"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Mot de passe" styleClass="field-label"/>
+            <PasswordField fx:id="motDePasseField"
+                           promptText="Votre mot de passe"
+                           styleClass="password-field"/>
+        </VBox>
+
+        <VBox fx:id="codeAdminContainer"
+              spacing="6"
+              visible="false"
+              managed="false">
+            <Label text="Code Administrateur" styleClass="field-label"/>
+            <PasswordField fx:id="codeAdminField"
+                           promptText="Code alphanumérique"
+                           styleClass="password-field"/>
+        </VBox>
+
+        <Label fx:id="messageLabel"
+               styleClass="message-label"
+               visible="false"
+               managed="false"
+               wrapText="true"/>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button fx:id="retourButton"
+                    text="Retour"
+                    onAction="#handleRetour"
+                    styleClass="secondary-button"/>
+            <Button fx:id="connexionButton"
+                    text="Se connecter"
+                    onAction="#handleConnexion"
+                    styleClass="primary-button"
+                    defaultButton="true"
+                    HBox.hgrow="ALWAYS"
+                    maxWidth="Infinity"/>
+        </HBox>
+    </VBox>
+</StackPane>
