@@ -1,13 +1,17 @@
 package com.orangia;
 
-import com.orangia.controller.auth.DashboardAdminController;
+import com.orangia.controller.admin.AdminDashboardController;
+import com.orangia.controller.admin.ProfilController;
+import com.orangia.controller.auth.AdminLoginController;
 import com.orangia.controller.auth.LoginController;
-import com.orangia.controller.auth.ProfilController;
-import com.orangia.controller.auth.WelcomeController;
+import com.orangia.controller.auth.WorkspaceSelectionController;
+import com.orangia.controller.common.MainLayoutController;
 import com.orangia.dao.impl.JournalActionDAOImpl;
+import com.orangia.dao.impl.ParametreSystemeDAOImpl;
 import com.orangia.dao.impl.TentativeConnexionDAOImpl;
 import com.orangia.dao.impl.UtilisateurDAOImpl;
 import com.orangia.dao.interfaces.JournalActionDAO;
+import com.orangia.dao.interfaces.ParametreSystemeDAO;
 import com.orangia.dao.interfaces.TentativeConnexionDAO;
 import com.orangia.dao.interfaces.UtilisateurDAO;
 import com.orangia.database.TransactionManager;
@@ -17,9 +21,11 @@ import com.orangia.security.AuthorizationService;
 import com.orangia.security.PasswordHasher;
 import com.orangia.security.SessionManager;
 import com.orangia.security.SessionManager.UserSession;
+import com.orangia.service.AuditService;
 import com.orangia.service.AuthService;
 import com.orangia.service.DashboardService;
 import com.orangia.service.JournalActionService;
+import com.orangia.service.ParametreSystemeService;
 import com.orangia.service.UtilisateurService;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -44,6 +50,7 @@ public class Main extends Application {
     private final UtilisateurDAO utilisateurDAO = new UtilisateurDAOImpl();
     private final TentativeConnexionDAO tentativeConnexionDAO = new TentativeConnexionDAOImpl();
     private final JournalActionDAO journalActionDAO = new JournalActionDAOImpl();
+    private final ParametreSystemeDAO parametreSystemeDAO = new ParametreSystemeDAOImpl();
 
     private final JournalActionService journalActionService = new JournalActionService(journalActionDAO);
     private final AuthService authService = new AuthService(
@@ -65,6 +72,13 @@ public class Main extends Application {
             transactionManager
     );
     private final DashboardService dashboardService = new DashboardService();
+    private final ParametreSystemeService parametreSystemeService = new ParametreSystemeService(
+            parametreSystemeDAO,
+            authorizationService,
+            journalActionService,
+            transactionManager
+    );
+    private final AuditService auditService = new AuditService(journalActionDAO, authorizationService);
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -77,8 +91,8 @@ public class Main extends Application {
     }
 
     private void afficherAccueil() throws IOException {
-        WelcomeController controller = chargerVue(
-                "/com/orangia/view/auth/WelcomeView.fxml",
+        WorkspaceSelectionController controller = chargerVue(
+                "/com/orangia/view/common/workspace-selection.fxml",
                 "ORANGIA - Choix de l'espace");
         controller.setOnEspaceSelectionne(role -> {
             try {
@@ -90,26 +104,33 @@ public class Main extends Application {
     }
 
     private void afficherConnexion(Role role) throws IOException {
-        boolean admin = role == Role.ADMINISTRATEUR;
-        String vue = admin
-                ? "/com/orangia/view/auth/AdminLoginView.fxml"
-                : "/com/orangia/view/auth/LoginView.fxml";
-        String titre = admin
-                ? "ORANGIA - Connexion Administrateur"
-                : "ORANGIA - Connexion " + WelcomeController.libelleEspace(role);
+        if (role == Role.ADMINISTRATEUR) {
+            AdminLoginController controller = chargerVue(
+                    "/com/orangia/view/common/admin-login.fxml",
+                    "ORANGIA - Connexion Administrateur");
+            controller.setAuthService(authService);
+            controller.setUtilisateurService(utilisateurService);
+            controller.setOnRetour(this::retourAccueil);
+            controller.setOnLoginSuccess(this::afficherEspaceApresConnexion);
+            return;
+        }
 
-        LoginController controller = chargerVue(vue, titre);
+        LoginController controller = chargerVue(
+                "/com/orangia/view/common/login.fxml",
+                "ORANGIA - Connexion " + WorkspaceSelectionController.libelleEspace(role));
         controller.setAuthService(authService);
         controller.setEspace(role);
-        controller.setOnRetour(() -> {
-            try {
-                sessionManager.invalidate();
-                afficherAccueil();
-            } catch (IOException e) {
-                throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
-            }
-        });
+        controller.setOnRetour(this::retourAccueil);
         controller.setOnLoginSuccess(this::afficherEspaceApresConnexion);
+    }
+
+    private void retourAccueil() {
+        try {
+            sessionManager.invalidate();
+            afficherAccueil();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+        }
     }
 
     private void afficherEspaceApresConnexion(UserSession session) {
@@ -130,7 +151,7 @@ public class Main extends Application {
 
     private void afficherDashboardAdmin() throws IOException {
         chargerVue(
-                "/com/orangia/view/auth/DashboardAdminView.fxml",
+                "/com/orangia/view/common/main-layout.fxml",
                 "ORANGIA - Tableau de bord Administrateur");
     }
 
@@ -138,8 +159,8 @@ public class Main extends Application {
         // Aucun Dashboard Responsable/RH/Comptable n'existe dans les fichiers du projet.
         // On ouvre la vue Profil existante pour confirmer l'authentification sans créer de nouveau fichier.
         chargerVue(
-                "/com/orangia/view/auth/ProfilView.fxml",
-                "ORANGIA - Espace " + WelcomeController.libelleEspace(role));
+                "/com/orangia/view/admin/profil.fxml",
+                "ORANGIA - Espace " + WorkspaceSelectionController.libelleEspace(role));
     }
 
     private <T> T chargerVue(String cheminFxml, String titre) throws IOException {
@@ -162,25 +183,34 @@ public class Main extends Application {
 
     private Object creerControleur(Class<?> type) {
         try {
-            if (type == WelcomeController.class) {
-                return new WelcomeController();
+            if (type == WorkspaceSelectionController.class) {
+                return new WorkspaceSelectionController();
             }
             if (type == LoginController.class) {
-                return new LoginController(authService, utilisateurService);
+                return new LoginController(authService);
             }
-            if (type == DashboardAdminController.class) {
-                return new DashboardAdminController(dashboardService, authorizationService);
+            if (type == AdminLoginController.class) {
+                return new AdminLoginController(authService, utilisateurService);
+            }
+            if (type == MainLayoutController.class) {
+                MainLayoutController controller = new MainLayoutController(
+                        sessionManager,
+                        authorizationService,
+                        authService,
+                        dashboardService,
+                        utilisateurService,
+                        parametreSystemeService,
+                        auditService
+                );
+                controller.setOnDeconnexion(this::retourAccueil);
+                return controller;
+            }
+            if (type == AdminDashboardController.class) {
+                return new AdminDashboardController(dashboardService, authorizationService);
             }
             if (type == ProfilController.class) {
                 ProfilController controller = new ProfilController(utilisateurService, authService);
-                controller.setOnDeconnexion(() -> {
-                    try {
-                        sessionManager.invalidate();
-                        afficherAccueil();
-                    } catch (IOException e) {
-                        throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
-                    }
-                });
+                controller.setOnDeconnexion(this::retourAccueil);
                 return controller;
             }
             return type.getDeclaredConstructor().newInstance();

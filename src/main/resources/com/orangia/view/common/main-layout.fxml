@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.common.MainLayoutController"
+            styleClass="admin-root"
+            stylesheets="@../../css/admin.css">
+
+    <left>
+        <VBox fx:id="sidebarAdmin" styleClass="app-sidebar" spacing="6" prefWidth="232">
+            <padding>
+                <Insets top="22" right="16" bottom="22" left="16"/>
+            </padding>
+
+            <Label text="ORANGIA" styleClass="sidebar-brand"/>
+            <Label text="Espace Administrateur" styleClass="sidebar-brand-subtitle"/>
+
+            <Label text="NAVIGATION" styleClass="sidebar-section"/>
+
+            <ToggleButton fx:id="dashboardButton"
+                          text="Tableau de bord"
+                          onAction="#handleDashboard"
+                          styleClass="sidebar-button"
+                          maxWidth="Infinity"/>
+            <ToggleButton fx:id="utilisateursButton"
+                          text="Utilisateurs"
+                          onAction="#handleUtilisateurs"
+                          styleClass="sidebar-button"
+                          maxWidth="Infinity"/>
+            <ToggleButton fx:id="parametresButton"
+                          text="Paramètres système"
+                          onAction="#handleParametres"
+                          styleClass="sidebar-button"
+                          maxWidth="Infinity"/>
+            <ToggleButton fx:id="auditButton"
+                          text="Journal d'audit"
+                          onAction="#handleAudit"
+                          styleClass="sidebar-button"
+                          maxWidth="Infinity"/>
+            <ToggleButton fx:id="profilButton"
+                          text="Mon profil"
+                          onAction="#handleProfil"
+                          styleClass="sidebar-button"
+                          maxWidth="Infinity"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button fx:id="deconnexionButton"
+                    text="Déconnexion"
+                    onAction="#handleDeconnexion"
+                    styleClass="sidebar-button sidebar-button-danger"
+                    maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <top>
+        <VBox styleClass="page-header" spacing="6">
+            <padding>
+                <Insets top="16" right="24" bottom="16" left="24"/>
+            </padding>
+
+            <HBox spacing="16" alignment="CENTER_LEFT">
+                <VBox spacing="2">
+                    <Label fx:id="moduleTitleLabel" text="Tableau de bord" styleClass="page-title"/>
+                    <Label fx:id="moduleSubtitleLabel"
+                           text="Vue globale de l'activité de la plateforme."
+                           styleClass="page-subtitle"
+                           wrapText="true"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <VBox alignment="CENTER_RIGHT" spacing="2">
+                    <Label fx:id="utilisateurLabel" text="—" styleClass="header-user"/>
+                    <Label fx:id="roleLabel" text="—" styleClass="page-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <Label fx:id="messageLabel"
+                   styleClass="message-label"
+                   visible="false"
+                   managed="false"
+                   wrapText="true"/>
+        </VBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="contentArea" styleClass="page-body">
+            <padding>
+                <Insets top="14" right="18" bottom="18" left="18"/>
+            </padding>
+        </StackPane>
+    </center>
+</BorderPane>

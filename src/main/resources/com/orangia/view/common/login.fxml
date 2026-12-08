@@ -39,16 +39,6 @@
                            styleClass="password-field"/>
         </VBox>
 
-        <VBox fx:id="codeAdminContainer"
-              spacing="6"
-              visible="false"
-              managed="false">
-            <Label text="Code Administrateur" styleClass="field-label"/>
-            <PasswordField fx:id="codeAdminField"
-                           promptText="Code alphanumérique"
-                           styleClass="password-field"/>
-        </VBox>
-
         <Label fx:id="messageLabel"
                styleClass="message-label"
                visible="false"

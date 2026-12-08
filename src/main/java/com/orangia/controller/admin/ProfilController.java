@@ -1,5 +1,6 @@
-package com.orangia.controller.auth;
+package com.orangia.controller.admin;
 
+import com.orangia.controller.auth.WorkspaceSelectionController;
 import com.orangia.exception.BusinessException;
 import com.orangia.service.AuthService;
 import com.orangia.service.UtilisateurService;
@@ -18,7 +19,7 @@ import java.util.Objects;
  *
  * <p>La vue est strictement en lecture seule : aucune donnée secrète (mot de passe,
  * code Administrateur, hash) n'est chargée ni affichée. La modification des secrets
- * relève exclusivement de l'Administrateur via {@link UtilisateurController}.</p>
+ * relève exclusivement de l'Administrateur via {@link UtilisateursController}.</p>
  */
 public class ProfilController {
 
@@ -200,7 +201,7 @@ public class ProfilController {
         if (roleLabel != null) {
             roleLabel.setText(profil.role() == null
                     ? "—"
-                    : WelcomeController.libelleEspace(profil.role()));
+                    : WorkspaceSelectionController.libelleEspace(profil.role()));
         }
         if (fermeLabel != null) {
             fermeLabel.setText(profil.idFerme() == null

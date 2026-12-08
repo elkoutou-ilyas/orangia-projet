@@ -11,13 +11,15 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Écran d'accueil permettant de choisir l'espace de travail ORANGIA.
+ * Écran de sélection de l'espace de travail ORANGIA.
  *
  * <p>Le contrôleur ne contient aucune règle métier : il transmet uniquement le
  * rôle sélectionné au contrôleur de connexion au moyen d'un callback
  * ({@link #setOnEspaceSelectionne(Consumer)}).</p>
+ *
+ * <p>Vue associée : {@code view/common/workspace-selection.fxml}.</p>
  */
-public class WelcomeController {
+public class WorkspaceSelectionController {
 
     @FXML
     private ToggleGroup espaceGroup;
@@ -40,10 +42,10 @@ public class WelcomeController {
     private Consumer<Role> onEspaceSelectionne;
     private Role espaceSelectionne;
 
-    public WelcomeController() {
+    public WorkspaceSelectionController() {
     }
 
-    public WelcomeController(Consumer<Role> onEspaceSelectionne) {
+    public WorkspaceSelectionController(Consumer<Role> onEspaceSelectionne) {
         this.onEspaceSelectionne = onEspaceSelectionne;
     }
 
@@ -148,6 +150,9 @@ public class WelcomeController {
         };
     }
 
+    /**
+     * Libellé français d'un rôle, partagé par les écrans d'administration.
+     */
     public static String libelleEspace(Role role) {
         Objects.requireNonNull(role, "Le rôle est obligatoire.");
         return switch (role) {

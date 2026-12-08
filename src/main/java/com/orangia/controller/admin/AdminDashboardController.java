@@ -1,4 +1,4 @@
-package com.orangia.controller.auth;
+package com.orangia.controller.admin;
 
 import com.orangia.model.Utilisateur;
 import com.orangia.security.AuthorizationService;
@@ -20,7 +20,7 @@ import java.util.Objects;
  * {@link DashboardService}. Aucune requête SQL ni règle métier n'est écrite ici.
  * L'accès est vérifié en amont par {@link AuthorizationService}.</p>
  */
-public class DashboardAdminController {
+public class AdminDashboardController {
 
     @FXML
     private Label administrateurLabel;
@@ -58,10 +58,10 @@ public class DashboardAdminController {
     private DashboardService dashboardService;
     private AuthorizationService authorizationService;
 
-    public DashboardAdminController() {
+    public AdminDashboardController() {
     }
 
-    public DashboardAdminController(DashboardService dashboardService,
+    public AdminDashboardController(DashboardService dashboardService,
                                     AuthorizationService authorizationService) {
         setDashboardService(dashboardService);
         setAuthorizationService(authorizationService);

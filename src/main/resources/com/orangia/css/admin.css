@@ -321,3 +321,65 @@
     -fx-font-size: 13px;
     -fx-text-fill: #263238;
 }
+
+/* ------------------------------------------------------------------
+   Coquille applicative commune (barre latérale / en-tête)
+   ------------------------------------------------------------------ */
+
+.app-sidebar {
+    -fx-background-color: #12351b;
+}
+
+.sidebar-brand {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.sidebar-brand-subtitle {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: #a5c9ad;
+}
+
+.sidebar-section {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7fa98a;
+    -fx-padding: 14 0 4 4;
+}
+
+.sidebar-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e6f2e8;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+.sidebar-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+}
+
+.sidebar-button:selected {
+    -fx-background-color: #2e7d32;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.sidebar-button-danger {
+    -fx-text-fill: #ffd8d8;
+}
+
+.sidebar-button-danger:hover {
+    -fx-background-color: rgba(211, 47, 47, 0.35);
+}
+
+.message-success {
+    -fx-text-fill: #1b5e20;
+}
+
+.message-error {
+    -fx-text-fill: #b00020;
+}
