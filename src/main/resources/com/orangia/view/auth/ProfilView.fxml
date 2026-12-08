@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.ProfilController"
+            styleClass="admin-root">
+
+    <top>
+        <VBox styleClass="page-header" spacing="4">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="3">
+                    <Label text="Mon profil" styleClass="page-title"/>
+                    <Label text="Informations de votre compte. Les secrets ne sont jamais affichés."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="rafraichirButton"
+                        text="Actualiser"
+                        onAction="#handleRafraichir"
+                        styleClass="header-button"/>
+                <Button fx:id="deconnexionButton"
+                        text="Se déconnecter"
+                        onAction="#handleDeconnexion"
+                        styleClass="danger-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="panel-scroll">
+            <content>
+                <VBox spacing="14" styleClass="page-body">
+                    <padding>
+                        <Insets top="18" right="24" bottom="24" left="24"/>
+                    </padding>
+
+                    <Label fx:id="messageLabel"
+                           styleClass="message-label"
+                           visible="false"
+                           managed="false"
+                           wrapText="true"/>
+
+                    <HBox spacing="16" alignment="CENTER_LEFT" styleClass="panel">
+                        <padding>
+                            <Insets top="16" right="16" bottom="16" left="16"/>
+                        </padding>
+                        <StackPane styleClass="avatar" minWidth="72" minHeight="72"
+                                   maxWidth="72" maxHeight="72">
+                            <Label fx:id="avatarLabel" text="?" styleClass="avatar-text"/>
+                        </StackPane>
+                        <VBox spacing="4">
+                            <Label fx:id="nomCompletLabel" text="—" styleClass="profile-name"/>
+                            <HBox spacing="8">
+                                <Label fx:id="roleLabel" text="—" styleClass="badge"/>
+                                <Label fx:id="statutLabel" text="—" styleClass="badge badge-neutral"/>
+                            </HBox>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="10" styleClass="panel">
+                        <padding>
+                            <Insets top="14" right="14" bottom="14" left="14"/>
+                        </padding>
+                        <Label text="Détails du compte" styleClass="panel-title"/>
+
+                        <GridPane hgap="14" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                            </columnConstraints>
+
+                            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Identifiant" styleClass="field-label"/>
+                                <Label fx:id="identifiantLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+                            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Ferme" styleClass="field-label"/>
+                                <Label fx:id="fermeLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+
+                            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Téléphone" styleClass="field-label"/>
+                                <Label fx:id="telephoneLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+                            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label text="Email" styleClass="field-label"/>
+                                <Label fx:id="emailLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+
+                            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                <Label text="Compte créé le" styleClass="field-label"/>
+                                <Label fx:id="dateCreationLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+                            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                <Label text="Dernière connexion" styleClass="field-label"/>
+                                <Label fx:id="derniereConnexionLabel" text="—" styleClass="profile-value"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+
+                    <Label text="La modification de votre mot de passe ou de votre code Administrateur relève de l'Administrateur."
+                           styleClass="muted-label" wrapText="true"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

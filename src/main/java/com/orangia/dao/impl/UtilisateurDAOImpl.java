@@ -54,6 +54,12 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
     private static final String FIND_ALL =
             SELECT_UTILISATEUR + "ORDER BY u.id_utilisateur";
 
+    private static final String EXISTS_BY_ROLE =
+            "SELECT EXISTS (" +
+            "SELECT 1 FROM UTILISATEUR u " +
+            "JOIN ROLE r ON r.id_role = u.id_role " +
+            "WHERE r.nom_role = ?)";
+
     private static final String FIND_RESPONSABLE_ACTIF =
             SELECT_UTILISATEUR +
             "WHERE u.id_ferme = ? " +
@@ -148,6 +154,26 @@ public class UtilisateurDAOImpl extends BaseDAO implements UtilisateurDAO {
         }
 
         return utilisateurs;
+    }
+
+    @Override
+    public boolean existsByRole(Role role) throws SQLException {
+        try (Connection connexion = getConnection()) {
+            return existsByRole(role, connexion);
+        }
+    }
+
+    @Override
+    public boolean existsByRole(Role role, Connection connexion) throws SQLException {
+        if (role == null) {
+            return false;
+        }
+        try (PreparedStatement statement = connexion.prepareStatement(EXISTS_BY_ROLE)) {
+            statement.setString(1, role.name());
+            try (ResultSet resultat = statement.executeQuery()) {
+                return resultat.next() && resultat.getBoolean(1);
+            }
+        }
     }
 
     @Override

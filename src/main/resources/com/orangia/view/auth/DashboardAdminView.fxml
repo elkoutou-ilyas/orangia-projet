@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.auth.DashboardAdminController"
+            styleClass="admin-root">
+
+    <top>
+        <VBox styleClass="page-header" spacing="6">
+            <padding>
+                <Insets top="18" right="24" bottom="18" left="24"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="3">
+                    <Label text="Tableau de bord Administrateur" styleClass="page-title"/>
+                    <Label text="Vue globale de l'activité des fermes ORANGIA."
+                           styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="administrateurLabel" text="Administrateur" styleClass="header-user"/>
+                <Button fx:id="rafraichirButton"
+                        text="Actualiser"
+                        onAction="#handleRafraichir"
+                        styleClass="header-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="panel-scroll">
+            <content>
+                <VBox spacing="16" styleClass="page-body">
+                    <padding>
+                        <Insets top="20" right="24" bottom="24" left="24"/>
+                    </padding>
+
+                    <Label fx:id="messageLabel"
+                           styleClass="message-label"
+                           visible="false"
+                           managed="false"
+                           wrapText="true"/>
+
+                    <TilePane prefColumns="4" hgap="16" vgap="16">
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Fermes actives" styleClass="kpi-title"/>
+                            <Label fx:id="nombreFermesLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Ouvriers actifs" styleClass="kpi-title"/>
+                            <Label fx:id="nombreOuvriersLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Utilisateurs actifs" styleClass="kpi-title"/>
+                            <Label fx:id="nombreUtilisateursActifsLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Récoltes enregistrées" styleClass="kpi-title"/>
+                            <Label fx:id="totalRecoltesLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Expéditions confirmées" styleClass="kpi-title"/>
+                            <Label fx:id="totalExpeditionsLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Dépenses enregistrées" styleClass="kpi-title"/>
+                            <Label fx:id="totalDepensesLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Demandes de dépense en attente" styleClass="kpi-title"/>
+                            <Label fx:id="demandesDepenseEnAttenteLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
+                            <Label text="Stock global" styleClass="kpi-title"/>
+                            <Label fx:id="stockGlobalLabel" text="—" styleClass="kpi-value"/>
+                        </VBox>
+                    </TilePane>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>
