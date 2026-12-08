@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="18" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.HistoriqueResponsableController">
+<VBox spacing="3"><Label text="Historique" styleClass="titre"/><Label text="Récoltes et expéditions" styleClass="sous-titre"/></VBox>
+<Label text="Récoltes" styleClass="section"/><ListView fx:id="recoltes" VBox.vgrow="ALWAYS"><placeholder><Label text="Aucune donnée à afficher"/></placeholder></ListView><Label text="Expéditions" styleClass="section"/><ListView fx:id="expeditions" VBox.vgrow="ALWAYS"><placeholder><Label text="Aucune donnée à afficher"/></placeholder></ListView>
+</VBox>

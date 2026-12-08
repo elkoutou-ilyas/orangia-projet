@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.orangia.controller.rh.RHDashboardController"
+            prefWidth="1250" prefHeight="780"
+            stylesheets="@../../css/style.css"
+            styleClass="app-shell">
+
+    <left>
+        <VBox prefWidth="245" spacing="22" styleClass="sidebar">
+
+            <VBox spacing="5">
+                <Label text="ORANGIA" styleClass="brand"/>
+                <Label text="FARM MANAGEMENT" styleClass="brand-subtitle"/>
+            </VBox>
+
+            <Separator styleClass="side-separator"/>
+
+            <Label text="MENU PRINCIPAL" styleClass="menu-title"/>
+
+            <VBox spacing="9">
+                <Button text="⌂   Tableau de bord"
+                        maxWidth="Infinity"
+                        styleClass="nav-active"/>
+
+                <Button text="♙   Ouvriers"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="▣   Présences"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="⇄   Affectations"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="€   Salaires"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="▤   Paiements"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="⚙   Tarifs"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+
+                <Button text="▥   Rapports RH"
+                        maxWidth="Infinity" styleClass="nav-button"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Separator styleClass="side-separator"/>
+
+            <Label text="ESPACE RESSOURCES HUMAINES"
+                   styleClass="menu-title"/>
+
+            <Button text="↪   Déconnexion"
+                    maxWidth="Infinity"
+                    styleClass="logout-button"/>
+
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="24" styleClass="main-content">
+
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <VBox spacing="5">
+                    <Label text="Tableau de bord"
+                           styleClass="page-title"/>
+                    <Label text="Vue générale de la gestion des ressources humaines"
+                           styleClass="page-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <VBox alignment="CENTER_RIGHT" spacing="3">
+                    <Label text="ESPACE RH" styleClass="profile-name"/>
+                    <Label text="ORANGIA" styleClass="profile-role"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" styleClass="welcome-card">
+                <VBox spacing="12">
+                    <Label text="Bienvenue dans ORANGIA !"
+                           styleClass="welcome-title"/>
+                    <Label text="Gérez efficacement vos ressources humaines et suivez les activités de votre ferme."
+                           wrapText="true"
+                           styleClass="welcome-description"/>
+                    <Button text="↻   Actualiser les données"
+                            onAction="#actualiser"
+                            styleClass="primary-button"/>
+                </VBox>
+            </HBox>
+
+            <Label text="Vue d'ensemble" styleClass="section-title"/>
+
+            <GridPane hgap="16" vgap="16">
+
+                <VBox GridPane.columnIndex="0" GridPane.rowIndex="0"
+                      styleClass="stat-card">
+                    <Label text="RESSOURCES HUMAINES"
+                           styleClass="stat-category"/>
+                    <Label text="Ouvriers"
+                           styleClass="stat-title"/>
+                    <Label text="Gestion des employés"
+                           styleClass="stat-description"/>
+                </VBox>
+
+                <VBox GridPane.columnIndex="1" GridPane.rowIndex="0"
+                      styleClass="stat-card">
+                    <Label text="SUIVI QUOTIDIEN"
+                           styleClass="stat-category"/>
+                    <Label text="Présences"
+                           styleClass="stat-title"/>
+                    <Label text="Suivi des présences"
+                           styleClass="stat-description"/>
+                </VBox>
+
+                <VBox GridPane.columnIndex="2" GridPane.rowIndex="0"
+                      styleClass="stat-card">
+                    <Label text="GESTION FINANCIÈRE"
+                           styleClass="stat-category"/>
+                    <Label text="Salaires"
+                           styleClass="stat-title"/>
+                    <Label text="Gestion des rémunérations"
+                           styleClass="stat-description"/>
+                </VBox>
+
+            </GridPane>
+
+            <Label text="Activités et informations"
+                   styleClass="section-title"/>
+
+            <VBox spacing="12" styleClass="activity-panel"
+                  VBox.vgrow="ALWAYS">
+
+                <Label text="Activités récentes"
+                       styleClass="panel-title"/>
+
+                <ListView fx:id="liste"
+                          VBox.vgrow="ALWAYS"
+                          styleClass="activity-list"/>
+
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,239 @@
+.root {
+    -fx-font-family: "Arial";
+}
+
+.app-shell {
+    -fx-background-color: #f4f7f5;
+}
+
+/* SIDEBAR */
+.sidebar {
+    -fx-background-color: #173c30;
+    -fx-padding: 30 20 25 20;
+}
+
+.brand {
+    -fx-font-size: 29px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.brand-subtitle {
+    -fx-font-size: 10px;
+    -fx-text-fill: #a8c7b5;
+    -fx-letter-spacing: 2px;
+}
+
+.side-separator {
+    -fx-background-color: #36594b;
+}
+
+.menu-title {
+    -fx-text-fill: #91b2a0;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #d5e5dc;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 13 14;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #285543;
+    -fx-text-fill: white;
+}
+
+.nav-active {
+    -fx-background-color: #f28c28;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 13 14;
+    -fx-background-radius: 9;
+}
+
+.logout-button {
+    -fx-background-color: #294b3e;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 12;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    -fx-padding: 32px;
+}
+
+.page-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #193c30;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #7c8982;
+}
+
+.profile-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.profile-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8a968e;
+}
+
+/* WELCOME */
+.welcome-card {
+    -fx-background-color: #214c39;
+    -fx-background-radius: 16;
+    -fx-padding: 28;
+    -fx-min-height: 165;
+}
+
+.welcome-title {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.welcome-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: #d3e4d9;
+}
+
+.primary-button {
+    -fx-background-color: #f28c28;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 18;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #df7716;
+}
+
+/* CARDS */
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 13;
+    -fx-padding: 20;
+    -fx-pref-width: 260;
+    -fx-min-height: 120;
+    -fx-border-color: #e9efeb;
+    -fx-border-radius: 13;
+}
+
+.stat-category {
+    -fx-text-fill: #e78a2b;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.stat-title {
+    -fx-text-fill: #214c39;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.stat-description {
+    -fx-text-fill: #89958e;
+    -fx-font-size: 11px;
+}
+
+/* ACTIVITIES */
+.activity-panel {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-background-radius: 13;
+    -fx-border-color: #e9efeb;
+    -fx-border-radius: 13;
+}
+
+.panel-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.activity-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.activity-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 10;
+}
+.root { -fx-font-family: "Segoe UI"; -fx-font-size: 14px; -fx-background-color: #fff8f0; }
+.page { -fx-padding: 30 34; -fx-background-color: #fff8f0; }
+
+/* Textes */
+.titre { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #14532d; }
+.sous-titre { -fx-text-fill: #57534e; }
+.section { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #c2410c; }
+.champ { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #166534; }
+.valeur { -fx-font-size: 40px; -fx-font-weight: bold; }
+
+/* Side bar */
+.menu { -fx-background-color: linear-gradient(to bottom, #14532d, #15803d); -fx-padding: 26 16; -fx-pref-width: 240; }
+.logo { -fx-text-fill: #fdba74; -fx-font-size: 28px; -fx-font-weight: bold; -fx-padding: 0 10 26 10; }
+.slogan { -fx-text-fill: #bbf7d0; -fx-font-size: 10px; -fx-padding: -26 10 24 10; }
+.menu .toggle-button { -fx-background-color: transparent; -fx-text-fill: white; -fx-alignment: center-left; -fx-padding: 12 14; -fx-background-radius: 10; -fx-cursor: hand; }
+.menu .toggle-button:hover { -fx-background-color: rgba(255,255,255,0.15); }
+.menu .toggle-button:selected { -fx-background-color: #f97316; -fx-font-weight: bold; }
+.menu .icone { -fx-fill: white; }
+.profil { -fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.15); -fx-background-radius: 12; -fx-padding: 14; }
+
+/* En-tête et bannière */
+.entete { -fx-background-color: white; -fx-padding: 14 34; -fx-border-color: transparent transparent #f97316 transparent; -fx-border-width: 0 0 3 0; }
+.date { -fx-background-color: #ffedd5; -fx-background-radius: 20; -fx-padding: 7 16; -fx-text-fill: #9a3412; }
+.banniere { -fx-background-color: linear-gradient(to right, #ea580c, #f59e0b); -fx-background-radius: 20; -fx-padding: 32; }
+.banniere-titre { -fx-text-fill: white; -fx-font-size: 30px; -fx-font-weight: bold; }
+.banniere-texte { -fx-text-fill: white; }
+
+/* Cartes */
+.carte { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 24; -fx-effect: dropshadow(gaussian, rgba(124,45,18,0.12), 18, 0, 0, 5); }
+.carte.kpi.orange { -fx-background-color: #c2410c; }
+.carte.kpi.vert { -fx-background-color: #15803d; }
+.carte.kpi.bleu { -fx-background-color: #1d4ed8; }
+.carte.kpi.violet { -fx-background-color: #6d28d9; }
+.carte.kpi.rouge { -fx-background-color: #be123c; }
+.kpi .champ, .kpi .valeur, .kpi .sous-titre { -fx-text-fill: white; }
+
+/* Champs et boutons */
+.text-field, .date-picker { -fx-pref-width: 220; -fx-pref-height: 40; }
+.text-field { -fx-background-color: white; -fx-border-color: #fdba74; -fx-border-radius: 10; -fx-background-radius: 10; }
+.text-field:focused { -fx-border-color: #ea580c; -fx-border-width: 2; }
+.date-picker .text-field { -fx-pref-width: 186; }
+.button { -fx-background-color: #c2410c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 11 22; -fx-cursor: hand; }
+.button.secondaire { -fx-background-color: #15803d; }
+.button.danger { -fx-background-color: #b91c1c; }
+.button:hover { -fx-opacity: 0.85; }
+
+/* Tableaux et listes */
+.table-view, .list-view { -fx-background-color: white; -fx-border-color: #bbf7d0; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 5; }
+.table-view .column-header, .table-view .filler { -fx-background-color: #dcfce7; -fx-pref-height: 40; }
+.table-view .column-header .label { -fx-text-fill: #14532d; }
+.table-row-cell, .list-cell { -fx-cell-size: 38; }
+.table-row-cell:filled:selected, .list-cell:filled:selected { -fx-background-color: #fed7aa; -fx-text-background-color: #431407; }
