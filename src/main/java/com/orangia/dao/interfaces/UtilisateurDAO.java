@@ -1,5 +1,6 @@
 package com.orangia.dao.interfaces;
 
+import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -44,6 +45,29 @@ public interface UtilisateurDAO {
      * @throws SQLException si une erreur d'accès à la base survient
      */
     List<Utilisateur> findAll() throws SQLException;
+
+    /**
+     * Indique si au moins un compte possède le rôle demandé.
+     *
+     * <p>Utilisé notamment pour appliquer la règle « un seul Administrateur ».
+     * L'implémentation JDBC surcharge cette méthode par une requête COUNT
+     * afin d'éviter de charger tous les comptes.</p>
+     *
+     * @param role rôle recherché
+     * @return {@code true} si au moins un compte possède ce rôle
+     * @throws SQLException si une erreur d'accès à la base survient
+     */
+    default boolean existsByRole(Role role) throws SQLException {
+        if (role == null) {
+            return false;
+        }
+        for (Utilisateur utilisateur : findAll()) {
+            if (role == utilisateur.getRole()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * Crée un compte utilisateur.
@@ -129,6 +153,13 @@ public interface UtilisateurDAO {
 
     default Utilisateur save(Utilisateur utilisateur, Connection connection) throws SQLException {
         return save(utilisateur);
+    }
+
+    /**
+     * Variante transactionnelle de {@link #existsByRole(Role)}.
+     */
+    default boolean existsByRole(Role role, Connection connection) throws SQLException {
+        return existsByRole(role);
     }
 
     /**
