@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.TarifsController">
+  <Label text="Tarifs" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <TextField fx:id="ouvrier" promptText="ID ouvrier"/>
+    <TextField fx:id="mode" promptText="HORAIRE/JOURNALIER/MENSUEL"/>
+    <TextField fx:id="montant" promptText="Montant"/>
+    <DatePicker fx:id="date" promptText="Date début"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Nouveau tarif" onAction="#creer"/>
+    <Button text="Historique" onAction="#historique"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+</VBox>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.RapportsRHController">
+  <Label text="Rapports RH" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <DatePicker fx:id="debut" promptText="Début"/>
+    <DatePicker fx:id="fin" promptText="Fin"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Générer" onAction="#generer"/>
+    <Button text="Exporter PDF" onAction="#exporterPdf"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+  <Label fx:id="stats"/>
+</VBox>

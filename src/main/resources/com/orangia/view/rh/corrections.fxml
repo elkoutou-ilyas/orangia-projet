@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.CorrectionsController">
+  <Label text="Corrections" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <TextField fx:id="commentaire" promptText="Commentaire RH"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Accepter" onAction="#accepter"/>
+    <Button text="Refuser" onAction="#refuser"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+</VBox>

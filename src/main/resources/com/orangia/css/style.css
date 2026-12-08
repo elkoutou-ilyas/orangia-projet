@@ -1,0 +1,187 @@
+.root {
+    -fx-font-family: "Arial";
+}
+
+.app-shell {
+    -fx-background-color: #f4f7f5;
+}
+
+/* SIDEBAR */
+.sidebar {
+    -fx-background-color: #173c30;
+    -fx-padding: 30 20 25 20;
+}
+
+.brand {
+    -fx-font-size: 29px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.brand-subtitle {
+    -fx-font-size: 10px;
+    -fx-text-fill: #a8c7b5;
+    -fx-letter-spacing: 2px;
+}
+
+.side-separator {
+    -fx-background-color: #36594b;
+}
+
+.menu-title {
+    -fx-text-fill: #91b2a0;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #d5e5dc;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 13 14;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #285543;
+    -fx-text-fill: white;
+}
+
+.nav-active {
+    -fx-background-color: #f28c28;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 13 14;
+    -fx-background-radius: 9;
+}
+
+.logout-button {
+    -fx-background-color: #294b3e;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 12;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    -fx-padding: 32px;
+}
+
+.page-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #193c30;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #7c8982;
+}
+
+.profile-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.profile-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8a968e;
+}
+
+/* WELCOME */
+.welcome-card {
+    -fx-background-color: #214c39;
+    -fx-background-radius: 16;
+    -fx-padding: 28;
+    -fx-min-height: 165;
+}
+
+.welcome-title {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.welcome-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: #d3e4d9;
+}
+
+.primary-button {
+    -fx-background-color: #f28c28;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 18;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #df7716;
+}
+
+/* CARDS */
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 13;
+    -fx-padding: 20;
+    -fx-pref-width: 260;
+    -fx-min-height: 120;
+    -fx-border-color: #e9efeb;
+    -fx-border-radius: 13;
+}
+
+.stat-category {
+    -fx-text-fill: #e78a2b;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.stat-title {
+    -fx-text-fill: #214c39;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.stat-description {
+    -fx-text-fill: #89958e;
+    -fx-font-size: 11px;
+}
+
+/* ACTIVITIES */
+.activity-panel {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-background-radius: 13;
+    -fx-border-color: #e9efeb;
+    -fx-border-radius: 13;
+}
+
+.panel-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #244638;
+}
+
+.activity-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.activity-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 10;
+}
