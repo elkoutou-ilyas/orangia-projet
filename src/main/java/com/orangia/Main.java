@@ -1,3 +1,4 @@
+
 package com.orangia;
 
 import com.orangia.controller.admin.AdminDashboardController;
@@ -32,6 +33,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import java.net.URL;
 
 import java.io.IOException;
 import java.net.URL;
@@ -87,6 +89,26 @@ public class Main extends Application {
         stage.setMinHeight(600);
         afficherAccueil();
         stage.centerOnScreen();
+    @Override
+    public void start(Stage stage) throws Exception {
+
+        URL fxml = Main.class.getResource(
+                "/com/orangia/view/comptable/clients.fxml");
+
+        if (fxml == null) {
+            throw new IllegalStateException(
+                    "Impossible de trouver clients.fxml");
+        }
+
+        FXMLLoader loader = new FXMLLoader(fxml);
+        Parent root = loader.load();
+
+        Scene scene = new Scene(root, 1100, 700);
+
+        stage.setTitle("Orangia - Gestion des clients");
+        stage.setScene(scene);
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
         stage.show();
     }
 
