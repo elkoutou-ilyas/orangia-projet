@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.comptable.DepenseController"
+            style="-fx-background-color: #F7F5EF;">
+
+    <top>
+        <VBox spacing="8" style="-fx-background-color: white;">
+            <padding>
+                <Insets top="22" right="28" bottom="18" left="28"/>
+            </padding>
+            <Label text="ORANGIA"
+                   style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #39804B;"/>
+            <Label text="Gestion des dépenses"
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #294D35;"/>
+            <Label text="Enregistrement et suivi des dépenses des fermes"
+                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background: #F7F5EF; -fx-background-color: transparent;">
+            <content>
+                <VBox spacing="20">
+                    <padding>
+                        <Insets top="22" right="28" bottom="28" left="28"/>
+                    </padding>
+
+                    <VBox spacing="14"
+                          style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E8E5DC; -fx-border-radius: 12;">
+                        <padding>
+                            <Insets top="20" right="22" bottom="20" left="22"/>
+                        </padding>
+
+                        <Label text="Enregistrer une dépense"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #294D35;"/>
+
+                        <GridPane hgap="16" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+
+
+                            <Label text="ID Demande (facultatif)" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtIdDemande" promptText="Identifiant de la demande"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <Label text="Référence" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtReference" promptText="Référence de dépense"
+                                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+
+                            <Label text="Catégorie *" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtCategorie" promptText="Transport, matériel..."
+                                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                            <Label text="Description" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtDescription" promptText="Description de la dépense"
+                                       GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+
+                            <Label text="Fournisseur" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtFournisseur" promptText="Nom du fournisseur"
+                                       GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                            <Label text="Montant (DH) *" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtMontant" promptText="Ex : 1500.00"
+                                       GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+
+                            <Label text="Mode de paiement *" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtModePaiement" promptText="Espèces, virement..."
+                                       GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                            <Label text="Date de dépense" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                            <DatePicker fx:id="dateDepense" maxWidth="Infinity"
+                                        GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                        </GridPane>
+
+                        <HBox spacing="10">
+                            <Button text="Enregistrer la dépense"
+                                    onAction="#ajouterDepense"
+                                    style="-fx-background-color: #39804B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 7;"/>
+                            <Button text="Vider le formulaire"
+                                    onAction="#viderFormulaire"
+                                    style="-fx-background-color: #777777; -fx-text-fill: white; -fx-background-radius: 7;"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="14"
+                          style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E8E5DC; -fx-border-radius: 12;">
+                        <padding>
+                            <Insets top="20" right="22" bottom="20" left="22"/>
+                        </padding>
+
+                        <Label text="Recherche et filtres"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #294D35;"/>
+
+                        <GridPane hgap="12" vgap="10">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+
+                            <Label text="ID Ferme" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtIdFerme" promptText="Identifiant de la ferme"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+
+                            <Label text="Date début" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <DatePicker fx:id="dateDebut" maxWidth="Infinity"
+                                        GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <Label text="Date fin" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <DatePicker fx:id="dateFin" maxWidth="Infinity"
+                                        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        </GridPane>
+
+                        <HBox spacing="10">
+                            <Button text="Toutes les dépenses"
+                                    onAction="#chargerDepenses"
+                                    style="-fx-background-color: #39804B; -fx-text-fill: white; -fx-background-radius: 7;"/>
+                            <Button text="Rechercher par ferme"
+                                    onAction="#rechercherParFerme"
+                                    style="-fx-background-color: #527C91; -fx-text-fill: white; -fx-background-radius: 7;"/>
+                            <Button text="Rechercher par période"
+                                    onAction="#rechercherParPeriode"
+                                    style="-fx-background-color: #E69A35; -fx-text-fill: white; -fx-background-radius: 7;"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="14"
+                          style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E8E5DC; -fx-border-radius: 12;">
+                        <padding>
+                            <Insets top="20" right="22" bottom="20" left="22"/>
+                        </padding>
+
+                        <Label text="Liste des dépenses"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #294D35;"/>
+
+                        <TableView fx:id="tableDepenses" prefHeight="350">
+                            <columns>
+                                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
+                                <TableColumn fx:id="colFerme" text="Ferme" prefWidth="70"/>
+                                <TableColumn fx:id="colReference" text="Référence" prefWidth="100"/>
+                                <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="100"/>
+                                <TableColumn fx:id="colDescription" text="Description" prefWidth="130"/>
+                                <TableColumn fx:id="colFournisseur" text="Fournisseur" prefWidth="110"/>
+                                <TableColumn fx:id="colMontant" text="Montant" prefWidth="90"/>
+                                <TableColumn fx:id="colDate" text="Date" prefWidth="90"/>
+                                <TableColumn fx:id="colModePaiement" text="Mode paiement" prefWidth="110"/>
+                                <TableColumn fx:id="colStatut" text="Statut" prefWidth="90"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="Aucune dépense à afficher"/>
+                            </placeholder>
+                        </TableView>
+
+                        <Label text="Motif d'annulation"
+                               style="-fx-font-weight: bold; -fx-text-fill: #294D35;"/>
+                        <TextField fx:id="txtMotifAnnulation"
+                                   promptText="Saisir obligatoirement le motif d'annulation"/>
+
+                        <Button text="Annuler la dépense sélectionnée"
+                                onAction="#annulerDepense"
+                                style="-fx-background-color: #B95B4B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 7;"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>
+

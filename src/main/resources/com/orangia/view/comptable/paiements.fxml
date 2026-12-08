@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.orangia.controller.comptable.PaiementController"
+            style="-fx-background-color: #F7F4EC;">
+
+    <top>
+        <VBox spacing="8" style="-fx-background-color: #FFFFFF;">
+            <padding>
+                <Insets top="22" right="28" bottom="18" left="28"/>
+            </padding>
+
+            <Label text="ORANGIA"
+                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #E67E22;"/>
+
+            <Label text="Gestion des paiements"
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+            <Label text="Suivi des paiements, remboursements et opérations financières des expéditions."
+                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background: #F7F4EC; -fx-background-color: #F7F4EC;">
+            <content>
+                <VBox spacing="18">
+                    <padding>
+                        <Insets top="22" right="28" bottom="25" left="28"/>
+                    </padding>
+
+                    <!-- Formulaire -->
+                    <VBox spacing="14"
+                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <Label text="Informations de l'opération"
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+                        <GridPane hgap="15" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+
+                            <Label text="ID Expédition" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtIdExpedition"
+                                       promptText="Ex : 1"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+
+                            <Label text="Montant (DH)" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtMontant"
+                                       promptText="Saisir le montant"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <Label text="Date de l'opération" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <DatePicker fx:id="datePaiement"
+                                        maxWidth="Infinity"
+                                        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+
+                            <Label text="Mode de paiement" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtModePaiement"
+                                       promptText="Espèces, virement, chèque..."
+                                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                            <Label text="Référence" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtReference"
+                                       promptText="Référence de l'opération"
+                                       GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+
+                            <Label text="Observation" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtObservation"
+                                       promptText="Observation facultative"
+                                       GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                        </GridPane>
+
+                        <Separator/>
+
+                        <Label text="Actions financières"
+                               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+
+                        <FlowPane hgap="10" vgap="10">
+                            <Button text="Enregistrer paiement"
+                                    onAction="#enregistrerPaiement"
+                                    style="-fx-background-color: #2E7D52; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+
+                            <Button text="Rembourser"
+                                    onAction="#rembourser"
+                                    style="-fx-background-color: #E67E22; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+
+                            <Button text="Annulation financière"
+                                    onAction="#traiterAnnulationFinanciere"
+                                    style="-fx-background-color: #B94A48; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+                        </FlowPane>
+                    </VBox>
+
+                    <!-- Consultation -->
+                    <VBox spacing="12"
+                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                        <padding>
+                            <Insets top="18" right="20" bottom="18" left="20"/>
+                        </padding>
+
+                        <Label text="Consultation des opérations"
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+                        <FlowPane hgap="10" vgap="10">
+                            <Button text="Toutes les opérations"
+                                    onAction="#chargerPaiements"/>
+
+                            <Button text="Historique de l'expédition"
+                                    onAction="#consulterHistorique"/>
+
+                            <Button text="Calculer le solde net"
+                                    onAction="#consulterSoldeNet"
+                                    style="-fx-background-color: #285943; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        </FlowPane>
+                    </VBox>
+
+                    <!-- Tableau -->
+                    <VBox spacing="12"
+                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                        <padding>
+                            <Insets top="18" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <Label text="Historique financier"
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+
+                        <TableView fx:id="tablePaiements" prefHeight="330">
+                            <columns>
+                                <TableColumn fx:id="colId"
+                                             text="ID"
+                                             prefWidth="65"/>
+
+                                <TableColumn fx:id="colExpedition"
+                                             text="Expédition"
+                                             prefWidth="95"/>
+
+                                <TableColumn fx:id="colType"
+                                             text="Type opération"
+                                             prefWidth="125"/>
+
+                                <TableColumn fx:id="colMontant"
+                                             text="Montant (DH)"
+                                             prefWidth="115"/>
+
+                                <TableColumn fx:id="colDate"
+                                             text="Date"
+                                             prefWidth="105"/>
+
+                                <TableColumn fx:id="colMode"
+                                             text="Mode paiement"
+                                             prefWidth="125"/>
+
+                                <TableColumn fx:id="colReference"
+                                             text="Référence"
+                                             prefWidth="130"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
