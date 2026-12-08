@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.OuvriersController">
+  <Label text="Ouvriers" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <TextField fx:id="code" promptText="Code"/>
+    <TextField fx:id="nom" promptText="Nom"/>
+    <TextField fx:id="prenom" promptText="Prénom"/>
+    <TextField fx:id="cin" promptText="CIN"/>
+    <TextField fx:id="poste" promptText="Poste"/>
+    <TextField fx:id="contrat" promptText="Contrat"/>
+    <TextField fx:id="categorie" promptText="Catégorie"/>
+    <TextField fx:id="telephone" promptText="Téléphone"/>
+    <DatePicker fx:id="embauche" promptText="Embauche"/>
+    <TextField fx:id="recherche" promptText="Rechercher"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Créer" onAction="#creer"/>
+    <Button text="Modifier" onAction="#modifier"/>
+    <Button text="Désactiver" onAction="#desactiver"/>
+    <Button text="Réactiver" onAction="#reactiver"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+</VBox>

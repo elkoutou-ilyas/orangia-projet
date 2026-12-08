@@ -45,6 +45,22 @@ public class Main extends Application {
     private static final String BASE = "/com/orangia/view/responsable/";
 
     @Override
+    public void start(Stage stage) throws IOException {
+
+        URL fxml = getClass().getResource(
+                "/com/orangia/view/rh/dashboard.fxml"
+        );
+
+        if (fxml == null) {
+            throw new IOException("FXML file not found: dashboard.fxml");
+        }
+
+        Parent root = FXMLLoader.load(fxml);
+
+        Scene scene = new Scene(root);
+
+        stage.setTitle("ORANGIA - Gestion des fermes");
+        stage.setScene(scene);
     public void start(Stage stage) throws Exception {
         String[][] pages = {
                 {"dashboard", "🏠  Tableau de bord"},

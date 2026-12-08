@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.PaiementsSalairesController">
+  <Label text="Paiements des salaires" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <TextField fx:id="salaire" promptText="ID salaire"/>
+    <TextField fx:id="montant" promptText="Montant"/>
+    <DatePicker fx:id="date" promptText="Date"/>
+    <TextField fx:id="mode" promptText="Mode"/>
+    <TextField fx:id="reference" promptText="Référence"/>
+    <TextField fx:id="observation" promptText="Observation"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Payer" onAction="#payer"/>
+    <Button text="Historique" onAction="#historique"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+  <Label fx:id="reste"/>
+</VBox>

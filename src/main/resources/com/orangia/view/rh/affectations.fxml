@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.AffectationsController">
+  <Label text="Affectations" styleClass="titre"/>
+  <FlowPane hgap="10" vgap="10">
+    <TextField fx:id="ouvrier" promptText="ID ouvrier"/>
+    <TextField fx:id="ferme" promptText="ID ferme"/>
+    <DatePicker fx:id="date" promptText="Date"/>
+    <TextField fx:id="motif" promptText="Motif"/>
+  </FlowPane>
+  <HBox spacing="10">
+    <Button text="Affecter" onAction="#affecter"/>
+    <Button text="Transférer" onAction="#transferer"/>
+    <Button text="Historique" onAction="#historique"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+</VBox>
