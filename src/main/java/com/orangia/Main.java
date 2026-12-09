@@ -2,16 +2,21 @@ package com.orangia;
 
 import com.orangia.controller.admin.FermeController;
 import com.orangia.controller.admin.ParcelleController;
+import com.orangia.controller.admin.ProfilController;
 import com.orangia.controller.auth.DashboardAdminController;
 import com.orangia.controller.auth.LoginController;
-import com.orangia.controller.auth.ProfilController;
 import com.orangia.controller.auth.WelcomeController;
+import com.orangia.dao.impl.FermeDAOImpl;
 import com.orangia.dao.impl.JournalActionDAOImpl;
+import com.orangia.dao.impl.ParcelleDAOImpl;
 import com.orangia.dao.impl.TentativeConnexionDAOImpl;
 import com.orangia.dao.impl.UtilisateurDAOImpl;
+import com.orangia.dao.interfaces.FermeDAO;
 import com.orangia.dao.interfaces.JournalActionDAO;
+import com.orangia.dao.interfaces.ParcelleDAO;
 import com.orangia.dao.interfaces.TentativeConnexionDAO;
 import com.orangia.dao.interfaces.UtilisateurDAO;
+import com.orangia.database.DatabaseConnection;
 import com.orangia.database.TransactionManager;
 import com.orangia.model.Role;
 import com.orangia.security.AdminCodeHasher;
@@ -29,77 +34,16 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.net.URL;
 import java.util.Objects;
 
 public class Main extends Application {
 
-    private static final String BASE = "/com/orangia/view/responsable/";
-
-    @Override
-    public void start(Stage stage) throws IOException {
-
-        URL fxml = getClass().getResource(
-                "/com/orangia/view/rh/dashboard.fxml"
-        );
-
-        if (fxml == null) {
-            throw new IOException("FXML file not found: dashboard.fxml");
-        }
-
-        Parent root = FXMLLoader.load(fxml);
-
-        Scene scene = new Scene(root);
-
-        stage.setTitle("ORANGIA - Gestion des fermes");
-        stage.setScene(scene);
-    public void start(Stage stage) throws Exception {
-        String[][] pages = {
-                {"dashboard", "🏠  Tableau de bord"},
-                {"recoltes", "🍊  Récoltes"},
-                {"presences", "✅  Présences"},
-                {"demandes-depenses", "💰  Dépenses"},
-                {"expeditions", "🚚  Expéditions"},
-                {"clients", "👥  Clients"},
-                {"corrections", "✏  Corrections"},
-                {"historique", "🕘  Historique"}
-        };
-
-        BorderPane root = new BorderPane();
-        Label logo = new Label("Orangia");
-        logo.getStyleClass().add("logo");
-        VBox menu = new VBox(8, logo);
-        menu.getStyleClass().add("menu");
-        ToggleGroup groupe = new ToggleGroup();
-
-        for (String[] page : pages) {
-            Parent vue = FXMLLoader.load(getClass().getResource(BASE + page[0] + ".fxml"));
-            ToggleButton bouton = new ToggleButton(page[1]);
-            bouton.setToggleGroup(groupe);
-            bouton.setMaxWidth(Double.MAX_VALUE);
-            bouton.setOnAction(e -> {
-                bouton.setSelected(true);
-                root.setCenter(vue);
-            });
-            menu.getChildren().add(bouton);
-            if (groupe.getSelectedToggle() == null) {
-                bouton.fire();
-            }
-        }
-
-        root.setLeft(menu);
-        Scene scene = new Scene(root, 1200, 750);
-        scene.getStylesheets().add(getClass().getResource(BASE + "style.css").toExternalForm());
-        stage.setTitle("Orangia - Responsable de ferme");
-        stage.setScene(scene);
     private Stage stage;
 
     private final SessionManager sessionManager = new SessionManager();
@@ -135,15 +79,47 @@ public class Main extends Application {
 
     private FermeService fermeService;
     private ParcelleService parcelleService;
+    /** Connexion partagee par les DAO fermes/parcelles (ecran admin, thread JavaFX). */
+    private Connection connexionAdmin;
+
+    /**
+     * Instancie paresseusement les services Fermes/Parcelles : la base n'est
+     * contactee qu'a l'ouverture de ces ecrans, pas au demarrage de l'application.
+     */
+    private void initialiserServicesAdmin() {
+        if (fermeService != null && parcelleService != null) {
+            return;
+        }
+        try {
+            connexionAdmin = DatabaseConnection.getConnection();
+            FermeDAO fermeDAO = new FermeDAOImpl(connexionAdmin);
+            ParcelleDAO parcelleDAO = new ParcelleDAOImpl(connexionAdmin);
+            fermeService = new FermeService(connexionAdmin, fermeDAO, utilisateurDAO);
+            parcelleService = new ParcelleService(fermeDAO, parcelleDAO);
+        } catch (SQLException e) {
+            fermeService = null;
+            parcelleService = null;
+            throw new IllegalStateException("Connexion a la base impossible (fermes/parcelles).", e);
+        }
+    }
+
+    @Override
+    public void stop() {
+        if (connexionAdmin != null) {
+            try {
+                connexionAdmin.close();
+            } catch (SQLException ignored) {
+                // fermeture de l'application : rien a faire de plus
+            }
+        }
+    }
 
     @Override
     public void start(Stage stage) throws Exception {
         this.stage = stage;
         stage.setMinWidth(900);
         stage.setMinHeight(600);
-
-        afficherFermes();
-
+        afficherAccueil();
         stage.centerOnScreen();
         stage.show();
     }
@@ -192,7 +168,7 @@ public class Main extends Application {
                 sessionManager.invalidate();
                 afficherAccueil();
             } catch (IOException e) {
-                throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                throw new IllegalStateException("Impossible de revenir a l'accueil.", e);
             }
         });
         controller.setOnLoginSuccess(this::afficherEspaceApresConnexion);
@@ -255,11 +231,10 @@ public class Main extends Application {
                     sessionManager.invalidate();
                     afficherAccueil();
                 } catch (IOException e) {
-                    throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                    throw new IllegalStateException("Impossible de revenir a l'accueil.", e);
                 }
             });
         } else if (controller instanceof ParcelleController pc) {
-            // pc.initContext(parcelleService, fermeService, Role.ADMINISTRATEUR, null);
             pc.setOnAllerFermes(() -> {
                 try {
                     afficherFermes();
@@ -272,7 +247,7 @@ public class Main extends Application {
                     sessionManager.invalidate();
                     afficherAccueil();
                 } catch (IOException e) {
-                    throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                    throw new IllegalStateException("Impossible de revenir a l'accueil.", e);
                 }
             });
         }
@@ -305,22 +280,24 @@ public class Main extends Application {
                         sessionManager.invalidate();
                         afficherAccueil();
                     } catch (IOException e) {
-                        throw new IllegalStateException("Impossible de revenir à l'accueil.", e);
+                        throw new IllegalStateException("Impossible de revenir a l'accueil.", e);
                     }
                 });
                 return controller;
             }
             if (type == FermeController.class) {
+                initialiserServicesAdmin();
                 return new FermeController(fermeService, utilisateurService);
             }
             if (type == ParcelleController.class) {
+                initialiserServicesAdmin();
                 return new ParcelleController(parcelleService, fermeService);
             }
             return type.getDeclaredConstructor().newInstance();
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
-            throw new IllegalStateException("Impossible de créer le contrôleur : " + type.getName(), e);
+            throw new IllegalStateException("Impossible de creer le controleur : " + type.getName(), e);
         }
     }
 

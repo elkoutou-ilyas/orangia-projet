@@ -1,21 +1,21 @@
 package com.orangia.dao.impl;
 
 import com.orangia.dao.interfaces.DemandeCorrectionDAO;
+import com.orangia.database.DatabaseConfig;
 import com.orangia.model.DemandeCorrection;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
-
-    private final Connection connection;
 
     private static final String INSERT_SQL = """
             INSERT INTO demande_correction (
@@ -29,7 +29,6 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
                 commentaire_rh
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING id_demande_correction
             """;
 
     private static final String UPDATE_SQL = """
@@ -45,7 +44,7 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
             WHERE id_demande_correction = ?
             """;
 
-    private static final String SELECT_BY_ID_SQL = """
+    private static final String SELECT_BASE = """
             SELECT id_demande_correction,
                    id_presence,
                    demande_par,
@@ -56,67 +55,33 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
                    traitee_par,
                    commentaire_rh
             FROM demande_correction
-            WHERE id_demande_correction = ?
             """;
 
-    private static final String SELECT_BY_PRESENCE_ID_SQL = """
-            SELECT id_demande_correction,
-                   id_presence,
-                   demande_par,
-                   motif,
-                   description,
-                   document_id,
-                   statut,
-                   traitee_par,
-                   commentaire_rh
-            FROM demande_correction
-            WHERE id_presence = ?
-            ORDER BY id_demande_correction DESC
-            """;
+    private static final String SELECT_BY_ID_SQL = SELECT_BASE + " WHERE id_demande_correction = ?";
+    private static final String SELECT_BY_PRESENCE_ID_SQL = SELECT_BASE + " WHERE id_presence = ? ORDER BY id_demande_correction DESC";
+    private static final String SELECT_BY_STATUT_SQL = SELECT_BASE + " WHERE statut = ? ORDER BY id_demande_correction DESC";
+    private static final String SELECT_ALL_SQL = SELECT_BASE + " ORDER BY id_demande_correction DESC";
 
-    private static final String SELECT_BY_STATUT_SQL = """
-            SELECT id_demande_correction,
-                   id_presence,
-                   demande_par,
-                   motif,
-                   description,
-                   document_id,
-                   statut,
-                   traitee_par,
-                   commentaire_rh
-            FROM demande_correction
-            WHERE statut = ?
-            ORDER BY id_demande_correction DESC
-            """;
-
-    private static final String SELECT_ALL_SQL = """
-            SELECT id_demande_correction,
-                   id_presence,
-                   demande_par,
-                   motif,
-                   description,
-                   document_id,
-                   statut,
-                   traitee_par,
-                   commentaire_rh
-            FROM demande_correction
-            ORDER BY id_demande_correction DESC
-            """;
-
-    public DemandeCorrectionDAOImpl(Connection connection) {
-        this.connection = Objects.requireNonNull(connection, "La connexion JDBC ne peut pas être nulle.");
+    private Connection openConnection() throws SQLException {
+        return DriverManager.getConnection(
+                DatabaseConfig.getUrl(),
+                DatabaseConfig.getUser(),
+                DatabaseConfig.getPassword()
+        );
     }
 
     @Override
     public DemandeCorrection save(DemandeCorrection demande) {
-        Objects.requireNonNull(demande, "La demande de correction ne peut pas être nulle.");
-
-        try (PreparedStatement stmt = connection.prepareStatement(INSERT_SQL)) {
+        if (demande == null) {
+            throw new IllegalArgumentException("La demande de correction ne peut pas etre nulle.");
+        }
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
             bindStatement(stmt, demande);
-
-            try (ResultSet rs = stmt.executeQuery()) {
+            stmt.executeUpdate();
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
-                    demande.setIdDemandeCorrection(rs.getLong("id_demande_correction"));
+                    demande.setIdDemandeCorrection(rs.getLong(1));
                 }
             }
             return demande;
@@ -127,15 +92,16 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
 
     @Override
     public void update(DemandeCorrection demande) {
-        Objects.requireNonNull(demande, "La demande de correction ne peut pas être nulle.");
-        Objects.requireNonNull(demande.getIdDemandeCorrection(), "L'identifiant de la demande de correction est requis pour la mise à jour.");
-
-        try (PreparedStatement stmt = connection.prepareStatement(UPDATE_SQL)) {
+        if (demande == null || demande.getIdDemandeCorrection() == null) {
+            throw new IllegalArgumentException("L'identifiant de la demande de correction est requis pour la mise a jour.");
+        }
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(UPDATE_SQL)) {
             bindStatement(stmt, demande);
             stmt.setLong(9, demande.getIdDemandeCorrection());
             stmt.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de la mise à jour de la demande de correction.", e);
+            throw new RuntimeException("Erreur lors de la mise a jour de la demande de correction.", e);
         }
     }
 
@@ -144,10 +110,9 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
         if (idDemandeCorrection == null) {
             return Optional.empty();
         }
-
-        try (PreparedStatement stmt = connection.prepareStatement(SELECT_BY_ID_SQL)) {
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(SELECT_BY_ID_SQL)) {
             stmt.setLong(1, idDemandeCorrection);
-
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(mapRow(rs));
@@ -165,10 +130,9 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
         if (idPresence == null) {
             return demandes;
         }
-
-        try (PreparedStatement stmt = connection.prepareStatement(SELECT_BY_PRESENCE_ID_SQL)) {
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(SELECT_BY_PRESENCE_ID_SQL)) {
             stmt.setLong(1, idPresence);
-
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     demandes.add(mapRow(rs));
@@ -176,7 +140,7 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
             }
             return demandes;
         } catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de la recherche des demandes de correction par présence.", e);
+            throw new RuntimeException("Erreur lors de la recherche des demandes de correction par presence.", e);
         }
     }
 
@@ -186,10 +150,9 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
         if (statut == null || statut.isBlank()) {
             return demandes;
         }
-
-        try (PreparedStatement stmt = connection.prepareStatement(SELECT_BY_STATUT_SQL)) {
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(SELECT_BY_STATUT_SQL)) {
             stmt.setString(1, statut);
-
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     demandes.add(mapRow(rs));
@@ -204,16 +167,15 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
     @Override
     public List<DemandeCorrection> findAll() {
         List<DemandeCorrection> demandes = new ArrayList<>();
-
-        try (PreparedStatement stmt = connection.prepareStatement(SELECT_ALL_SQL);
+        try (Connection connection = openConnection();
+             PreparedStatement stmt = connection.prepareStatement(SELECT_ALL_SQL);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 demandes.add(mapRow(rs));
             }
             return demandes;
         } catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de la récupération de toutes les demandes de correction.", e);
+            throw new RuntimeException("Erreur lors de la recuperation des demandes de correction.", e);
         }
     }
 

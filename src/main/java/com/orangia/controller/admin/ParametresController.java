@@ -1,4 +1,4 @@
-package com.orangia.controller.auth;
+package com.orangia.controller.admin;
 
 import com.orangia.exception.BusinessException;
 import com.orangia.model.ParametreSysteme;
