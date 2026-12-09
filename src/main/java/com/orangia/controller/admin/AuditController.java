@@ -1,4 +1,4 @@
-package com.orangia.controller.auth;
+package com.orangia.controller.admin;
 
 import com.orangia.exception.BusinessException;
 import com.orangia.model.JournalAction;
@@ -31,7 +31,7 @@ import java.util.function.Function;
  * de permission et la limitation du nombre de résultats sont appliqués par
  * {@link AuditService}.</p>
  */
-public class HistoriqueAdminController {
+public class AuditController {
 
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -102,10 +102,10 @@ public class HistoriqueAdminController {
     private AuditService auditService;
     private final ObservableList<JournalAction> entrees = FXCollections.observableArrayList();
 
-    public HistoriqueAdminController() {
+    public AuditController() {
     }
 
-    public HistoriqueAdminController(AuditService auditService) {
+    public AuditController(AuditService auditService) {
         setAuditService(auditService);
     }
 
@@ -239,7 +239,7 @@ public class HistoriqueAdminController {
         typeOperationColumn = colonne(
                 typeOperationColumn, "Type d'opération", JournalAction::getTypeOperation);
         utilisateurColumn = colonne(
-                utilisateurColumn, "Utilisateur", HistoriqueAdminController::libelleUtilisateur);
+                utilisateurColumn, "Utilisateur", AuditController::libelleUtilisateur);
         descriptionColumn = colonne(descriptionColumn, "Description", JournalAction::getDescription);
         resultatColumn = colonne(resultatColumn, "Résultat", JournalAction::getResultat);
         motifColumn = colonne(motifColumn, "Motif", JournalAction::getMotif);

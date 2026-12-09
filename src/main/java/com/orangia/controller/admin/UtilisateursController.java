@@ -1,5 +1,6 @@
-package com.orangia.controller.auth;
+package com.orangia.controller.admin;
 
+import com.orangia.controller.auth.WorkspaceSelectionController;
 import com.orangia.exception.BusinessException;
 import com.orangia.model.Role;
 import com.orangia.service.UtilisateurService;
@@ -46,7 +47,7 @@ import java.util.function.Function;
  * Le contrôleur se limite à la collecte des saisies, aux validations d'interface
  * et au rafraîchissement de la table.</p>
  */
-public class UtilisateurController {
+public class UtilisateursController {
 
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -141,10 +142,10 @@ public class UtilisateurController {
     private ProfilUtilisateur selection;
     private boolean modeEdition;
 
-    public UtilisateurController() {
+    public UtilisateursController() {
     }
 
-    public UtilisateurController(UtilisateurService utilisateurService) {
+    public UtilisateursController(UtilisateurService utilisateurService) {
         setUtilisateurService(utilisateurService);
     }
 
@@ -424,7 +425,7 @@ public class UtilisateurController {
         nomPrenomColumn = colonne(nomPrenomColumn, "Nom complet",
                 p -> (texte(p.prenom()) + " " + texte(p.nom())).trim());
         roleColumn = colonne(roleColumn, "Rôle",
-                p -> p.role() == null ? "" : WelcomeController.libelleEspace(p.role()));
+                p -> p.role() == null ? "" : WorkspaceSelectionController.libelleEspace(p.role()));
         fermeColumn = colonne(fermeColumn, "Ferme",
                 p -> p.idFerme() == null ? "—" : String.valueOf(p.idFerme()));
         statutColumn = colonne(statutColumn, "Statut", ProfilUtilisateur::statut);
@@ -454,7 +455,7 @@ public class UtilisateurController {
         roleComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Role role) {
-                return role == null ? "" : WelcomeController.libelleEspace(role);
+                return role == null ? "" : WorkspaceSelectionController.libelleEspace(role);
             }
 
             @Override
@@ -463,7 +464,7 @@ public class UtilisateurController {
                     return null;
                 }
                 for (Role role : Role.values()) {
-                    if (WelcomeController.libelleEspace(role).equalsIgnoreCase(texte.trim())) {
+                    if (WorkspaceSelectionController.libelleEspace(role).equalsIgnoreCase(texte.trim())) {
                         return role;
                     }
                 }
@@ -670,7 +671,7 @@ public class UtilisateurController {
                 || contient(profil.prenom(), filtre)
                 || contient(profil.statut(), filtre)
                 || (profil.role() != null
-                && contient(WelcomeController.libelleEspace(profil.role()), filtre));
+                && contient(WorkspaceSelectionController.libelleEspace(profil.role()), filtre));
     }
 
     private static boolean contient(String valeur, String filtre) {

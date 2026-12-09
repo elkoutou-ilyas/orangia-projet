@@ -16,7 +16,7 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.auth.SupervisionController"
             styleClass="admin-root"
-            stylesheets="@../css/admin.css">
+            stylesheets="@../../css/admin.css">
 
     <top>
         <VBox styleClass="page-header" spacing="6">

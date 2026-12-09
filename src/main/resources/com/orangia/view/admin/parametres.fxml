@@ -18,9 +18,9 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.orangia.controller.auth.ParametresController"
+            fx:controller="com.orangia.controller.admin.ParametresController"
             styleClass="admin-root"
-            stylesheets="@../css/admin.css">
+            stylesheets="@../../css/admin.css">
 
     <top>
         <VBox styleClass="page-header" spacing="4">
