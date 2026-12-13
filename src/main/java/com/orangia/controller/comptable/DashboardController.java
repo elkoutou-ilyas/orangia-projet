@@ -4,6 +4,7 @@ package com.orangia.controller.comptable;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.DashboardService;
+import com.orangia.util.DatabaseTaskRunner;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -27,7 +28,13 @@ public class DashboardController {
     @FXML
     private VBox conteneurIndicateurs;
 
-    private final DashboardService dashboardService = new DashboardService();
+    private final DashboardService dashboardService;
+    private final DatabaseTaskRunner taskRunner;
+
+    public DashboardController(DashboardService dashboardService, DatabaseTaskRunner taskRunner) {
+        this.dashboardService = java.util.Objects.requireNonNull(dashboardService, "dashboardService obligatoire");
+        this.taskRunner = java.util.Objects.requireNonNull(taskRunner, "taskRunner obligatoire");
+    }
 
     private Utilisateur utilisateurConnecte;
 
@@ -65,49 +72,30 @@ public class DashboardController {
             return;
         }
 
-        try {
-            Map<String, Object> indicateurs;
-
-            Role role = utilisateurConnecte.getRole();
-
-            if (role == Role.COMPTABLE) {
-                indicateurs = dashboardService
-                        .obtenirDashboardComptable(utilisateurConnecte);
-
-                if (lblTitre != null) {
-                    lblTitre.setText("Dashboard Comptable");
-                }
-
-            } else if (role == Role.ADMINISTRATEUR) {
-                indicateurs = dashboardService
-                        .obtenirDashboardAdministrateur(utilisateurConnecte);
-
-                if (lblTitre != null) {
-                    lblTitre.setText("Dashboard Administrateur");
-                }
-
-            } else if (role == Role.RH) {
-                indicateurs = dashboardService
-                        .obtenirDashboardRH(utilisateurConnecte);
-
-                if (lblTitre != null) {
-                    lblTitre.setText("Dashboard Ressources Humaines");
-                }
-
-            } else {
-                afficherMessage("Votre rôle ne permet pas d'accéder au dashboard.");
-                return;
-            }
-
-            afficherIndicateurs(indicateurs);
-
-        } catch (Exception e) {
-            afficherMessage("Erreur lors du chargement du dashboard.");
-
-            afficherErreur(
-                    "Erreur Dashboard",
-                    e.getMessage());
+        Utilisateur demandeur = utilisateurConnecte;
+        Role role = demandeur.getRole();
+        if (role != Role.COMPTABLE && role != Role.ADMINISTRATEUR && role != Role.RH) {
+            afficherMessage("Votre rôle ne permet pas d'accéder au dashboard.");
+            return;
         }
+        afficherMessage("Chargement des indicateurs...");
+        taskRunner.submit(() -> switch (role) {
+                    case COMPTABLE -> dashboardService.obtenirDashboardComptable(demandeur);
+                    case ADMINISTRATEUR -> dashboardService.obtenirDashboardAdministrateur(demandeur);
+                    case RH -> dashboardService.obtenirDashboardRH(demandeur);
+                    default -> Map.<String, Object>of();
+                }, indicateurs -> {
+            if (lblTitre != null) lblTitre.setText(switch (role) {
+                case COMPTABLE -> "Dashboard Comptable";
+                case ADMINISTRATEUR -> "Dashboard Administrateur";
+                case RH -> "Dashboard Ressources Humaines";
+                default -> "Tableau de bord";
+            });
+            afficherIndicateurs(indicateurs);
+        }, erreur -> {
+            afficherMessage("Erreur lors du chargement du dashboard.");
+            afficherErreur("Erreur Dashboard", erreur == null ? null : erreur.getMessage());
+        });
     }
 
     /**

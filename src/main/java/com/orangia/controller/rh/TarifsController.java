@@ -24,13 +24,21 @@ public class TarifsController extends BaseRH {
 
     /** Un changement de tarif crée une nouvelle ligne pour garder l'historique. */
     @FXML private void creer() {
-        executer(() -> {
-            TarifOuvrier t = new TarifOuvrier();
-            t.setIdOuvrier(id(ouvrier)); t.setModeRemuneration(texte(mode).toUpperCase());
-            t.setMontant(new BigDecimal(texte(montant))); t.setDateDebut(date.getValue());
-            service.creerTarif(t, acteur.getRole()); charger();
-        });
+        TarifOuvrier t = new TarifOuvrier();
+        try { t.setIdOuvrier(id(ouvrier)); t.setMontant(new BigDecimal(texte(montant))); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Tarifs", e.getMessage()); return; }
+        t.setModeRemuneration(texte(mode).toUpperCase()); t.setDateDebut(date.getValue());
+        executerEnArrierePlan(() -> {
+            service.creerTarif(t, acteur.getRole());
+            return service.consulterHistoriqueTarifs(t.getIdOuvrier(), acteur.getRole());
+        }, lignes -> table.getItems().setAll(lignes));
     }
-    @FXML private void historique() { executer(this::charger); }
-    private void charger() { table.getItems().setAll(service.consulterHistoriqueTarifs(id(ouvrier), acteur.getRole())); }
+    @FXML private void historique() {
+        try { charger(id(ouvrier)); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Historique tarifs", e.getMessage()); }
+    }
+    private void charger(Long idOuvrier) {
+        executerEnArrierePlan(() -> service.consulterHistoriqueTarifs(idOuvrier, acteur.getRole()),
+                lignes -> table.getItems().setAll(lignes));
+    }
 }

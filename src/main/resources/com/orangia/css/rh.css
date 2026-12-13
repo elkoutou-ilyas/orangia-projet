@@ -1,0 +1,32 @@
+/* ==========================================================================
+   ORANGIA — Espace RH (Workforce Management)
+   Fichier : src/main/resources/com/orangia/css/rh.css
+   Identité : Gestion des ouvriers, présences, affectations, salaires & tarifs
+   ========================================================================== */
+
+.rh-root .welcome-card,
+.rh-banner {
+    -fx-background-color: #EAF2EC;
+    -fx-background-image: none;
+}
+
+.rh-stat-card {
+    -fx-border-color: -orn-green-500 -orn-line -orn-line -orn-line;
+    -fx-border-width: 3 1 1 1;
+}
+
+.rh-badge-actif {
+    -fx-background-color: -orn-success-bg;
+    -fx-text-fill: -orn-success;
+    -fx-background-radius: 999;
+    -fx-padding: 4 10 4 10;
+    -fx-font-weight: bold;
+}
+
+.rh-badge-absent {
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+    -fx-background-radius: 999;
+    -fx-padding: 4 10 4 10;
+    -fx-font-weight: bold;
+}

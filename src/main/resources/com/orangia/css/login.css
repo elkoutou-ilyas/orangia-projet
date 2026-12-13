@@ -1,0 +1,20 @@
+/* ORANGIA login and workspace-selection entry point. */
+@import "auth.css";
+
+.auth-root, .login-root {
+    -fx-background-color: -orn-bg;
+    -fx-background-image: none;
+}
+.auth-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.08), 18, 0, 0, 4);
+}
+.login-brand-logo, .splash-logo { -fx-image: url("../images/logo/logo.png"); }
+.brand-mark {
+    -fx-background-image: url("../images/icons/icon.png");
+    -fx-background-size: contain; -fx-background-position: center; -fx-background-repeat: no-repeat;
+    -fx-min-width: 36; -fx-min-height: 36;
+}

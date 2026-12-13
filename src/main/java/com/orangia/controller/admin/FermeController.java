@@ -11,6 +11,8 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.concurrent.Task;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
@@ -18,16 +20,14 @@ import javafx.util.StringConverter;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class FermeController {
+public class FermeController implements TaskScopedController {
 
     private FermeService fermeService;
     private UtilisateurService utilisateurService;
 
-    private Role currentRole = Role.ADMINISTRATEUR;
+    private Role currentRole;
     private Long currentUserIdFerme = null;
 
     private Runnable onAllerParcelles;
@@ -38,11 +38,9 @@ public class FermeController {
     private final ObservableList<ProfilUtilisateur> responsablesData = FXCollections.observableArrayList();
     private Ferme selectedFerme;
 
-    private final ExecutorService executor = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "orangia-ferme-worker");
-        t.setDaemon(true);
-        return t;
-    });
+    private DatabaseTaskRunner taskRunner;
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     @FXML private TableView<Ferme> tableFermes;
     @FXML private TableColumn<Ferme, String> colCode;
@@ -491,7 +489,7 @@ public class FermeController {
                     ? ex.getMessage()
                     : "Impossible de charger la liste des responsables.");
         });
-        executor.submit(task);
+        taskRunner.execute(task);
     }
 
     private <T> void executerTask(Task<T> task, String messageEnCours, Consumer<T> onSuccess) {
@@ -512,7 +510,7 @@ public class FermeController {
             afficherErreur(msg);
         });
 
-        executor.submit(task);
+        taskRunner.execute(task);
     }
 
     private boolean verifierAdminAction() {
@@ -578,7 +576,4 @@ public class FermeController {
         return s != null ? s : "";
     }
 
-    public void shutdown() {
-        Platform.runLater(executor::shutdownNow);
-    }
 }

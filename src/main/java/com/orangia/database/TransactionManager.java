@@ -48,6 +48,7 @@ public class TransactionManager {
 
         Connection conn = null;
         boolean previousAutoCommit = true;
+        Throwable transactionFailure = null;
         try {
             conn = connectionSupplier.getConnection();
             previousAutoCommit = conn.getAutoCommit();
@@ -57,13 +58,16 @@ public class TransactionManager {
             conn.commit();
             return result;
         } catch (RuntimeException e) {
+            transactionFailure = e;
             rollbackQuietly(conn, e);
             throw e;
         } catch (SQLException e) {
-            rollbackQuietly(conn, e);
-            throw new DatabaseException("Erreur lors de la transaction base de données.", e);
+            DatabaseException failure = new DatabaseException("Erreur lors de la transaction base de données.", e);
+            transactionFailure = failure;
+            rollbackQuietly(conn, failure);
+            throw failure;
         } finally {
-            restoreAndClose(conn, previousAutoCommit);
+            restoreAndClose(conn, previousAutoCommit, transactionFailure);
         }
     }
 
@@ -84,18 +88,32 @@ public class TransactionManager {
         }
     }
 
-    private static void restoreAndClose(Connection conn, boolean previousAutoCommit) {
+    private static void restoreAndClose(Connection conn, boolean previousAutoCommit, Throwable primaryFailure) {
         if (conn != null) {
+            DatabaseException cleanupFailure = null;
             try {
                 conn.setAutoCommit(previousAutoCommit);
-            } catch (SQLException ignored) {
-                // La connexion va être fermée juste après
+            } catch (SQLException restoreFailure) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(restoreFailure);
+                } else {
+                    cleanupFailure = new DatabaseException(
+                            "La transaction est terminée, mais l'état auto-commit n'a pas pu être restauré.",
+                            restoreFailure);
+                }
             }
             try {
                 conn.close();
-            } catch (SQLException ignored) {
-                // Rien de plus à faire à la fermeture
+            } catch (SQLException closeFailure) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(closeFailure);
+                } else if (cleanupFailure != null) {
+                    cleanupFailure.addSuppressed(closeFailure);
+                } else {
+                    cleanupFailure = new DatabaseException("Impossible de fermer la connexion après la transaction.", closeFailure);
+                }
             }
+            if (cleanupFailure != null) throw cleanupFailure;
         }
     }
 }

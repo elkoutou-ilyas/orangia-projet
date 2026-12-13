@@ -101,4 +101,16 @@ public class OuvrierService {
     public List<Ouvrier> listerParFerme(Long idFerme) {
         return ouvrierDAO.findByFermeId(idFerme);
     }
+
+    public List<Ouvrier> listerAffectesActifsParFermeEtDate(Long idFerme, LocalDate date) {
+        if (idFerme == null || date == null) {
+            throw new BusinessException("La ferme et la date sont obligatoires pour consulter les ouvriers affectés.");
+        }
+        return ouvrierDAO.findByFermeId(idFerme).stream()
+                .filter(ouvrier -> "ACTIF".equalsIgnoreCase(ouvrier.getStatut()))
+                .filter(ouvrier -> affectationDAO.findActiveByOuvrierAndDate(ouvrier.getIdOuvrier(), date)
+                        .filter(affectation -> idFerme.equals(affectation.getIdFerme())).isPresent())
+                .distinct()
+                .toList();
+    }
 }

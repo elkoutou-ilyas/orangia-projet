@@ -45,8 +45,8 @@ public class ParametreSystemeService {
     public static final String CLE_PRIME_CABRAN = "PRIME_CABRAN";
     public static final String CLE_ABSENCES_MAX_PRIME_CABRAN = "NOMBRE_ABSENCES_MAX_PRIME_CABRAN";
 
-    public static final LocalTime DEFAULT_HEURE_DEBUT = LocalTime.of(8, 0);
-    public static final LocalTime DEFAULT_HEURE_FIN = LocalTime.of(17, 0);
+    public static final LocalTime DEFAULT_HEURE_DEBUT = LocalTime.of(7, 30);
+    public static final LocalTime DEFAULT_HEURE_FIN = LocalTime.of(14, 30);
     public static final Set<DayOfWeek> DEFAULT_JOURS_REPOS =
             Collections.unmodifiableSet(EnumSet.of(DayOfWeek.SUNDAY));
     public static final BigDecimal DEFAULT_PRIME_CABRAN = new BigDecimal("800");

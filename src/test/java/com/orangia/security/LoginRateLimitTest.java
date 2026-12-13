@@ -208,7 +208,6 @@ class LoginRateLimitTest {
     @Test
     @DisplayName("Un échec de mot de passe est enregistré et journalisé sans secret")
     void should_record_attempt_and_journal_when_password_is_wrong() throws SQLException {
-        OffsetDateTime maintenant = OffsetDateTime.ofInstant(MAINTENANT, ZoneOffset.UTC);
         when(tentativeDAO.findRecentByIdentifiant(eq(IDENTIFIANT), any())).thenReturn(List.of());
 
         AuthenticationException ex = assertThrows(AuthenticationException.class,

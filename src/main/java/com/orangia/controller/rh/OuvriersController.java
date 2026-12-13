@@ -31,20 +31,33 @@ public class OuvriersController extends BaseRH {
             embauche.setValue(v.getDateEmbauche());
         });
     }
-    public void init(OuvrierService s, Utilisateur u) { service = s; acteur = u; executer(this::charger); }
+    public void init(OuvrierService s, Utilisateur u) { service = s; acteur = u; charger(); }
 
-    @FXML private void creer() { executer(() -> { service.creerOuvrier(remplir(new Ouvrier())); charger(); }); }
+    @FXML private void creer() {
+        Ouvrier nouveau;
+        try { nouveau = remplir(new Ouvrier()); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Ouvriers", e.getMessage()); return; }
+        executerEnArrierePlan(() -> { service.creerOuvrier(nouveau); return service.listerTous(); }, this::afficher);
+    }
     @FXML private void modifier() {
-        executer(() -> {
-            Ouvrier o = service.trouverParId(selection(table).getIdOuvrier()).orElseThrow();
-            service.modifierOuvrier(remplir(o)); charger();
-        });
+        Long id; Ouvrier formulaire;
+        try { id = selection(table).getIdOuvrier(); formulaire = remplir(new Ouvrier()); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Ouvriers", e.getMessage()); return; }
+        executerEnArrierePlan(() -> {
+            Ouvrier ouvrier = service.trouverParId(id).orElseThrow();
+            appliquer(formulaire, ouvrier);
+            service.modifierOuvrier(ouvrier);
+            return service.listerTous();
+        }, this::afficher);
     }
     @FXML private void desactiver() { statut("INACTIF"); }
     @FXML private void reactiver() { statut("ACTIF"); }
 
     private void statut(String s) {
-        executer(() -> { service.changerStatut(selection(table).getIdOuvrier(), s); charger(); });
+        Long id;
+        try { id = selection(table).getIdOuvrier(); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Ouvriers", e.getMessage()); return; }
+        executerEnArrierePlan(() -> { service.changerStatut(id, s); return service.listerTous(); }, this::afficher);
     }
     private Ouvrier remplir(Ouvrier o) {
         o.setCodeOuvrier(valeur(code)); o.setNom(valeur(nom)); o.setPrenom(valeur(prenom));
@@ -54,7 +67,14 @@ public class OuvriersController extends BaseRH {
         return o;
     }
     private static String valeur(TextField f) { return f.getText() == null || f.getText().isBlank() ? null : texte(f); }
-    private void charger() { tous = service.listerTous(); filtrer(); }
+    private void charger() { executerEnArrierePlan(service::listerTous, this::afficher); }
+    private void afficher(List<Ouvrier> lignes) { tous = lignes; filtrer(); }
+    private static void appliquer(Ouvrier source, Ouvrier cible) {
+        cible.setCodeOuvrier(source.getCodeOuvrier()); cible.setNom(source.getNom()); cible.setPrenom(source.getPrenom());
+        cible.setCin(source.getCin()); cible.setPoste(source.getPoste()); cible.setTypeContrat(source.getTypeContrat());
+        cible.setCategorieOuvrier(source.getCategorieOuvrier()); cible.setTelephone(source.getTelephone());
+        cible.setDateEmbauche(source.getDateEmbauche());
+    }
     private void filtrer() {
         String q = recherche.getText().toLowerCase();
         table.getItems().setAll(tous.stream().filter(o ->

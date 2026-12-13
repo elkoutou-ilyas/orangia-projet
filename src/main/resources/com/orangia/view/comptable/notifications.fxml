@@ -9,7 +9,7 @@
             fx:controller="com.orangia.controller.comptable.NotificationController"
             prefWidth="1100.0"
             prefHeight="700.0"
-            style="-fx-background-color: #F8F5ED;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="12" BorderPane.alignment="CENTER">
@@ -18,43 +18,43 @@
             </padding>
 
             <Label text="Gestion des notifications"
-                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <Label text="Consultez et gérez les notifications de votre compte."
-                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+                   style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
 
             <HBox spacing="15">
                 <VBox spacing="8" HBox.hgrow="ALWAYS"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Toutes les notifications"
-                           style="-fx-text-fill: #777777; -fx-font-size: 13px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 13px;"/>
                     <Label fx:id="lblNombreNotifications"
                            text="Nombre de notifications : 0"
-                           style="-fx-text-fill: #285943; -fx-font-size: 17px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 17px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="8" HBox.hgrow="ALWAYS"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Notifications non lues"
-                           style="-fx-text-fill: #777777; -fx-font-size: 13px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 13px;"/>
                     <Label fx:id="lblNombreNonLues"
                            text="Notifications non lues : 0"
-                           style="-fx-text-fill: #E58A24; -fx-font-size: 17px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-orange-500; -fx-font-size: 17px; -fx-font-weight: bold;"/>
                 </VBox>
             </HBox>
 
             <HBox spacing="10">
                 <Button text="Toutes les notifications"
                         onAction="#chargerNotifications"
-                        style="-fx-background-color: #285943; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                        style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
 
                 <Button text="Non lues uniquement"
                         onAction="#chargerNotificationsNonLues"
-                        style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                        style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
 
                 <Button text="Marquer comme lue"
                         onAction="#marquerCommeLue"
-                        style="-fx-background-color: #477B5D; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                        style="-fx-background-color: -orn-green-600; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
             </HBox>
         </VBox>
     </top>
@@ -66,11 +66,11 @@
             </padding>
 
             <Label text="Liste des notifications"
-                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <TableView fx:id="tableNotifications"
                        VBox.vgrow="ALWAYS"
-                       style="-fx-background-color: white; -fx-background-radius: 8;">
+                       style="-fx-background-color: -orn-surface; -fx-background-radius: 8;">
 
                 <columns>
                     <TableColumn fx:id="colId"
@@ -100,7 +100,7 @@
 
                 <placeholder>
                     <Label text="Aucune notification disponible."
-                           style="-fx-text-fill: #888888; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                 </placeholder>
             </TableView>
         </VBox>

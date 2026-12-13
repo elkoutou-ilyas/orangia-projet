@@ -7,30 +7,30 @@
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.DashboardController"
-            style="-fx-background-color: #F7F6EF;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="14"
-              style="-fx-background-color: white;
+              style="-fx-background-color: -orn-surface;
                      -fx-padding: 25 30 20 30;
-                     -fx-border-color: transparent transparent #E8E8DF transparent;">
+                     -fx-border-color: transparent transparent -orn-line transparent;">
 
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="4">
                     <Label text="ORANGIA"
                            style="-fx-font-size: 13px;
                                   -fx-font-weight: bold;
-                                  -fx-text-fill: #E87924;"/>
+                                  -fx-text-fill: -orn-orange-500;"/>
 
                     <Label fx:id="lblTitre"
                            text="Dashboard Comptable"
                            style="-fx-font-size: 26px;
                                   -fx-font-weight: bold;
-                                  -fx-text-fill: #285C3B;"/>
+                                  -fx-text-fill: -orn-green-700;"/>
 
                     <Label text="Vue générale de la gestion comptable"
                            style="-fx-font-size: 13px;
-                                  -fx-text-fill: #858B80;"/>
+                                  -fx-text-fill: -orn-ink-muted;"/>
                 </VBox>
 
                 <Region HBox.hgrow="ALWAYS"/>
@@ -38,8 +38,8 @@
                 <Button text="↻  Actualiser"
                         onAction="#actualiserDashboard"
                         prefHeight="38"
-                        style="-fx-background-color: #E87924;
-                               -fx-text-fill: white;
+                        style="-fx-background-color: -orn-orange-500;
+                               -fx-text-fill: -orn-surface;
                                -fx-font-weight: bold;
                                -fx-background-radius: 8;
                                -fx-cursor: hand;"/>
@@ -62,12 +62,12 @@
                         <Label text="Indicateurs principaux"
                                style="-fx-font-size: 19px;
                                       -fx-font-weight: bold;
-                                      -fx-text-fill: #315C3A;"/>
+                                      -fx-text-fill: -orn-green-700;"/>
 
                         <Label text="Suivez les données et les performances de votre activité."
                                wrapText="true"
                                style="-fx-font-size: 13px;
-                                      -fx-text-fill: #858B80;"/>
+                                      -fx-text-fill: -orn-ink-muted;"/>
                     </VBox>
 
                     <VBox fx:id="conteneurIndicateurs"
@@ -75,27 +75,27 @@
                           fillWidth="true"/>
 
                     <VBox spacing="8"
-                          style="-fx-background-color: #FFF4E8;
+                          style="-fx-background-color: -orn-orange-50;
                                  -fx-background-radius: 10;
                                  -fx-padding: 18;">
 
                         <Label text="Information"
                                style="-fx-font-size: 14px;
                                       -fx-font-weight: bold;
-                                      -fx-text-fill: #C56B20;"/>
+                                      -fx-text-fill: -orn-orange-700;"/>
 
                         <Label fx:id="lblMessage"
                                text="Chargement du tableau de bord..."
                                wrapText="true"
                                style="-fx-font-size: 13px;
-                                      -fx-text-fill: #6F665B;"/>
+                                      -fx-text-fill: -orn-ink-soft;"/>
                     </VBox>
 
                     <Region VBox.vgrow="ALWAYS"/>
 
                     <Label text="ORANGIA - Gestion des fermes d'oranges"
                            style="-fx-font-size: 11px;
-                                  -fx-text-fill: #A0A398;"/>
+                                  -fx-text-fill: -orn-ink-muted;"/>
 
                 </VBox>
             </content>

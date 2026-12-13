@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * Règles métier des opérations financières liées aux expéditions.
@@ -38,14 +39,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * propre {@code typeOperation}. Le solde net est calculé comme
  * PAIEMENT − REMBOURSEMENT − ANNULATION_FINANCIERE.</p>
  *
- * <p>Verrouillage : les DAO actuels ouvrent chacun leur propre connexion et ne
- * permettent pas de transaction JDBC partagée au niveau Service. Un verrou par
- * expédition est donc appliqué ici pour sérialiser le contrôle de solde dans
- * l'instance JVM courante. Une transaction PostgreSQL réelle nécessite une
- * évolution de {@code BaseDAO}/DAO (connexion partagée et {@code FOR UPDATE}),
- * qui n'est pas réalisée dans ce livrable limité aux Services.</p>
+ * <p>Les opérations financières sont validées dans les DAO atomiques. Paiement
+ * et facturation verrouillent d'abord la ligne parente de l'expédition avec
+ * {@code SELECT ... FOR UPDATE}, puis relisent le solde dans la même transaction
+ * avant d'écrire. Le verrou JVM reste une protection locale complémentaire ; la
+ * cohérence entre plusieurs connexions/processus repose sur le verrou PostgreSQL.</p>
  */
 public class PaiementExpeditionService {
+
+    public record SituationFinanciere(BigDecimal totalFacture, BigDecimal montantPaye,
+                                      BigDecimal reste, String statut) { }
 
     private static final String STATUT_ACTIF = "ACTIF";
     private static final String STATUT_CONFIRMEE = "CONFIRMEE";
@@ -115,9 +118,16 @@ public class PaiementExpeditionService {
                 throw new BusinessException(
                         "Le total net des paiements ne peut pas dépasser le montant dû.");
             }
-            return paiementDAO.save(nouvelleOperation(
+            return paiementDAO.saveAtomically(nouvelleOperation(
                     idExpedition, TYPE_PAIEMENT, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "PAI", observation));
+                    reference, acteur.getIdUtilisateur(), "PAI", observation), state -> {
+                if (state == null) return; // In-memory DAO seam; production DAO always supplies a locked snapshot.
+                if (!STATUT_CONFIRMEE.equals(state.expeditionStatus()))
+                    throw new BusinessException("Le paiement n'est autorisé que sur une expédition confirmée.");
+                if (state.totalInvoiced() == null || state.totalInvoiced().signum() <= 0
+                        || state.netPaid().add(montant).compareTo(state.totalInvoiced()) > 0)
+                    throw new BusinessException("Le total net des paiements ne peut pas dépasser le montant dû.");
+            });
         }
     }
 
@@ -148,9 +158,12 @@ public class PaiementExpeditionService {
                 throw new BusinessException(
                         "Le remboursement dépasse le solde net disponible.");
             }
-            return paiementDAO.save(nouvelleOperation(
+            return paiementDAO.saveAtomically(nouvelleOperation(
                     idExpedition, TYPE_REMBOURSEMENT, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "RMB", observation));
+                    reference, acteur.getIdUtilisateur(), "RMB", observation), state -> {
+                if (state != null && state.netPaid().compareTo(montant) < 0)
+                    throw new BusinessException("Le remboursement dépasse le solde net disponible.");
+            });
         }
     }
 
@@ -181,9 +194,12 @@ public class PaiementExpeditionService {
                 throw new BusinessException(
                         "L'annulation financière dépasse le solde net disponible.");
             }
-            return paiementDAO.save(nouvelleOperation(
+            return paiementDAO.saveAtomically(nouvelleOperation(
                     idExpedition, TYPE_ANNULATION, montant, date, mode,
-                    reference, acteur.getIdUtilisateur(), "ANF", observation));
+                    reference, acteur.getIdUtilisateur(), "ANF", observation), state -> {
+                if (state != null && state.netPaid().compareTo(montant) < 0)
+                    throw new BusinessException("L'annulation financière dépasse le solde net disponible.");
+            });
         }
     }
 
@@ -216,6 +232,29 @@ public class PaiementExpeditionService {
         return paiementDAO.findAll();
     }
 
+    /** Situations de paiement calculées dans le Service pour les écrans de liste. */
+    public java.util.Map<Long, SituationFinanciere> getAllSituations(Long idUtilisateur) {
+        requireUser(idUtilisateur, Role.COMPTABLE, Role.ADMINISTRATEUR);
+        java.util.Map<Long, BigDecimal> nets = new java.util.HashMap<>();
+        for (PaiementExpedition operation : paiementDAO.findAll()) {
+            if (operation.getIdExpedition() == null || operation.getMontantPaye() == null) continue;
+            BigDecimal montant = operation.getMontantPaye();
+            String type = operation.getTypeOperation();
+            if (TYPE_REMBOURSEMENT.equals(type) || TYPE_ANNULATION.equals(type)) montant = montant.negate();
+            nets.merge(operation.getIdExpedition(), montant, BigDecimal::add);
+        }
+        java.util.Map<Long, SituationFinanciere> result = new java.util.HashMap<>();
+        for (Expedition expedition : expeditionDAO.findAll()) {
+            BigDecimal total = expedition.getMontantTotal();
+            BigDecimal net = nets.getOrDefault(expedition.getIdExpedition(), BigDecimal.ZERO);
+            BigDecimal reste = total == null ? null : total.subtract(net);
+            String statut = total == null ? "NON FACTURÉE" : net.signum() <= 0 ? "À PAYER"
+                    : net.compareTo(total) >= 0 ? "PAYÉ" : "PARTIEL";
+            result.put(expedition.getIdExpedition(), new SituationFinanciere(total, net, reste, statut));
+        }
+        return java.util.Map.copyOf(result);
+    }
+
     /**
      * Solde net d'une expédition : paiements moins remboursements et annulations.
      */
@@ -224,6 +263,13 @@ public class PaiementExpeditionService {
         requireId(idExpedition, "Identifiant expédition");
         findExpeditionOrThrow(idExpedition);
         return calculerSoldeNet(idExpedition);
+    }
+
+    /** Sérialise la facturation avec les écritures de paiement dans cette JVM. */
+    public <T> T executerVerrouille(Long idExpedition, Supplier<T> operation) {
+        requireId(idExpedition, "Identifiant expédition");
+        Objects.requireNonNull(operation, "operation");
+        synchronized (verrou(idExpedition)) { return operation.get(); }
     }
 
     // ------------------------------------------------------------------

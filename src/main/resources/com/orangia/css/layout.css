@@ -1,0 +1,62 @@
+/* ORANGIA shared desktop shell */
+.app-shell, .app-main, .app-content {
+    -fx-background-color: -orn-bg;
+}
+
+.app-sidebar, .sidebar, .fp-sidebar {
+    -fx-background-color: #193D2E;
+    -fx-border-color: transparent -orn-line transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.sidebar-brand { -fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold; }
+.sidebar-brand-sub { -fx-text-fill: #B9CBBF; -fx-font-size: 10.5px; }
+.sidebar-section, .menu-title {
+    -fx-text-fill: #A9C0B2; -fx-font-size: 10px; -fx-font-weight: bold;
+    -fx-padding: 8 10 4 10;
+}
+
+.sidebar-nav, .nav-button {
+    -fx-background-color: transparent; -fx-text-fill: #E7EFE9;
+    -fx-alignment: CENTER_LEFT; -fx-font-size: 12.5px; -fx-font-weight: normal;
+    -fx-padding: 9 12 9 12; -fx-background-radius: 8; -fx-cursor: hand;
+    -fx-effect: none;
+}
+.sidebar-nav:hover, .nav-button:hover {
+    -fx-background-color: rgba(255,255,255,0.09); -fx-text-fill: white;
+}
+.sidebar-nav-active, .nav-active, .sidebar-nav:focused {
+    -fx-background-color: #E8F1EA; -fx-text-fill: #193D2E;
+    -fx-font-weight: bold;
+}
+.sidebar-nav-child { -fx-font-size: 11.5px; -fx-text-fill: #C9D8CE; -fx-padding: 7 8 7 12; }
+.sidebar-logout, .logout-button {
+    -fx-background-color: transparent; -fx-text-fill: #F4D3CB;
+    -fx-alignment: CENTER_LEFT; -fx-padding: 9 12 9 12; -fx-background-radius: 8;
+    -fx-cursor: hand; -fx-effect: none;
+}
+.sidebar-logout:hover, .logout-button:hover { -fx-background-color: rgba(255,255,255,0.09); -fx-text-fill: white; }
+
+.app-topbar, .top-bar, .entete {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.topbar-title { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: -orn-ink; }
+.topbar-subtitle { -fx-font-size: 11.5px; -fx-text-fill: -orn-ink-muted; }
+.topbar-user { -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: -orn-ink; }
+.topbar-role { -fx-font-size: 10.5px; -fx-text-fill: -orn-green-700; }
+.message-banner {
+    -fx-padding: 10 18 10 18; -fx-background-radius: 8;
+    -fx-background-color: -orn-info-bg; -fx-text-fill: -orn-ink;
+}
+.app-content > .message-error { -fx-background-color: -orn-danger-bg; -fx-text-fill: -orn-danger; }
+.app-content > .message-success { -fx-background-color: -orn-success-bg; -fx-text-fill: -orn-success; }
+
+.page, .page-root, .page-body, .main-content { -fx-background-color: -orn-bg; }
+.page { -fx-padding: 24; }
+.page-body { -fx-padding: 22 26 26 26; }
+
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.button:focused, .text-field:focused, .combo-box:focused, .date-picker:focused,
+.text-area:focused, .table-view:focused { -fx-focus-color: -orn-orange-500; -fx-faint-focus-color: transparent; }

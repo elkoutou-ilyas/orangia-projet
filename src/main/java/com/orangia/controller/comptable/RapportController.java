@@ -1,32 +1,46 @@
 
 package com.orangia.controller.comptable;
 
-import com.orangia.dao.impl.DepenseDAOImpl;
-import com.orangia.dao.impl.ExpeditionDAOImpl;
-import com.orangia.dao.impl.RecolteDAOImpl;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.RapportService;
 import com.orangia.service.RapportService.RapportActivite;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.stage.FileChooser;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
-public class RapportController {
+public class RapportController implements TaskScopedController {
 
     // ========== SERVICE ==========
 
-    private final RapportService rapportService = new RapportService(
-            new RecolteDAOImpl(),
-            new ExpeditionDAOImpl(),
-            new DepenseDAOImpl());
+    private final RapportService rapportService;
+    private DatabaseTaskRunner taskRunner;
+
+    public RapportController(RapportService rapportService) {
+        this.rapportService = java.util.Objects.requireNonNull(rapportService, "rapportService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
+    private RapportActivite rapportActuel;
+    private RapportService.RapportDetail rapportDetailActuel;
 
     // ========== FXML COMPONENTS ==========
 
@@ -66,6 +80,13 @@ public class RapportController {
     @FXML
     private Label messageLabel;
 
+    @FXML private ComboBox<String> typeRapport;
+    @FXML private TextField fermeFilter;
+    @FXML private TextField clientFilter;
+    @FXML private TextField categorieFilter;
+    @FXML private TextField statutFilter;
+    @FXML private TableView<ObservableList<String>> detailTable;
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // ========== SESSION ==========
@@ -87,6 +108,12 @@ public class RapportController {
 
         if (dateFinPicker != null && dateFinPicker.getValue() == null) {
             dateFinPicker.setValue(aujourdHui);
+        }
+
+        if (typeRapport != null) {
+            typeRapport.setItems(FXCollections.observableArrayList(
+                    "GLOBAL", "VENTES", "PAIEMENTS", "DEPENSES", "DEMANDES", "STOCK_RECOLTES"));
+            typeRapport.getSelectionModel().selectFirst();
         }
 
         viderResultats();
@@ -125,22 +152,58 @@ public class RapportController {
                 return;
             }
 
-            // Appeler le service
-            RapportActivite rapport = rapportService.genererRapportActivite(
-                    debut,
-                    fin,
-                    utilisateurConnecte);
-
-            // Afficher les résultats
-            afficherRapport(rapport);
-
-            afficherSucces("Rapport généré avec succès.");
+            Utilisateur demandeur = utilisateurConnecte;
+            RapportService.TypeRapport type = RapportService.TypeRapport.valueOf(
+                    typeRapport == null || typeRapport.getValue() == null ? "GLOBAL" : typeRapport.getValue());
+            RapportService.FiltresRapport filtres = new RapportService.FiltresRapport(
+                    lireIdentifiant(fermeFilter, "ferme"), lireIdentifiant(clientFilter, "client"),
+                    valeur(categorieFilter), valeur(statutFilter));
+            taskRunner.submit(() -> new RapportsGeneres(
+                    rapportService.genererRapportActivite(debut, fin, demandeur),
+                    rapportService.genererRapportDetail(debut, fin, type, filtres, demandeur)), rapports -> {
+                afficherRapport(rapports.resume());
+                afficherDetail(rapports.detail());
+                afficherSucces("Rapport généré avec succès.");
+            }, erreur -> afficherErreur(erreur == null || erreur.getMessage() == null
+                    ? "Erreur lors de la génération du rapport." : erreur.getMessage()));
 
         } catch (Exception e) {
             afficherErreur(
                     e.getMessage() != null
                             ? e.getMessage()
                             : "Erreur lors de la génération du rapport.");
+        }
+    }
+
+    private Long lireIdentifiant(TextField field, String nom) {
+        String valeur = valeur(field);
+        if (valeur.isBlank()) return null;
+        try { return Long.valueOf(valeur); }
+        catch (NumberFormatException e) { throw new IllegalArgumentException("ID " + nom + " invalide."); }
+    }
+
+    private String valeur(TextField field) { return field == null || field.getText() == null ? "" : field.getText().trim(); }
+
+    private void afficherDetail(RapportService.RapportDetail detail) {
+        rapportDetailActuel = detail;
+        if (detailTable == null) return;
+        detailTable.getColumns().clear();
+        for (int index = 0; index < detail.colonnes().size(); index++) {
+            final int colonneIndex = index;
+            TableColumn<ObservableList<String>, String> colonne = new TableColumn<>(detail.colonnes().get(index));
+            colonne.setCellValueFactory(cell -> new SimpleStringProperty(
+                    colonneIndex < cell.getValue().size() ? cell.getValue().get(colonneIndex) : ""));
+            colonne.setPrefWidth(135);
+            detailTable.getColumns().add(colonne);
+        }
+        ObservableList<ObservableList<String>> rows = FXCollections.observableArrayList();
+        detail.lignes().forEach(ligne -> rows.add(FXCollections.observableArrayList(ligne)));
+        detailTable.setItems(rows);
+        if (messageLabel != null) {
+            String recapitulatif = detail.synthese().entrySet().stream()
+                    .map(entry -> entry.getKey() + " : " + entry.getValue())
+                    .reduce((a, b) -> a + " · " + b).orElse("");
+            messageLabel.setText(recapitulatif);
         }
     }
 
@@ -152,6 +215,8 @@ public class RapportController {
             afficherErreur("Aucun résultat disponible.");
             return;
         }
+
+        rapportActuel = rapport;
 
         setLabel(
                 nombreRecoltesLabel,
@@ -193,10 +258,67 @@ public class RapportController {
 
     }
 
+    @FXML
+    private void exporterCsv() {
+        exporter(false);
+    }
+
+    @FXML
+    private void exporterPdf() {
+        exporter(true);
+    }
+
+    private void exporter(boolean pdf) {
+        if (rapportDetailActuel == null && rapportActuel == null) {
+            afficherErreur("Générez d'abord un rapport.");
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Exporter le rapport comptable");
+        chooser.setInitialFileName(pdf ? "rapport-comptable.pdf" : "rapport-comptable.csv");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                pdf ? "Document PDF" : "Fichier CSV", pdf ? "*.pdf" : "*.csv"));
+        java.io.File fichier = chooser.showSaveDialog(messageLabel == null || messageLabel.getScene() == null
+                ? null : messageLabel.getScene().getWindow());
+        if (fichier == null) {
+            return;
+        }
+
+        RapportService.RapportDetail detail = rapportDetailActuel;
+        List<String> headers = detail == null ? List.of("Indicateur", "Valeur") : detail.colonnes();
+        List<List<String>> rows = detail == null
+                ? List.of(List.of("Période", rapportActuel.getDateDebut() + " - " + rapportActuel.getDateFin()),
+                        List.of("Ventes confirmées (DH)", formatMontant(rapportActuel.getChiffreAffaires())),
+                        List.of("Dépenses (DH)", formatMontant(rapportActuel.getTotalDepenses())))
+                : detail.lignes();
+        String resume = detail == null ? "Rapport comptable" : "Période : " + detail.dateDebut()
+                + " - " + detail.dateFin() + " · Type : " + detail.type();
+        try {
+            if (pdf) {
+                com.orangia.util.PdfGenerator.generateTableReport(fichier.toPath(),
+                        "Rapport comptable", resume,
+                        headers, rows);
+            } else {
+                com.orangia.util.CsvGenerator.generate(fichier.toPath(), headers, rows);
+            }
+            afficherSucces("Rapport exporté.");
+        } catch (Exception erreur) {
+            afficherErreur(erreur.getMessage() == null ? "Échec de l'export du rapport." : erreur.getMessage());
+        }
+    }
+
     // ========== VIDER LES RESULTATS ==========
 
     @FXML
     public void viderResultats() {
+
+        rapportActuel = null;
+        rapportDetailActuel = null;
+        if (detailTable != null) {
+            detailTable.getColumns().clear();
+            detailTable.getItems().clear();
+        }
 
         setLabel(nombreRecoltesLabel, "0");
         setLabel(totalRecolteKgLabel, "0 kg");
@@ -267,4 +389,6 @@ public class RapportController {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    private record RapportsGeneres(RapportActivite resume, RapportService.RapportDetail detail) { }
 }

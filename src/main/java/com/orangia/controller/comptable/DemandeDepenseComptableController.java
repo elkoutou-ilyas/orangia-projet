@@ -5,6 +5,8 @@ import com.orangia.model.DemandeDepense;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.DemandeDepenseService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -30,9 +32,16 @@ import java.util.Optional;
  * Le comptable peut consulter, accepter et refuser les demandes.
  * L'administrateur dispose uniquement d'un accès en lecture.
  */
-public class DemandeDepenseComptableController {
+public class DemandeDepenseComptableController implements TaskScopedController {
 
-    private final DemandeDepenseService demandeService = new DemandeDepenseService();
+    private final DemandeDepenseService demandeService;
+    private DatabaseTaskRunner taskRunner;
+
+    public DemandeDepenseComptableController(DemandeDepenseService demandeService) {
+        this.demandeService = java.util.Objects.requireNonNull(demandeService, "demandeService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -195,10 +204,9 @@ public class DemandeDepenseComptableController {
         try {
             verifierAccesLecture();
 
-            List<DemandeDepense> resultat = demandeService.getDemandes(
-                    getIdUtilisateurConnecte());
-
-            demandes.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> demandeService.getDemandes(utilisateurId), demandes::setAll,
+                    e -> afficherErreur("Chargement des demandes", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -217,10 +225,9 @@ public class DemandeDepenseComptableController {
         try {
             verifierAccesLecture();
 
-            List<DemandeDepense> resultat = demandeService.getPendingDemandes(
-                    getIdUtilisateurConnecte());
-
-            demandes.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> demandeService.getPendingDemandes(utilisateurId), demandes::setAll,
+                    e -> afficherErreur("Demandes en attente", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -241,11 +248,9 @@ public class DemandeDepenseComptableController {
 
             Long idFerme = lireIdentifiantOptionnel(txtIdFerme);
 
-            List<DemandeDepense> resultat = demandeService.getDemandesByFerme(
-                    getIdUtilisateurConnecte(),
-                    idFerme);
-
-            demandes.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> demandeService.getDemandesByFerme(utilisateurId, idFerme), demandes::setAll,
+                    e -> afficherErreur("Recherche par ferme", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -280,16 +285,16 @@ public class DemandeDepenseComptableController {
                 return;
             }
 
-            demandeService.acceptDemande(
-                    getIdUtilisateurConnecte(),
-                    selectionnee.getIdDemande(),
-                    commentaire);
-
-            afficherInformation(
-                    "La demande a été acceptée avec succès.");
-
-            viderChampsDecision();
-            chargerDemandesEnAttente();
+            Long utilisateurId = getIdUtilisateurConnecte();
+            Long demandeId = selectionnee.getIdDemande();
+            taskRunner.submit(() -> {
+                demandeService.acceptDemande(utilisateurId, demandeId, commentaire);
+                return demandeService.getPendingDemandes(utilisateurId);
+            }, resultat -> {
+                afficherInformation("La demande a été acceptée avec succès.");
+                viderChampsDecision();
+                demandes.setAll(resultat);
+            }, e -> afficherErreur("Acceptation de la demande", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -326,16 +331,16 @@ public class DemandeDepenseComptableController {
                 return;
             }
 
-            demandeService.refuseDemande(
-                    getIdUtilisateurConnecte(),
-                    selectionnee.getIdDemande(),
-                    motif);
-
-            afficherInformation(
-                    "La demande a été refusée.");
-
-            viderChampsDecision();
-            chargerDemandesEnAttente();
+            Long utilisateurId = getIdUtilisateurConnecte();
+            Long demandeId = selectionnee.getIdDemande();
+            taskRunner.submit(() -> {
+                demandeService.refuseDemande(utilisateurId, demandeId, motif);
+                return demandeService.getPendingDemandes(utilisateurId);
+            }, resultat -> {
+                afficherInformation("La demande a été refusée.");
+                viderChampsDecision();
+                demandes.setAll(resultat);
+            }, e -> afficherErreur("Refus de la demande", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -483,5 +488,9 @@ public class DemandeDepenseComptableController {
         alert.setContentText(message);
 
         return alert.showAndWait();
+    }
+
+    private static String message(Throwable erreur) {
+        return erreur == null || erreur.getMessage() == null ? "Erreur inconnue." : erreur.getMessage();
     }
 }

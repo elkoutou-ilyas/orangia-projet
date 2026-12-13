@@ -9,7 +9,7 @@
             fx:controller="com.orangia.controller.comptable.RecoltesStockComptableController"
             prefWidth="1200.0"
             prefHeight="780.0"
-            style="-fx-background-color: #F8F5ED;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="15">
@@ -18,21 +18,21 @@
             </padding>
 
             <Label text="Gestion des récoltes et du stock"
-                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <Label text="Consultation des récoltes et suivi du stock disponible par ferme."
-                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+                   style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
 
             <HBox spacing="12" alignment="CENTER_LEFT">
                 <VBox spacing="6">
                     <Label text="Date de début"
-                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                     <DatePicker fx:id="dateDebut" prefWidth="165"/>
                 </VBox>
 
                 <VBox spacing="6">
                     <Label text="Date de fin"
-                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                     <DatePicker fx:id="dateFin" prefWidth="165"/>
                 </VBox>
 
@@ -40,14 +40,14 @@
                     <Label text=" "/>
                     <Button text="Filtrer les récoltes"
                             onAction="#chargerRecoltes"
-                            style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                            style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
                 </VBox>
 
                 <VBox spacing="6">
                     <Label text=" "/>
                     <Button text="Actualiser tout"
                             onAction="#actualiserDonnees"
-                            style="-fx-background-color: #285943; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                            style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
                 </VBox>
             </HBox>
 
@@ -60,39 +60,39 @@
                 </columnConstraints>
 
                 <VBox spacing="8" GridPane.columnIndex="0"
-                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 9; -fx-padding: 15;">
                     <Label text="Total récolté"
-                           style="-fx-text-fill: #777777;"/>
+                           style="-fx-text-fill: -orn-ink-muted;"/>
                     <Label fx:id="lblTotalRecoltes"
                            text="0 kg"
-                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                 </VBox>
 
                 <VBox spacing="8" GridPane.columnIndex="1"
-                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 9; -fx-padding: 15;">
                     <Label text="Nombre de récoltes"
-                           style="-fx-text-fill: #777777;"/>
+                           style="-fx-text-fill: -orn-ink-muted;"/>
                     <Label fx:id="lblNombreRecoltes"
                            text="0"
-                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                 </VBox>
 
                 <VBox spacing="8" GridPane.columnIndex="2"
-                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 9; -fx-padding: 15;">
                     <Label text="Stock disponible"
-                           style="-fx-text-fill: #777777;"/>
+                           style="-fx-text-fill: -orn-ink-muted;"/>
                     <Label fx:id="lblTotalStock"
                            text="0 kg"
-                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #E58A24;"/>
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -orn-orange-500;"/>
                 </VBox>
 
                 <VBox spacing="8" GridPane.columnIndex="3"
-                      style="-fx-background-color: white; -fx-background-radius: 9; -fx-padding: 15;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 9; -fx-padding: 15;">
                     <Label text="Nombre de fermes"
-                           style="-fx-text-fill: #777777;"/>
+                           style="-fx-text-fill: -orn-ink-muted;"/>
                     <Label fx:id="lblNombreFermes"
                            text="0"
-                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #E58A24;"/>
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -orn-orange-500;"/>
                 </VBox>
             </GridPane>
         </VBox>
@@ -110,7 +110,7 @@
                             </padding>
 
                             <Label text="Liste des récoltes"
-                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
                             <TableView fx:id="tableRecoltes"
                                        VBox.vgrow="ALWAYS"
@@ -160,7 +160,7 @@
 
                                 <placeholder>
                                     <Label text="Aucune récolte disponible."
-                                           style="-fx-text-fill: #888888;"/>
+                                           style="-fx-text-fill: -orn-ink-muted;"/>
                                 </placeholder>
                             </TableView>
                         </VBox>
@@ -175,11 +175,11 @@
                             </padding>
 
                             <Label text="Stock disponible par ferme"
-                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
                             <Button text="Actualiser le stock"
                                     onAction="#chargerStocks"
-                                    style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                                    style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
 
                             <TableView fx:id="tableStocks"
                                        VBox.vgrow="ALWAYS"
@@ -197,7 +197,7 @@
 
                                 <placeholder>
                                     <Label text="Aucune donnée de stock disponible."
-                                           style="-fx-text-fill: #888888;"/>
+                                           style="-fx-text-fill: -orn-ink-muted;"/>
                                 </placeholder>
                             </TableView>
                         </VBox>

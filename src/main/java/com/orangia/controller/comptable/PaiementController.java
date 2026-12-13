@@ -4,6 +4,8 @@ package com.orangia.controller.comptable;
 import com.orangia.model.PaiementExpedition;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.PaiementExpeditionService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -19,9 +21,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public class PaiementController {
+public class PaiementController implements TaskScopedController {
 
-    private final PaiementExpeditionService paiementService = new PaiementExpeditionService();
+    private final PaiementExpeditionService paiementService;
+    private DatabaseTaskRunner taskRunner;
+
+    public PaiementController(PaiementExpeditionService paiementService) {
+        this.paiementService = java.util.Objects.requireNonNull(paiementService, "paiementService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -130,9 +139,9 @@ public class PaiementController {
     @FXML
     public void chargerPaiements() {
         try {
-            List<PaiementExpedition> resultat = paiementService.getAllOperations(getIdUtilisateur());
-
-            paiements.setAll(resultat);
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(() -> paiementService.getAllOperations(utilisateurId), paiements::setAll,
+                    e -> afficherErreur("Erreur de chargement", message(e)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -157,21 +166,10 @@ public class PaiementController {
             String mode = lireModePaiement();
             String reference = lireReference();
             String observation = lireObservation();
-
-            paiementService.enregistrerPaiement(
-                    getIdUtilisateur(),
-                    idExpedition,
-                    montant,
-                    date,
-                    mode,
-                    reference,
-                    observation);
-
-            afficherInformation(
-                    "Le paiement a été enregistré avec succès.");
-
-            viderChamps();
-            chargerPaiements();
+            Long utilisateurId = getIdUtilisateur();
+            executerOperationFinanciere(utilisateurId, "Le paiement a été enregistré avec succès.", () ->
+                    paiementService.enregistrerPaiement(utilisateurId, idExpedition, montant, date, mode, reference, observation),
+                    "Impossible d'enregistrer le paiement");
 
         } catch (Exception e) {
             afficherErreur(
@@ -193,20 +191,11 @@ public class PaiementController {
                     ? datePaiement.getValue()
                     : LocalDate.now();
 
-            paiementService.rembourser(
-                    getIdUtilisateur(),
-                    idExpedition,
-                    montant,
-                    date,
-                    lireModePaiement(),
-                    lireReference(),
-                    lireObservation());
-
-            afficherInformation(
-                    "Le remboursement a été enregistré avec succès.");
-
-            viderChamps();
-            chargerPaiements();
+            String mode = lireModePaiement(); String reference = lireReference(); String observation = lireObservation();
+            Long utilisateurId = getIdUtilisateur();
+            executerOperationFinanciere(utilisateurId, "Le remboursement a été enregistré avec succès.", () ->
+                    paiementService.rembourser(utilisateurId, idExpedition, montant, date, mode, reference, observation),
+                    "Impossible d'enregistrer le remboursement");
 
         } catch (Exception e) {
             afficherErreur(
@@ -228,20 +217,11 @@ public class PaiementController {
                     ? datePaiement.getValue()
                     : LocalDate.now();
 
-            paiementService.traiterAnnulationFinanciere(
-                    getIdUtilisateur(),
-                    idExpedition,
-                    montant,
-                    date,
-                    lireModePaiement(),
-                    lireReference(),
-                    lireObservation());
-
-            afficherInformation(
-                    "L'annulation financière a été enregistrée.");
-
-            viderChamps();
-            chargerPaiements();
+            String mode = lireModePaiement(); String reference = lireReference(); String observation = lireObservation();
+            Long utilisateurId = getIdUtilisateur();
+            executerOperationFinanciere(utilisateurId, "L'annulation financière a été enregistrée.", () ->
+                    paiementService.traiterAnnulationFinanciere(utilisateurId, idExpedition, montant, date, mode, reference, observation),
+                    "Erreur lors de l'annulation financière");
 
         } catch (Exception e) {
             afficherErreur(
@@ -257,17 +237,14 @@ public class PaiementController {
     public void consulterHistorique() {
         try {
             Long idExpedition = lireIdExpedition();
-
-            List<PaiementExpedition> resultat = paiementService.getOperationsByExpedition(
-                    getIdUtilisateur(),
-                    idExpedition);
-
-            paiements.setAll(resultat);
-
-            afficherInformation(
-                    "Historique chargé : "
-                            + resultat.size()
-                            + " opération(s).");
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(
+                    () -> paiementService.getOperationsByExpedition(utilisateurId, idExpedition),
+                    resultat -> {
+                        paiements.setAll(resultat);
+                        afficherInformation("Historique chargé : " + resultat.size() + " opération(s).");
+                    },
+                    erreur -> afficherErreur("Erreur de consultation", message(erreur)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -283,15 +260,12 @@ public class PaiementController {
     public void consulterSoldeNet() {
         try {
             Long idExpedition = lireIdExpedition();
-
-            BigDecimal solde = paiementService.getSoldeNet(
-                    getIdUtilisateur(),
-                    idExpedition);
-
-            afficherInformation(
-                    "Le solde net de l'expédition est : "
-                            + solde.toPlainString()
-                            + " DH");
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(
+                    () -> paiementService.getSoldeNet(utilisateurId, idExpedition),
+                    solde -> afficherInformation("Le solde net de l'expédition est : "
+                            + solde.toPlainString() + " DH"),
+                    erreur -> afficherErreur("Erreur de calcul du solde", message(erreur)));
 
         } catch (Exception e) {
             afficherErreur(
@@ -376,5 +350,20 @@ public class PaiementController {
                         ? "Une erreur est survenue."
                         : message);
         alert.showAndWait();
+    }
+
+    private void executerOperationFinanciere(Long utilisateurId, String succes, Runnable operation, String erreur) {
+        taskRunner.submit(() -> {
+            operation.run();
+            return paiementService.getAllOperations(utilisateurId);
+        }, resultat -> {
+            afficherInformation(succes);
+            viderChamps();
+            paiements.setAll(resultat);
+        }, cause -> afficherErreur(erreur, message(cause)));
+    }
+
+    private static String message(Throwable erreur) {
+        return erreur == null || erreur.getMessage() == null ? "Erreur inconnue." : erreur.getMessage();
     }
 }

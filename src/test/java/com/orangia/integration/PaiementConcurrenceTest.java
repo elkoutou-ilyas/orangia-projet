@@ -33,9 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * deux paiements (ou plus) simultanés sur la même expédition ne doivent jamais
  * faire dépasser le total net du montant dû.
  *
- * <p>Ce test valide la protection au niveau Service (verrou par expédition dans la JVM).
- * Il ne couvre pas deux instances de l'application connectées à la même base : voir
- * le rapport de test (nécessite une transaction PostgreSQL avec SELECT ... FOR UPDATE).</p>
+ * <p>Ce test vérifie la sérialisation du DAO en mémoire. Le DAO PostgreSQL applique
+ * en plus un verrou de ligne transactionnel ; aucun serveur PostgreSQL de test
+ * isolé n'est configuré pour exercer cette implémentation sans toucher aux données.</p>
  */
 class PaiementConcurrenceTest {
 
@@ -45,6 +45,7 @@ class PaiementConcurrenceTest {
         FakeUtilisateurDAO users = new FakeUtilisateurDAO();
         FakeExpeditionDAO expeditions = new FakeExpeditionDAO();
         FakePaiementExpeditionDAO paiements = new FakePaiementExpeditionDAO();
+        paiements.expeditionDAO = expeditions;
         PaiementExpeditionService service = new PaiementExpeditionService(paiements, expeditions, users);
         Long comptable = users.add(user(Role.COMPTABLE, null, "ACTIF")).getIdUtilisateur();
 
@@ -99,6 +100,7 @@ class PaiementConcurrenceTest {
         FakeUtilisateurDAO users = new FakeUtilisateurDAO();
         FakeExpeditionDAO expeditions = new FakeExpeditionDAO();
         FakePaiementExpeditionDAO paiements = new FakePaiementExpeditionDAO();
+        paiements.expeditionDAO = expeditions;
         PaiementExpeditionService service = new PaiementExpeditionService(paiements, expeditions, users);
 
         Long comptable = users.add(user(Role.COMPTABLE, null, "ACTIF")).getIdUtilisateur();

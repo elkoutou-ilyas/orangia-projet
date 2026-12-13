@@ -1,0 +1,37 @@
+/* ==========================================================================
+   ORANGIA — Espace Comptable (Financial Monitoring)
+   Fichier : src/main/resources/com/orangia/css/comptable.css
+   Identité : Dépenses, paiements, documents, rapports financiers & stocks
+   ========================================================================== */
+
+.finance-card,
+.report-panel,
+.document-panel {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 12, 0, 0, 2);
+}
+
+.finance-kpi {
+    -fx-border-color: -orn-info -orn-line -orn-line -orn-line;
+    -fx-border-width: 3 1 1 1;
+}
+
+.amount-positive {
+    -fx-text-fill: -orn-success;
+    -fx-font-weight: bold;
+}
+
+.amount-negative {
+    -fx-text-fill: -orn-danger;
+    -fx-font-weight: bold;
+}
+
+.amount-pending {
+    -fx-text-fill: -orn-warning-text;
+    -fx-font-weight: bold;
+}

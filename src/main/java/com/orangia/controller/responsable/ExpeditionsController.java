@@ -7,15 +7,15 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.math.BigDecimal;
+import java.util.List;
 
-public class ExpeditionsController {
+public class ExpeditionsController extends BaseResponsable {
     @FXML private TableView<Expedition> table;
     @FXML private TableColumn<Expedition, String> colReference, colDate, colQuantite, colStatut;
     @FXML private TextField client, reference, quantite;
     @FXML private DatePicker date;
 
     private ExpeditionService service;
-    private Utilisateur acteur;
 
     @FXML private void initialize() {
         colReference.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getReference()));
@@ -28,39 +28,41 @@ public class ExpeditionsController {
     public void init(ExpeditionService service, Utilisateur acteur) {
         this.service = service;
         this.acteur = acteur;
-        executer(() -> { });
+        charger();
     }
 
     @FXML private void creer() {
-        executer(() -> {
-            Expedition e = new Expedition();
-            e.setIdFerme(acteur.getIdFerme());
-            e.setIdClient(Long.valueOf(client.getText().trim()));
-            e.setReference(reference.getText().trim());
-            e.setDateExpedition(date.getValue());
-            e.setQuantiteKg(new BigDecimal(quantite.getText().trim()));
-            service.creer(e, acteur);
-        });
+        Expedition expedition;
+        try {
+            expedition = new Expedition();
+            expedition.setIdFerme(acteur.getIdFerme());
+            expedition.setIdClient(Long.valueOf(client.getText().trim()));
+            expedition.setReference(reference.getText().trim());
+            expedition.setDateExpedition(date.getValue());
+            expedition.setQuantiteKg(new BigDecimal(quantite.getText().trim()));
+        } catch (NumberFormatException e) { erreur("Client et quantité doivent être des nombres."); return; }
+        executerEnArrierePlan(() -> {
+            service.creer(expedition, acteur);
+            return service.listerParFerme(acteur.getIdFerme(), acteur);
+        }, this::afficher);
     }
 
     @FXML private void envoyer() {
-        executer(() -> {
-            Expedition e = table.getSelectionModel().getSelectedItem();
-            if (e == null) throw new IllegalStateException("Sélectionnez une expédition.");
-            service.soumettre(e.getIdExpedition(), acteur);
-        });
+        Expedition e = table.getSelectionModel().getSelectedItem();
+        if (e == null) { erreur("Sélectionnez une expédition."); return; }
+        Long id = e.getIdExpedition();
+        executerEnArrierePlan(() -> {
+            service.soumettre(id, acteur);
+            return service.listerParFerme(acteur.getIdFerme(), acteur);
+        }, this::afficher);
     }
 
-    private void executer(Runnable action) {
-        try {
-            action.run();
-            table.setItems(FXCollections.observableArrayList(
-                    service.listerParFerme(acteur.getIdFerme(), acteur)));
-        } catch (NumberFormatException e) {
-            erreur("Client et quantité doivent être des nombres.");
-        } catch (RuntimeException e) {
-            erreur(e.getMessage());
-        }
+    private void charger() {
+        executerEnArrierePlan(() -> service.listerParFerme(acteur.getIdFerme(), acteur), this::afficher);
+    }
+
+    private void afficher(List<Expedition> lignes) {
+        table.setItems(FXCollections.observableArrayList(lignes));
     }
 
     private void erreur(String message) {

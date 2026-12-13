@@ -4,6 +4,8 @@ package com.orangia.controller.comptable;
 import com.orangia.model.Client;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.ClientService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -16,9 +18,16 @@ import javafx.scene.control.TextField;
 import java.util.List;
 import java.util.Optional;
 
-public class ClientController {
+public class ClientController implements TaskScopedController {
 
-    private final ClientService clientService = new ClientService();
+    private final ClientService clientService;
+    private DatabaseTaskRunner taskRunner;
+
+    public ClientController(ClientService clientService) {
+        this.clientService = java.util.Objects.requireNonNull(clientService, "clientService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -61,6 +70,9 @@ public class ClientController {
     @FXML
     private TextField txtNotes;
 
+    @FXML
+    private TextField txtRecherche;
+
     private final ObservableList<Client> clients = FXCollections.observableArrayList();
 
     public void setUtilisateurConnecte(Utilisateur utilisateur) {
@@ -87,10 +99,9 @@ public class ClientController {
     @FXML
     public void chargerClients() {
         try {
-            List<Client> liste = clientService.getAllClients(getIdUtilisateur());
-
-            clients.setAll(liste);
-
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(() -> clientService.getAllClients(utilisateurId), clients::setAll,
+                    e -> afficherErreur("Erreur lors du chargement des clients", message(e)));
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement des clients",
                     e.getMessage());
@@ -110,11 +121,15 @@ public class ClientController {
             client.setVille(txtVille.getText().trim());
             client.setNotes(txtNotes.getText().trim());
 
-            clientService.addClient(getIdUtilisateur(), client);
-
-            afficherInformation("Client ajouté avec succès.");
-            viderChamps();
-            chargerClients();
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(() -> {
+                clientService.addClient(utilisateurId, client);
+                return clientService.getAllClients(utilisateurId);
+            }, lignes -> {
+                clients.setAll(lignes);
+                afficherInformation("Client ajouté avec succès.");
+                viderChamps();
+            }, e -> afficherErreur("Impossible d'ajouter le client", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Impossible d'ajouter le client",
@@ -144,13 +159,15 @@ public class ClientController {
             modifications.setVille(txtVille.getText().trim());
             modifications.setNotes(txtNotes.getText().trim());
 
-            clientService.updateClient(
-                    getIdUtilisateur(),
-                    selection.getIdClient(),
-                    modifications);
-
-            afficherInformation("Client modifié avec succès.");
-            chargerClients();
+            Long utilisateurId = getIdUtilisateur();
+            Long clientId = selection.getIdClient();
+            taskRunner.submit(() -> {
+                clientService.updateClient(utilisateurId, clientId, modifications);
+                return clientService.getAllClients(utilisateurId);
+            }, lignes -> {
+                clients.setAll(lignes);
+                afficherInformation("Client modifié avec succès.");
+            }, e -> afficherErreur("Impossible de modifier le client", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Impossible de modifier le client",
@@ -161,11 +178,11 @@ public class ClientController {
     @FXML
     public void rechercherClient() {
         try {
-            String nom = txtNom.getText().trim();
+            String nom = txtRecherche == null ? "" : txtRecherche.getText().trim();
 
-            List<Client> resultat = clientService.searchClients(getIdUtilisateur(), nom);
-
-            clients.setAll(resultat);
+            Long utilisateurId = getIdUtilisateur();
+            taskRunner.submit(() -> clientService.searchClients(utilisateurId, nom), clients::setAll,
+                    e -> afficherErreur("Erreur de recherche", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Erreur de recherche", e.getMessage());
@@ -182,11 +199,10 @@ public class ClientController {
                 return;
             }
 
-            Optional<Client> resultat = clientService.getClientById(
-                    getIdUtilisateur(),
-                    selection.getIdClient());
-
-            resultat.ifPresent(client -> {
+            Long utilisateurId = getIdUtilisateur();
+            Long clientId = selection.getIdClient();
+            taskRunner.submit(() -> clientService.getClientById(utilisateurId, clientId), resultat ->
+                resultat.ifPresent(client -> {
                 txtCode.setText(client.getCodeClient());
                 txtNom.setText(client.getNomClient());
                 txtTelephone.setText(client.getTelephone());
@@ -194,7 +210,7 @@ public class ClientController {
                 txtAdresse.setText(client.getAdresse());
                 txtVille.setText(client.getVille());
                 txtNotes.setText(client.getNotes());
-            });
+                }), e -> afficherErreur("Erreur", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Erreur", e.getMessage());
@@ -213,12 +229,15 @@ public class ClientController {
                 return;
             }
 
-            clientService.deactivateClient(
-                    getIdUtilisateur(),
-                    selection.getIdClient());
-
-            afficherInformation("Client désactivé avec succès.");
-            chargerClients();
+            Long utilisateurId = getIdUtilisateur();
+            Long clientId = selection.getIdClient();
+            taskRunner.submit(() -> {
+                clientService.deactivateClient(utilisateurId, clientId);
+                return clientService.getAllClients(utilisateurId);
+            }, lignes -> {
+                clients.setAll(lignes);
+                afficherInformation("Client désactivé avec succès.");
+            }, e -> afficherErreur("Impossible de désactiver le client", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Impossible de désactiver le client",
@@ -251,5 +270,9 @@ public class ClientController {
         alert.setContentText(
                 message == null ? "Une erreur est survenue." : message);
         alert.showAndWait();
+    }
+
+    private static String message(Throwable erreur) {
+        return erreur == null || erreur.getMessage() == null ? "Erreur inconnue." : erreur.getMessage();
     }
 }

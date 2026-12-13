@@ -9,14 +9,13 @@ import javafx.scene.control.*;
 import java.math.BigDecimal;
 import java.util.List;
 
-public class RecoltesController {
+public class RecoltesController extends BaseResponsable {
     @FXML private TableView<Recolte> table;
     @FXML private TableColumn<Recolte, String> colReference, colDate, colQuantite, colStatut;
     @FXML private TextField parcelle, reference, quantite, qualite, recherche;
     @FXML private DatePicker date;
 
     private RecolteService service;
-    private Utilisateur acteur;
     private List<Recolte> recoltes = List.of();
 
     @FXML private void initialize() {
@@ -39,25 +38,47 @@ public class RecoltesController {
     public void init(RecolteService service, Utilisateur acteur) {
         this.service = service;
         this.acteur = acteur;
-        executer(() -> { });
+        charger();
     }
 
     @FXML private void creer() {
-        executer(() -> service.creer(remplir(new Recolte()), acteur));
+        Recolte nouvelle;
+        try { nouvelle = remplir(new Recolte()); }
+        catch (RuntimeException e) { erreur(messageErreurSaisie(e)); return; }
+        executerEnArrierePlan(() -> {
+            service.creer(nouvelle, acteur);
+            return service.listerParFerme(acteur.getIdFerme(), acteur);
+        }, this::afficher);
     }
 
     @FXML private void modifier() {
-        executer(() -> {
-            Recolte r = service.trouverParId(selection().getIdRecolte());
-            service.modifier(remplir(r), acteur);
-        });
+        Long id;
+        Recolte formulaire;
+        try { id = selection().getIdRecolte(); formulaire = remplir(new Recolte()); }
+        catch (RuntimeException e) { erreur(messageErreurSaisie(e)); return; }
+        executerEnArrierePlan(() -> {
+            Recolte r = service.trouverParId(id);
+            r.setParcelle(formulaire.getParcelle());
+            r.setReference(formulaire.getReference());
+            r.setDateRecolte(formulaire.getDateRecolte());
+            r.setQuantiteKg(formulaire.getQuantiteKg());
+            r.setQualite(formulaire.getQualite());
+            service.modifier(r, acteur);
+            return service.listerParFerme(acteur.getIdFerme(), acteur);
+        }, this::afficher);
     }
 
     @FXML private void annuler() {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setHeaderText("Motif d'annulation");
+        Long recolteId;
+        try { recolteId = selection().getIdRecolte(); }
+        catch (RuntimeException e) { erreur(e.getMessage()); return; }
         dialog.showAndWait().ifPresent(motif ->
-                executer(() -> service.annuler(selection().getIdRecolte(), motif, acteur)));
+                executerEnArrierePlan(() -> {
+                    service.annuler(recolteId, motif, acteur);
+                    return service.listerParFerme(acteur.getIdFerme(), acteur);
+                }, this::afficher));
     }
 
     private Recolte remplir(Recolte r) {
@@ -83,16 +104,17 @@ public class RecoltesController {
                 .filter(r -> String.valueOf(r.getReference()).toLowerCase().contains(q)).toList()));
     }
 
-    private void executer(Runnable action) {
-        try {
-            action.run();
-            recoltes = service.listerParFerme(acteur.getIdFerme(), acteur);
-            filtrer();
-        } catch (NumberFormatException e) {
-            erreur("Parcelle et quantité doivent être des nombres.");
-        } catch (RuntimeException e) {
-            erreur(e.getMessage());
-        }
+    private void charger() {
+        executerEnArrierePlan(() -> service.listerParFerme(acteur.getIdFerme(), acteur), this::afficher);
+    }
+
+    private void afficher(List<Recolte> lignes) {
+        recoltes = lignes;
+        filtrer();
+    }
+
+    private String messageErreurSaisie(RuntimeException e) {
+        return e instanceof NumberFormatException ? "Parcelle et quantité doivent être des nombres." : e.getMessage();
     }
 
     private void erreur(String message) {

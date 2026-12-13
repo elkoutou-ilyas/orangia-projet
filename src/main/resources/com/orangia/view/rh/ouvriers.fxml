@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@../responsable/style.css" fx:controller="com.orangia.controller.rh.OuvriersController">
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.OuvriersController">
   <Label text="Ouvriers" styleClass="titre"/>
   <FlowPane hgap="10" vgap="10">
     <TextField fx:id="code" promptText="Code"/>

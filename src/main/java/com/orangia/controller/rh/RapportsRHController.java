@@ -9,10 +9,12 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class RapportsRHController extends BaseRH {
+    private record Rapport(List<Salaire> salaires, BigDecimal total) {}
     @FXML private TableView<Salaire> table;
     @FXML private DatePicker debut, fin;
     @FXML private Label stats;
     private RapportRHService service;
+    private Rapport rapportActuel;
 
     @FXML private void initialize() {
         col(table, "Ouvrier", Salaire::getIdOuvrier);
@@ -25,11 +27,16 @@ public class RapportsRHController extends BaseRH {
     public void init(RapportRHService s, Utilisateur u) { service = s; acteur = u; }
 
     @FXML private void generer() {
-        executer(() -> {
-            table.getItems().setAll(service.genererRapportSalairesPeriode(debut.getValue(), fin.getValue(), acteur.getRole()));
-            BigDecimal total = table.getItems().stream().map(Salaire::getMontantTotal)
+        LocalDate dateDebut = debut.getValue(); LocalDate dateFin = fin.getValue();
+        executerEnArrierePlan(() -> {
+            List<Salaire> salaires = service.genererRapportSalairesPeriode(dateDebut, dateFin, acteur.getRole());
+            BigDecimal total = salaires.stream().map(Salaire::getMontantTotal)
                     .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-            stats.setText(table.getItems().size() + " salaire(s), total : " + total);
+            return new Rapport(salaires, total);
+        }, rapport -> {
+            rapportActuel = rapport;
+            table.getItems().setAll(rapport.salaires());
+            stats.setText(rapport.salaires().size() + " salaire(s), total : " + rapport.total());
         });
     }
     @FXML private void exporterPdf() {
@@ -44,5 +51,27 @@ public class RapportsRHController extends BaseRH {
                     table.getItems().stream().map(s -> table.getColumns().stream()
                             .map(c -> String.valueOf(c.getCellData(s))).toList()).toList());
         });
+    }
+
+    @FXML private void exporterCsv() {
+        if (rapportActuel == null || rapportActuel.salaires().isEmpty()) {
+            com.orangia.util.AlertUtil.showError("Export RH", "Générez d'abord un rapport contenant des salaires.");
+            return;
+        }
+        var choix = new javafx.stage.FileChooser();
+        choix.setInitialFileName("rapport-rh.csv");
+        var fichier = choix.showSaveDialog(table.getScene().getWindow());
+        if (fichier == null) return;
+        try {
+            com.orangia.util.CsvGenerator.generate(fichier.toPath(),
+                    table.getColumns().stream().map(TableColumn::getText).toList(),
+                    rapportActuel.salaires().stream().map(s -> table.getColumns().stream()
+                            .map(c -> {
+                                Object valeur = c.getCellData(s);
+                                return valeur == null ? "" : valeur.toString();
+                            }).toList()).toList());
+        } catch (java.io.IOException e) {
+            com.orangia.util.AlertUtil.showError("Export RH", e.getMessage());
+        }
     }
 }

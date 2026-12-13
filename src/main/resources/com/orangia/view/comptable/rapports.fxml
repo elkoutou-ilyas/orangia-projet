@@ -9,7 +9,7 @@
             fx:controller="com.orangia.controller.comptable.RapportController"
             prefWidth="1100.0"
             prefHeight="750.0"
-            style="-fx-background-color: #F8F5ED;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="12">
@@ -18,22 +18,22 @@
             </padding>
 
             <Label text="Rapports d'activité"
-                   style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <Label text="Consultez les indicateurs de production et de comptabilité."
-                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+                   style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
 
             <HBox spacing="15" alignment="CENTER_LEFT">
                 <VBox spacing="6">
                     <Label text="Date de début"
-                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                     <DatePicker fx:id="dateDebutPicker"
                                 prefWidth="180"/>
                 </VBox>
 
                 <VBox spacing="6">
                     <Label text="Date de fin"
-                           style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                           style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                     <DatePicker fx:id="dateFinPicker"
                                 prefWidth="180"/>
                 </VBox>
@@ -42,15 +42,33 @@
                     <Label text=" "/>
                     <Button text="Générer le rapport"
                             onAction="#genererRapport"
-                            style="-fx-background-color: #285943; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 10 18;"/>
+                            style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 10 18;"/>
                 </VBox>
 
                 <VBox spacing="6">
                     <Label text=" "/>
                     <Button text="Réinitialiser"
                             onAction="#viderResultats"
-                            style="-fx-background-color: #E58A24; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 10 18;"/>
+                            style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 10 18;"/>
                 </VBox>
+
+                <VBox spacing="6">
+                    <Label text=" "/>
+                    <Button text="Exporter PDF" onAction="#exporterPdf"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text=" "/>
+                    <Button text="Exporter CSV" onAction="#exporterCsv"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ComboBox fx:id="typeRapport" promptText="Type de rapport" prefWidth="180"/>
+                <TextField fx:id="fermeFilter" promptText="ID ferme (facultatif)" prefWidth="150"/>
+                <TextField fx:id="clientFilter" promptText="ID client (facultatif)" prefWidth="150"/>
+                <TextField fx:id="categorieFilter" promptText="Catégorie (facultatif)" prefWidth="170"/>
+                <TextField fx:id="statutFilter" promptText="Statut (facultatif)" prefWidth="160"/>
             </HBox>
         </VBox>
     </top>
@@ -62,7 +80,7 @@
             </padding>
 
             <Label text="Indicateurs de performance"
-                   style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <GridPane hgap="15" vgap="15">
 
@@ -79,90 +97,97 @@
                 </rowConstraints>
 
                 <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Nombre de récoltes"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreRecoltesLabel"
                            text="0"
-                           style="-fx-text-fill: #285943; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="0"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Quantité récoltée"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalRecolteKgLabel"
                            text="0 kg"
-                           style="-fx-text-fill: #285943; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="1"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Expéditions confirmées"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreExpeditionsLabel"
                            text="0"
-                           style="-fx-text-fill: #E58A24; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="1"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Quantité expédiée"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalExpedieKgLabel"
                            text="0 kg"
-                           style="-fx-text-fill: #E58A24; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="2"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Chiffre d'affaires"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="chiffreAffairesLabel"
                            text="0.00 DH"
-                           style="-fx-text-fill: #285943; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="2"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Nombre de dépenses"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreDepensesLabel"
                            text="0"
-                           style="-fx-text-fill: #285943; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="3"
-                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Total des dépenses"
-                           style="-fx-text-fill: #777777; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalDepensesLabel"
                            text="0.00 DH"
-                           style="-fx-text-fill: #E58A24; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
                 <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="3"
-                      style="-fx-background-color: #EAF1E9; -fx-background-radius: 10; -fx-padding: 18;">
+                      style="-fx-background-color: -orn-green-50; -fx-background-radius: 10; -fx-padding: 18;">
                     <Label text="Résultat brut"
-                           style="-fx-text-fill: #285943; -fx-font-size: 14px;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 14px;"/>
                     <Label fx:id="resultatBrutLabel"
                            text="0.00 DH"
-                           style="-fx-text-fill: #285943; -fx-font-size: 25px; -fx-font-weight: bold;"/>
+                           style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
             </GridPane>
 
             <VBox spacing="8"
-                  style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 15;">
+                  style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 15;">
                 <Label text="Période du rapport"
-                       style="-fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                       style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
                 <Label fx:id="periodeLabel"
                        text="-"
-                       style="-fx-font-size: 15px; -fx-text-fill: #555555;"/>
+                       style="-fx-font-size: 15px; -fx-text-fill: -orn-ink-soft;"/>
 
                 <Label fx:id="messageLabel"
                        wrapText="true"
-                       style="-fx-font-size: 13px; -fx-text-fill: #477B5D;"/>
+                       style="-fx-font-size: 13px; -fx-text-fill: -orn-green-600;"/>
+            </VBox>
+
+            <VBox spacing="8" style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 15;" VBox.vgrow="ALWAYS">
+                <Label text="Détail des opérations" style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
+                <TableView fx:id="detailTable" VBox.vgrow="ALWAYS" prefHeight="280">
+                    <placeholder><Label text="Générez un rapport pour afficher les opérations"/></placeholder>
+                </TableView>
             </VBox>
 
         </VBox>

@@ -23,26 +23,39 @@ public class ValidationPresencesController extends BaseRH {
         col(table, "Observation", FichePresence::getObservation);
         table.getSelectionModel().selectedItemProperty().addListener((o, a, f) -> {
             lignes.getItems().clear();
-            if (f != null) executer(() -> lignes.getItems().setAll(presences.listerParFiche(f.getIdFiche()).stream()
-                    .map(p -> "Présence " + p.getIdPresence() + " | Ouvrier " + p.getIdOuvrier() + " : " + p.getStatutPresence()).toList()));
+            if (f != null) chargerLignes(f.getIdFiche());
         });
     }
     public void init(FichePresenceService f, PresenceService p, Utilisateur u) {
-        fiches = f; presences = p; acteur = u; executer(this::charger);
+        fiches = f; presences = p; acteur = u; charger();
     }
     @FXML private void valider() {
-        executer(() -> { fiches.validerFiche(transmise().getIdFiche(), acteur.getIdUtilisateur()); charger(); });
+        Long id;
+        try { id = transmise().getIdFiche(); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Présences", e.getMessage()); return; }
+        executerEnArrierePlan(() -> { fiches.validerFiche(id, acteur); return fiches.listerToutes(acteur); },
+                fiches -> table.getItems().setAll(fiches));
     }
     @FXML private void retourner() {
-        executer(() -> {
+        Long id; String note;
+        try {
             if (texte(commentaire).isEmpty()) throw new IllegalStateException("Le commentaire RH est obligatoire.");
-            fiches.rejeterFiche(transmise().getIdFiche(), texte(commentaire)); charger();
-        });
+            id = transmise().getIdFiche(); note = texte(commentaire);
+        } catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Présences", e.getMessage()); return; }
+        executerEnArrierePlan(() -> { fiches.rejeterFiche(id, note, acteur); return fiches.listerToutes(acteur); },
+                fiches -> table.getItems().setAll(fiches));
     }
     private FichePresence transmise() {
         FichePresence f = selection(table);
         if (!"TRANSMISE".equalsIgnoreCase(f.getStatut())) throw new IllegalStateException("Seule une fiche TRANSMISE peut être traitée.");
         return f;
     }
-    private void charger() { table.getItems().setAll(fiches.listerToutes()); }
+    private void charger() {
+        executerEnArrierePlan(() -> fiches.listerToutes(acteur), resultat -> table.getItems().setAll(resultat));
+    }
+    private void chargerLignes(Long idFiche) {
+        executerEnArrierePlan(() -> presences.listerParFiche(idFiche), resultat ->
+                lignes.getItems().setAll(resultat.stream().map(p -> "Présence " + p.getIdPresence()
+                        + " | Ouvrier " + p.getIdOuvrier() + " : " + p.getStatutPresence()).toList()));
+    }
 }

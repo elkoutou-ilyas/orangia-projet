@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,6 +40,35 @@ class PaiementServiceTest {
         SalaireDAO sdao=stub(SalaireDAO.class,(m,a)->Optional.empty()); PaiementSalaireDAO pdao=stub(PaiementSalaireDAO.class,(m,a)->null);
         PaiementSalaire p=new PaiementSalaire(); p.setIdSalaire(4L); p.setDatePaiement(LocalDate.now()); p.setMontantPaye(BigDecimal.TEN);
         assertThrows(SecurityException.class,()->new PaiementService(connection(),sdao,pdao).enregistrerPaiementSalaire(p,Role.RESPONSABLE));
+    }
+    @Test void conserveErreurPrincipaleEtSignaleEchecsRollbackEtRestauration() {
+        Salaire salaire = new Salaire();
+        salaire.setIdSalaire(4L);
+        salaire.setMontantTotal(new BigDecimal("200"));
+        SalaireDAO sdao = stub(SalaireDAO.class, (m, a) -> Optional.of(salaire));
+        PaiementSalaireDAO pdao = stub(PaiementSalaireDAO.class, (m, a) -> new BigDecimal("150"));
+        Connection conn = (Connection) Proxy.newProxyInstance(
+                Connection.class.getClassLoader(), new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getAutoCommit")) return true;
+                    if (method.getName().equals("rollback")) throw new SQLException("rollback failed");
+                    if (method.getName().equals("setAutoCommit") && Boolean.TRUE.equals(args[0])) {
+                        throw new SQLException("restore failed");
+                    }
+                    return null;
+                });
+        PaiementSalaire paiement = new PaiementSalaire();
+        paiement.setIdSalaire(4L);
+        paiement.setDatePaiement(LocalDate.now());
+        paiement.setMontantPaye(new BigDecimal("100"));
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class,
+                () -> new PaiementService(conn, sdao, pdao)
+                        .enregistrerPaiementSalaire(paiement, Role.RH));
+
+        assertEquals("Le montant payé dépasse le reste à payer du salaire.", failure.getMessage());
+        assertEquals(2, failure.getSuppressed().length);
+        assertEquals("rollback failed", failure.getSuppressed()[0].getMessage());
+        assertEquals("restore failed", failure.getSuppressed()[1].getMessage());
     }
     private static Connection connection() {
         return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),new Class<?>[]{Connection.class},(p,m,a)->switch(m.getName()) {

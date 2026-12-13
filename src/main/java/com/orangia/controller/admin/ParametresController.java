@@ -11,6 +11,8 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -38,7 +40,7 @@ import java.util.function.Function;
  * {@link ParametreSystemeService}. Le contrôleur ne fait que collecter et
  * présenter les valeurs.</p>
  */
-public class ParametresController {
+public class ParametresController implements TaskScopedController {
 
     private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
@@ -109,6 +111,8 @@ public class ParametresController {
 
     private ParametreSystemeService parametreService;
     private AuthorizationService authorizationService;
+    private DatabaseTaskRunner taskRunner;
+    private Runnable onOuvrirSauvegardes = () -> { };
     private final ObservableList<ParametreSysteme> parametres = FXCollections.observableArrayList();
 
     public ParametresController() {
@@ -127,8 +131,9 @@ public class ParametresController {
             parametresTable.setItems(parametres);
         }
         afficherMessage(null, false);
-        charger();
     }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     public void setParametreService(ParametreSystemeService parametreService) {
         this.parametreService = Objects.requireNonNull(
@@ -138,6 +143,15 @@ public class ParametresController {
     public void setAuthorizationService(AuthorizationService authorizationService) {
         this.authorizationService = Objects.requireNonNull(
                 authorizationService, "AuthorizationService obligatoire.");
+    }
+
+    public void setOnOuvrirSauvegardes(Runnable action) {
+        onOuvrirSauvegardes = action == null ? () -> { } : action;
+    }
+
+    @FXML
+    private void ouvrirSauvegardes() {
+        onOuvrirSauvegardes.run();
     }
 
     /**
@@ -402,10 +416,8 @@ public class ParametresController {
         return valeur == null ? "" : valeur;
     }
 
-    private static void demarrer(Task<?> tache, String nom) {
-        Thread thread = new Thread(tache, nom);
-        thread.setDaemon(true);
-        thread.start();
+    private void demarrer(Task<?> tache, String nom) {
+        taskRunner.execute(tache);
     }
 
     private static String messageErreur(Throwable erreur) {

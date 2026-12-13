@@ -1,11 +1,11 @@
 
 package com.orangia.controller.comptable;
 
-import com.orangia.dao.impl.NotificationDAOImpl;
-import com.orangia.dao.interfaces.NotificationDAO;
 import com.orangia.model.Notification;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.NotificationService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -19,11 +19,17 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class NotificationController {
+public class NotificationController implements TaskScopedController {
+    private record NotificationsChargees(List<Notification> lignes, int nonLues) {}
 
-    private final NotificationDAO notificationDAO = new NotificationDAOImpl();
+    private final NotificationService notificationService;
+    private DatabaseTaskRunner taskRunner;
 
-    private final NotificationService notificationService = new NotificationService(notificationDAO);
+    public NotificationController(NotificationService notificationService) {
+        this.notificationService = java.util.Objects.requireNonNull(notificationService, "notificationService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -124,19 +130,7 @@ public class NotificationController {
             return;
         }
 
-        try {
-            List<Notification> resultat = notificationService.listerParUtilisateur(
-                    utilisateurConnecte.getIdUtilisateur());
-
-            notifications.setAll(resultat);
-
-            actualiserCompteurs();
-
-        } catch (Exception e) {
-            afficherErreur(
-                    "Erreur lors du chargement des notifications.",
-                    e);
-        }
+        charger(false);
     }
 
     /**
@@ -149,19 +143,7 @@ public class NotificationController {
             return;
         }
 
-        try {
-            List<Notification> resultat = notificationService.listerNonLues(
-                    utilisateurConnecte.getIdUtilisateur());
-
-            notifications.setAll(resultat);
-
-            actualiserCompteurs();
-
-        } catch (Exception e) {
-            afficherErreur(
-                    "Erreur lors du chargement des notifications non lues.",
-                    e);
-        }
+        charger(true);
     }
 
     /**
@@ -196,53 +178,41 @@ public class NotificationController {
             return;
         }
 
-        try {
-            notificationService.marquerCommeLue(
-                    notification.getIdNotification(),
-                    utilisateurConnecte.getIdUtilisateur());
-
-            afficherAlerte(
-                    Alert.AlertType.INFORMATION,
-                    "Succès",
-                    "La notification a été marquée comme lue.");
-
-            chargerNotifications();
-
-        } catch (Exception e) {
-            afficherErreur(
-                    "Impossible de marquer cette notification comme lue.",
-                    e);
-        }
+        Long utilisateurId = utilisateurConnecte.getIdUtilisateur();
+        Long notificationId = notification.getIdNotification();
+        taskRunner.submit(() -> {
+            notificationService.marquerCommeLue(notificationId, utilisateurId);
+            return chargerDonnees(utilisateurId, false);
+        }, donnees -> {
+            afficherAlerte(Alert.AlertType.INFORMATION, "Succès", "La notification a été marquée comme lue.");
+            afficher(donnees);
+        }, e -> afficherErreur("Impossible de marquer cette notification comme lue.", exception(e)));
     }
 
     /**
      * Actualiser les compteurs.
      */
-    private void actualiserCompteurs() {
+    private void charger(boolean nonLues) {
+        Long utilisateurId = utilisateurConnecte.getIdUtilisateur();
+        taskRunner.submit(() -> chargerDonnees(utilisateurId, nonLues), this::afficher,
+                e -> afficherErreur("Erreur lors du chargement des notifications.", exception(e)));
+    }
 
-        if (!verifierSessionSansAlerte()) {
-            return;
-        }
+    private NotificationsChargees chargerDonnees(Long utilisateurId, boolean nonLues) {
+        List<Notification> lignes = nonLues
+                ? notificationService.listerNonLues(utilisateurId)
+                : notificationService.listerParUtilisateur(utilisateurId);
+        return new NotificationsChargees(lignes, notificationService.compterNonLues(utilisateurId));
+    }
 
-        try {
-            int nombreNonLues = notificationService.compterNonLues(
-                    utilisateurConnecte.getIdUtilisateur());
+    private void afficher(NotificationsChargees resultat) {
+        notifications.setAll(resultat.lignes());
+        if (lblNombreNotifications != null) lblNombreNotifications.setText("Nombre de notifications : " + notifications.size());
+        if (lblNombreNonLues != null) lblNombreNonLues.setText("Notifications non lues : " + resultat.nonLues());
+    }
 
-            if (lblNombreNotifications != null) {
-                lblNombreNotifications.setText(
-                        "Nombre de notifications : " + notifications.size());
-            }
-
-            if (lblNombreNonLues != null) {
-                lblNombreNonLues.setText(
-                        "Notifications non lues : " + nombreNonLues);
-            }
-
-        } catch (Exception e) {
-            afficherErreur(
-                    "Erreur lors du calcul des notifications non lues.",
-                    e);
-        }
+    private static Exception exception(Throwable erreur) {
+        return erreur instanceof Exception e ? e : new RuntimeException(erreur);
     }
 
     /**

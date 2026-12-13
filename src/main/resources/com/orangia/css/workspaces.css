@@ -1,0 +1,12 @@
+/* Workspace accents are deliberately subtle; permissions stay in Services. */
+/* Shared surface, spacing and KPI rules live in components.css/dashboard.css. */
+.responsable-banner, .rh-banner {
+    -fx-background-color: #EAF2EC;
+    -fx-background-image: none;
+    -fx-background-radius: 12;
+    -fx-padding: 20 22 20 22;
+    -fx-min-height: 96;
+}
+.responsable-banner .label, .rh-banner .label {
+    -fx-text-fill: -orn-green-900;
+}

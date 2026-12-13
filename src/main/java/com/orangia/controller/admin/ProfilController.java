@@ -1,10 +1,13 @@
 package com.orangia.controller.admin;
 
+import com.orangia.controller.auth.WorkspaceSelectionController;
 import com.orangia.exception.BusinessException;
 import com.orangia.service.AuthService;
 import com.orangia.service.UtilisateurService;
 import com.orangia.service.UtilisateurService.ProfilUtilisateur;
 import javafx.concurrent.Task;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -18,9 +21,9 @@ import java.util.Objects;
  *
  * <p>La vue est strictement en lecture seule : aucune donnée secrète (mot de passe,
  * code Administrateur, hash) n'est chargée ni affichée. La modification des secrets
- * relève exclusivement de l'Administrateur via {@link UtilisateurController}.</p>
+ * relève exclusivement de l'Administrateur via {@link UtilisateursController}.</p>
  */
-public class ProfilController {
+public class ProfilController implements TaskScopedController {
 
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -67,6 +70,7 @@ public class ProfilController {
     private UtilisateurService utilisateurService;
     private AuthService authService;
     private Runnable onDeconnexion;
+    private DatabaseTaskRunner taskRunner;
 
     public ProfilController() {
     }
@@ -79,8 +83,9 @@ public class ProfilController {
     @FXML
     public void initialize() {
         afficherMessage(null, false);
-        rafraichir();
     }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     public void setUtilisateurService(UtilisateurService utilisateurService) {
         this.utilisateurService = Objects.requireNonNull(
@@ -200,7 +205,7 @@ public class ProfilController {
         if (roleLabel != null) {
             roleLabel.setText(profil.role() == null
                     ? "—"
-                    : WelcomeController.libelleEspace(profil.role()));
+                    : WorkspaceSelectionController.libelleEspace(profil.role()));
         }
         if (fermeLabel != null) {
             fermeLabel.setText(profil.idFerme() == null
@@ -250,10 +255,8 @@ public class ProfilController {
         return valeur == null || valeur.isBlank() ? "—" : valeur;
     }
 
-    private static void demarrer(Task<?> tache, String nom) {
-        Thread thread = new Thread(tache, nom);
-        thread.setDaemon(true);
-        thread.start();
+    private void demarrer(Task<?> tache, String nom) {
+        taskRunner.execute(tache);
     }
 
     private static String messageErreur(Throwable erreur) {

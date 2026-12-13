@@ -1,16 +1,13 @@
 
 package com.orangia.controller.comptable;
 
-import com.orangia.dao.impl.FermeDAOImpl;
-import com.orangia.dao.impl.ParcelleDAOImpl;
-import com.orangia.dao.impl.RecolteDAOImpl;
-import com.orangia.dao.impl.StockDAOImpl;
-import com.orangia.database.DatabaseConnection;
 import com.orangia.model.Recolte;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.RecolteService;
 import com.orangia.service.StockService;
+import com.orangia.service.RecoltesStockServices;
+import com.orangia.util.DatabaseTaskRunner;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -24,14 +21,16 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+import java.util.concurrent.Callable;
 
-public class RecoltesStockComptableController {
+public class RecoltesStockComptableController implements AutoCloseable {
+    private record Donnees(List<Recolte> recoltes, Map<Long, BigDecimal> stocks) {}
 
     // ==================== RECOLTES ====================
 
@@ -105,43 +104,22 @@ public class RecoltesStockComptableController {
     private StockService stockService;
 
     private Utilisateur utilisateurConnecte;
+    private final DatabaseTaskRunner taskRunner;
+    private final Callable<RecoltesStockServices> servicesFactory;
+    private volatile boolean closeRequested;
 
-    // Connexions utilisées par les DAO qui exigent une Connection.
-    private Connection parcelleConnection;
-    private Connection fermeConnection;
+    public RecoltesStockComptableController(DatabaseTaskRunner taskRunner,
+                                            Callable<RecoltesStockServices> servicesFactory) {
+        this.taskRunner = java.util.Objects.requireNonNull(taskRunner, "taskRunner obligatoire");
+        this.servicesFactory = java.util.Objects.requireNonNull(servicesFactory, "servicesFactory obligatoire");
+    }
 
     // ==================== INITIALISATION ====================
 
     @FXML
     public void initialize() {
-        try {
-            initialiserServices();
-            configurerColonnesRecoltes();
-            configurerColonnesStock();
-
-            if (utilisateurConnecte != null) {
-                actualiserDonnees();
-            }
-
-        } catch (SQLException e) {
-            afficherErreur(
-                    "Connexion à la base de données impossible",
-                    e.getMessage());
-        }
-    }
-
-    private void initialiserServices() throws SQLException {
-
-        parcelleConnection = DatabaseConnection.getConnection();
-        fermeConnection = DatabaseConnection.getConnection();
-
-        recolteService = new RecolteService(
-                new RecolteDAOImpl(),
-                new ParcelleDAOImpl(parcelleConnection));
-
-        stockService = new StockService(
-                new StockDAOImpl(),
-                new FermeDAOImpl(fermeConnection));
+        configurerColonnesRecoltes();
+        configurerColonnesStock();
     }
 
     // ==================== SESSION ====================
@@ -149,10 +127,6 @@ public class RecoltesStockComptableController {
     public void setUtilisateurConnecte(Utilisateur utilisateur) {
 
         this.utilisateurConnecte = utilisateur;
-
-        if (recolteService == null || stockService == null) {
-            return;
-        }
 
         if (!autoriserConsultation()) {
             afficherErreur(
@@ -162,7 +136,17 @@ public class RecoltesStockComptableController {
             return;
         }
 
-        actualiserDonnees();
+        initialiserServices();
+    }
+
+    private void initialiserServices() {
+        if (recolteService != null && stockService != null) { actualiserDonnees(); return; }
+        taskRunner.submit(servicesFactory, services -> {
+            recolteService = services.recoltes();
+            stockService = services.stock();
+            actualiserDonnees();
+        }, erreur -> afficherErreur("Connexion à la base de données impossible",
+                erreur == null ? "Erreur inconnue." : erreur.getMessage()));
     }
 
     private boolean autoriserConsultation() {
@@ -260,56 +244,24 @@ public class RecoltesStockComptableController {
         if (!verifierAcces())
             return;
 
-        try {
-            List<Recolte> recoltes;
-
-            LocalDate debut = dateDebut != null
-                    ? dateDebut.getValue()
-                    : null;
-
-            LocalDate fin = dateFin != null
-                    ? dateFin.getValue()
-                    : null;
-
-            if (debut == null && fin == null) {
-
-                recoltes = recolteService.listerToutes(
-                        utilisateurConnecte);
-
-            } else {
-
-                if (debut == null || fin == null) {
-                    afficherErreur(
-                            "Période invalide",
-                            "Veuillez sélectionner les deux dates.");
-                    return;
-                }
-
-                if (fin.isBefore(debut)) {
-                    afficherErreur(
-                            "Période invalide",
-                            "La date de fin doit être après la date de début.");
-                    return;
-                }
-
-                recoltes = recolteService.listerParPeriode(
-                        debut,
-                        fin,
-                        utilisateurConnecte);
-            }
-
-            if (tableRecoltes != null) {
-                tableRecoltes.setItems(
-                        FXCollections.observableArrayList(recoltes));
-            }
-
-            calculerStatistiquesRecoltes(recoltes);
-
-        } catch (RuntimeException e) {
-            afficherErreur(
-                    "Erreur de chargement des récoltes",
-                    e.getMessage());
+        LocalDate debut = dateDebut != null ? dateDebut.getValue() : null;
+        LocalDate fin = dateFin != null ? dateFin.getValue() : null;
+        if ((debut == null) != (fin == null)) {
+            afficherErreur("Période invalide", "Veuillez sélectionner les deux dates.");
+            return;
         }
+        if (debut != null && fin.isBefore(debut)) {
+            afficherErreur("Période invalide", "La date de fin doit être après la date de début.");
+            return;
+        }
+        Utilisateur demandeur = utilisateurConnecte;
+        executerEnArrierePlan(
+                () -> debut == null ? recolteService.listerToutes(demandeur)
+                        : recolteService.listerParPeriode(debut, fin, demandeur),
+                recoltes -> {
+                    if (tableRecoltes != null) tableRecoltes.setItems(FXCollections.observableArrayList(recoltes));
+                    calculerStatistiquesRecoltes(recoltes);
+                }, "Erreur de chargement des récoltes");
     }
 
     // ==================== CHARGEMENT DU STOCK ====================
@@ -320,10 +272,10 @@ public class RecoltesStockComptableController {
         if (!verifierAcces())
             return;
 
-        try {
-            Map<Long, BigDecimal> stocks = stockService.consulterTousLesStocks(
-                    utilisateurConnecte);
-
+        Utilisateur demandeur = utilisateurConnecte;
+        executerEnArrierePlan(
+                () -> stockService.consulterTousLesStocks(demandeur),
+                stocks -> {
             ObservableList<Map.Entry<Long, BigDecimal>> lignes = FXCollections.observableArrayList(
                     new ArrayList<>(stocks.entrySet()));
 
@@ -332,12 +284,7 @@ public class RecoltesStockComptableController {
             }
 
             calculerStatistiquesStocks(stocks);
-
-        } catch (RuntimeException e) {
-            afficherErreur(
-                    "Erreur de chargement du stock",
-                    e.getMessage());
-        }
+                }, "Erreur de chargement du stock");
     }
 
     // ==================== ACTUALISATION ====================
@@ -347,9 +294,25 @@ public class RecoltesStockComptableController {
 
         if (!verifierAcces())
             return;
-
-        chargerRecoltes();
-        chargerStocks();
+        LocalDate debut = dateDebut == null ? null : dateDebut.getValue();
+        LocalDate fin = dateFin == null ? null : dateFin.getValue();
+        if ((debut == null) != (fin == null) || (debut != null && fin.isBefore(debut))) {
+            afficherErreur("Période invalide", "Vérifiez les deux dates et leur ordre.");
+            chargerStocks();
+            return;
+        }
+        Utilisateur demandeur = utilisateurConnecte;
+        taskRunner.submit(() -> new Donnees(
+                        debut == null ? recolteService.listerToutes(demandeur)
+                                : recolteService.listerParPeriode(debut, fin, demandeur),
+                        stockService.consulterTousLesStocks(demandeur)),
+                donnees -> {
+                    if (tableRecoltes != null) tableRecoltes.setItems(FXCollections.observableArrayList(donnees.recoltes()));
+                    if (tableStocks != null) tableStocks.setItems(FXCollections.observableArrayList(donnees.stocks().entrySet()));
+                    calculerStatistiquesRecoltes(donnees.recoltes());
+                    calculerStatistiquesStocks(donnees.stocks());
+                }, erreur -> afficherErreur("Actualisation des données impossible",
+                        erreur == null ? "Erreur inconnue." : erreur.getMessage()));
     }
 
     // ==================== STATISTIQUES RECOLTES ====================
@@ -461,26 +424,10 @@ public class RecoltesStockComptableController {
 
     // ==================== FERMETURE DES CONNEXIONS ====================
 
-    public void fermerConnexions() {
-
-        fermerConnexion(parcelleConnection);
-        fermerConnexion(fermeConnection);
-
-        parcelleConnection = null;
-        fermeConnection = null;
-    }
-
-    private void fermerConnexion(Connection connection) {
-
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (SQLException e) {
-                System.err.println(
-                        "Erreur lors de la fermeture de la connexion : "
-                                + e.getMessage());
-            }
-        }
+    @Override
+    public void close() {
+        closeRequested = true;
+        taskRunner.close();
     }
 
     // ==================== UTILITAIRES ====================
@@ -497,5 +444,15 @@ public class RecoltesStockComptableController {
         alert.setContentText(
                 message != null ? message : "Une erreur inconnue est survenue.");
         alert.showAndWait();
+    }
+
+    private <T> void executerEnArrierePlan(Callable<T> operation,
+                                           Consumer<T> miseAJour, String titreErreur) {
+        if (closeRequested) return;
+        taskRunner.submit(operation, result -> {
+            if (!closeRequested) miseAJour.accept(result);
+        }, error -> {
+            if (!closeRequested) afficherErreur(titreErreur, error == null ? "Erreur inconnue." : error.getMessage());
+        });
     }
 }

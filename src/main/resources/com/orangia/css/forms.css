@@ -1,0 +1,134 @@
+/* Shared form controls and keyboard focus states. */
+/* ==========================================================================
+   3. CHAMPS DE SAISIE, SEARCH BARS, COMBOBOX & DATEPICKER
+   ========================================================================== */
+
+.text-field,
+.password-field,
+.text-area,
+.combo-box,
+.date-picker {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-text-fill: -orn-ink;
+    -fx-prompt-text-fill: -orn-ink-muted;
+}
+
+.text-field,
+.password-field {
+    -fx-pref-height: 36;
+    -fx-padding: 7 12 7 12;
+}
+
+.text-field:hover,
+.password-field:hover,
+.text-area:hover,
+.combo-box:hover,
+.date-picker:hover {
+    -fx-border-color: -orn-ink-muted;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 1.6;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.16), 8, 0, 0, 0);
+}
+
+.search-field,
+.header-search {
+    -fx-background-color: -orn-surface-2;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+    -fx-padding: 7 16 7 16;
+    -fx-pref-height: 36;
+}
+
+.search-field:focused,
+.header-search:focused {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-orange-500;
+}
+
+.text-area .content {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 7;
+    -fx-padding: 8 10 8 10;
+}
+
+.combo-box {
+    -fx-pref-height: 36;
+    -fx-padding: 0 4 0 4;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -orn-ink;
+    -fx-padding: 6 10 6 10;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 16, 0, 0, 4);
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: -orn-orange-50;
+    -fx-text-fill: -orn-orange-600;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: -orn-orange-100;
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-weight: bold;
+}
+
+.date-picker {
+    -fx-pref-height: 36;
+}
+
+.date-picker > .text-field {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-effect: none;
+}
+
+.date-picker > .arrow-button {
+    -fx-background-color: -orn-surface-2;
+    -fx-background-radius: 0 7 7 0;
+    -fx-cursor: hand;
+}
+
+.date-picker > .arrow-button:hover {
+    -fx-background-color: -orn-orange-100;
+}
+
+.check-box .box,
+.radio-button .radio {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 5;
+}
+
+.check-box:selected .box,
+.radio-button:selected .radio {
+    -fx-background-color: -orn-orange-500;
+    -fx-border-color: -orn-orange-500;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+

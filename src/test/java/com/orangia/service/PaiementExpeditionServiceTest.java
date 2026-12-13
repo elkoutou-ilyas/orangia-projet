@@ -45,6 +45,7 @@ class PaiementExpeditionServiceTest {
         users = new FakeUtilisateurDAO();
         expeditions = new FakeExpeditionDAO();
         paiements = new FakePaiementExpeditionDAO();
+        paiements.expeditionDAO = expeditions;
         service = new PaiementExpeditionService(paiements, expeditions, users);
 
         comptable = users.add(user(Role.COMPTABLE, null, "ACTIF")).getIdUtilisateur();

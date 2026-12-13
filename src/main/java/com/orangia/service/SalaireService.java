@@ -17,11 +17,17 @@ import com.orangia.validation.SalaireValidator;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 public class SalaireService {
@@ -88,11 +94,16 @@ public class SalaireService {
 
     public Salaire calculerSalairePeriode(Long idOuvrier, LocalDate dateDebut, LocalDate dateFin) {
         validator.validateCalculationInput(idOuvrier, dateDebut, dateFin);
+        List<TarifOuvrier> tarifs = tarifDAO.findByOuvrierId(idOuvrier).stream()
+                .filter(t -> t.getDateDebut() != null && t.getMontant() != null)
+                .sorted(java.util.Comparator.comparing(TarifOuvrier::getDateDebut))
+                .toList();
+        if (tarifs.isEmpty()) {
+            throw new BusinessException("Aucun tarif historique trouvé pour l'ouvrier " + idOuvrier);
+        }
 
-        TarifOuvrier tarif = tarifDAO.findApplicableTarif(idOuvrier, dateFin)
-                .orElseThrow(() -> new BusinessException("Aucun tarif applicable trouvé pour l'ouvrier " + idOuvrier));
-
-        List<Presence> presences = presenceDAO.findByOuvrierId(idOuvrier).stream()
+        List<Presence> toutesPresencesValidees = presenceDAO.findValidatedByOuvrierId(idOuvrier);
+        List<Presence> presences = toutesPresencesValidees.stream()
                 .filter(p -> p.getDatePresence() != null
                         && !p.getDatePresence().isBefore(dateDebut)
                         && !p.getDatePresence().isAfter(dateFin))
@@ -103,50 +114,107 @@ public class SalaireService {
                 ? params.joursRepos()
                 : ParametreSystemeService.DEFAULT_JOURS_REPOS;
 
-        BigDecimal joursTravailles = BigDecimal.ZERO;
-        long absencesInjustifiees = 0L;
+        Map<Long, TarifOuvrier> tarifsUtilises = new LinkedHashMap<>();
+        BigDecimal montantBase = BigDecimal.ZERO;
+        String mode = null;
         for (Presence p : presences) {
             String statut = p.getStatutPresence() != null ? p.getStatutPresence().trim().toUpperCase() : "";
-            boolean estJourRepos = p.getDatePresence() != null && joursRepos.contains(p.getDatePresence().getDayOfWeek());
             switch (statut) {
-                case "PRESENT", "RETARD" -> joursTravailles = joursTravailles.add(BigDecimal.ONE);
-                case "ABSENT" -> {
-                    if (p.isAbsenceJustifiee() && p.isJustificationAcceptee()) {
-                        joursTravailles = joursTravailles.add(BigDecimal.ONE);
-                    } else if (!estJourRepos) {
-                        absencesInjustifiees++;
+                case "PRESENT", "RETARD", "PARTIEL" -> {
+                    TarifOuvrier tarifJour = trouverTarifApplicable(tarifs, p.getDatePresence(), idOuvrier);
+                    String modeJour = normaliserMode(tarifJour);
+                    mode = verifierModeCoherent(mode, modeJour);
+                    if ("PARTIEL".equals(statut) && "JOURNALIER".equals(modeJour)) {
+                        throw new BusinessException("La rémunération d'une journée PARTIELLE au tarif journalier "
+                                + "n'est pas définie dans le cahier RH. Aucun salaire n'a été généré.");
                     }
+                    if ("JOURNALIER".equals(modeJour) && !"PARTIEL".equals(statut)) {
+                        montantBase = montantBase.add(tarifJour.getMontant());
+                    } else if ("HORAIRE".equals(modeJour)) {
+                        montantBase = montantBase.add(tarifJour.getMontant()
+                                .multiply(calculerHeuresValidees(p, "PARTIEL".equals(statut))));
+                    } else if (!"MENSUEL".equals(modeJour)) {
+                        throw new BusinessException("Mode de rémunération inconnu : " + modeJour);
+                    }
+                    enregistrerTarifUtilise(tarifsUtilises, tarifJour);
                 }
-                case "CONGE" -> {
-                    // Les jours de congé et de repos ne sont pas des jours travaillés.
-                }
-                case "PARTIEL" -> throw new BusinessException(
-                        "Le taux de rémunération des présences PARTIEL n'est défini par aucune règle du schéma : "
-                                + "décision métier requise avant de calculer le salaire.");
+                case "ABSENT", "CONGE" -> { /* aucun jour payé au tarif journalier/horaire */ }
                 default -> {
                     // Statut absent ou inconnu : non comptabilisé, comme une journée non travaillée.
                 }
             }
         }
 
-        BigDecimal montantUnitaire = tarif.getMontant() != null ? tarif.getMontant() : BigDecimal.ZERO;
-        BigDecimal montantBase = montantUnitaire.multiply(joursTravailles).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal montantPrime = calculerPrime(idOuvrier, absencesInjustifiees, params);
+        if (mode == null) {
+            TarifOuvrier tarifPeriode = trouverTarifApplicable(tarifs, dateFin, idOuvrier);
+            mode = normaliserMode(tarifPeriode);
+            enregistrerTarifUtilise(tarifsUtilises, tarifPeriode);
+        }
+        if ("MENSUEL".equals(mode)) {
+            TreeMap<YearMonth, TarifOuvrier> tarifsMensuels = new TreeMap<>();
+            for (YearMonth mois = YearMonth.from(dateDebut); !mois.isAfter(YearMonth.from(dateFin)); mois = mois.plusMonths(1)) {
+                LocalDate debutMoisDansPeriode = mois.atDay(1).isBefore(dateDebut) ? dateDebut : mois.atDay(1);
+                LocalDate finMoisDansPeriode = mois.atEndOfMonth().isAfter(dateFin) ? dateFin : mois.atEndOfMonth();
+                TarifOuvrier tarifMois = trouverTarifApplicable(tarifs, debutMoisDansPeriode, idOuvrier);
+                if (!"MENSUEL".equals(normaliserMode(tarifMois))) {
+                    throw new BusinessException("Le mode de rémunération change pendant la période. "
+                            + "La règle de transition n'est pas définie ; salaire non généré.");
+                }
+                boolean changementInterneAuMois = tarifs.stream()
+                        .anyMatch(t -> t.getDateDebut().isAfter(debutMoisDansPeriode)
+                                && !t.getDateDebut().isAfter(finMoisDansPeriode));
+                if (changementInterneAuMois) {
+                    throw new BusinessException("Un tarif mensuel change au cours du mois " + mois + ". "
+                            + "Le cahier RH ne définit pas de prorata de changement de tarif ; salaire non généré.");
+                }
+                tarifsMensuels.put(mois, tarifMois);
+                enregistrerTarifUtilise(tarifsUtilises, tarifMois);
+            }
+            // Le contrat définit un montant mensuel fixe : un mois partiellement sélectionné
+            // reste payé au montant contractuel, sans prorata automatique.
+            montantBase = tarifsMensuels.values().stream().map(TarifOuvrier::getMontant)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        Map<YearMonth, Long> absencesInjustifieesParMois = compterAbsencesInjustifieesParMois(
+                toutesPresencesValidees, dateDebut, dateFin, joursRepos);
+        BigDecimal montantPrime = calculerPrime(idOuvrier, absencesInjustifieesParMois, params);
+        montantBase = montantBase.setScale(2, RoundingMode.HALF_UP);
         BigDecimal montantTotal = montantBase.add(montantPrime);
 
         Salaire salaire = new Salaire();
         salaire.setIdOuvrier(idOuvrier);
         salaire.setIdFerme(resoudreIdFerme(idOuvrier, dateDebut, dateFin));
-        salaire.setIdTarif(tarif.getIdTarif());
+        salaire.setIdTarif(tarifsUtilises.values().stream()
+                .max(java.util.Comparator.comparing(TarifOuvrier::getDateDebut))
+                .map(TarifOuvrier::getIdTarif).orElseThrow());
         salaire.setPeriodeDebut(dateDebut);
         salaire.setPeriodeFin(dateFin);
         salaire.setMontantBase(montantBase);
         salaire.setMontantPrime(montantPrime);
         salaire.setMontantTotal(montantTotal);
+        salaire.setDetailCalcul(creerInstantaneCalcul(mode, tarifsUtilises, montantBase, montantPrime));
         salaire.setStatut("CALCULE");
 
         validator.validateSalaire(salaire);
         return salaireDAO.save(salaire);
+    }
+
+    private BigDecimal calculerHeuresValidees(Presence presence, boolean exigePointageReel) {
+        LocalTime debut = exigePointageReel ? presence.getHeureArrivee()
+                : presence.getHeureArrivee() != null ? presence.getHeureArrivee() : presence.getHeureDebutAppliquee();
+        LocalTime fin = exigePointageReel ? presence.getHeureDepart()
+                : presence.getHeureDepart() != null ? presence.getHeureDepart() : presence.getHeureFinAppliquee();
+        if (debut == null || fin == null) {
+            throw new BusinessException("Les horaires appliqués manquent pour une présence validée du "
+                    + presence.getDatePresence() + ". Le salaire horaire ne peut pas être calculé sans eux.");
+        }
+        long minutes = Duration.between(debut, fin).toMinutes();
+        if (minutes <= 0) {
+            throw new BusinessException("Les heures validées sont incohérentes pour la présence du "
+                    + presence.getDatePresence() + ".");
+        }
+        return BigDecimal.valueOf(minutes).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
     }
 
     /**
@@ -155,7 +223,8 @@ public class SalaireService {
      * inférieures ou égales au seuil autorisé (ex. 2 ; perdu à partir de 3).
      * Les NAIB et ouvriers ordinaires ne perçoivent pas le bonus Cabran.
      */
-    private BigDecimal calculerPrime(Long idOuvrier, long absencesInjustifiees, ParametresTravailSnapshot params) {
+    private BigDecimal calculerPrime(Long idOuvrier, Map<YearMonth, Long> absencesInjustifieesParMois,
+                                     ParametresTravailSnapshot params) {
         if (ouvrierDAO == null) {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
@@ -168,10 +237,63 @@ public class SalaireService {
         BigDecimal primeCabran = params != null && params.primeCabran() != null
                 ? params.primeCabran()
                 : ParametreSystemeService.DEFAULT_PRIME_CABRAN;
-        if (absencesInjustifiees <= seuilMax) {
-            return primeCabran.setScale(2, RoundingMode.HALF_UP);
+        long moisEligibles = absencesInjustifieesParMois.values().stream()
+                .filter(absences -> absences <= seuilMax).count();
+        return primeCabran.multiply(BigDecimal.valueOf(moisEligibles)).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private Map<YearMonth, Long> compterAbsencesInjustifieesParMois(List<Presence> presences,
+            LocalDate debut, LocalDate fin, Set<DayOfWeek> joursRepos) {
+        Map<YearMonth, Long> result = new LinkedHashMap<>();
+        for (YearMonth mois = YearMonth.from(debut); !mois.isAfter(YearMonth.from(fin)); mois = mois.plusMonths(1)) {
+            result.put(mois, 0L);
         }
-        return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        for (Presence p : presences) {
+            LocalDate date = p.getDatePresence();
+            if (date == null || date.isBefore(debut) || date.isAfter(fin)
+                    || !"ABSENT".equalsIgnoreCase(p.getStatutPresence())
+                    || p.isAbsenceJustifiee() && p.isJustificationAcceptee()
+                    || joursRepos.contains(date.getDayOfWeek())) continue;
+            result.computeIfPresent(YearMonth.from(date), (mois, compte) -> compte + 1);
+        }
+        return result;
+    }
+
+    private TarifOuvrier trouverTarifApplicable(List<TarifOuvrier> tarifs, LocalDate date, Long idOuvrier) {
+        return tarifs.stream()
+                .filter(t -> !t.getDateDebut().isAfter(date)
+                        && (t.getDateFin() == null || !t.getDateFin().isBefore(date)))
+                .max(java.util.Comparator.comparing(TarifOuvrier::getDateDebut))
+                .orElseThrow(() -> new BusinessException("Aucun tarif applicable trouvé pour l'ouvrier "
+                        + idOuvrier + " le " + date + "."));
+    }
+
+    private String normaliserMode(TarifOuvrier tarif) {
+        return tarif.getModeRemuneration() == null ? "" : tarif.getModeRemuneration().trim().toUpperCase();
+    }
+
+    private String verifierModeCoherent(String modeActuel, String modeNouveau) {
+        if (modeActuel != null && !modeActuel.equals(modeNouveau)) {
+            throw new BusinessException("Le mode de rémunération change pendant la période. "
+                    + "La règle de transition n'est pas définie ; salaire non généré.");
+        }
+        return modeNouveau;
+    }
+
+    private void enregistrerTarifUtilise(Map<Long, TarifOuvrier> tarifsUtilises, TarifOuvrier tarif) {
+        if (tarif.getIdTarif() != null) tarifsUtilises.put(tarif.getIdTarif(), tarif);
+    }
+
+    private String creerInstantaneCalcul(String mode, Map<Long, TarifOuvrier> tarifs,
+                                        BigDecimal base, BigDecimal prime) {
+        String detailTarifs = tarifs.values().stream().map(t -> "{\"id\":" + t.getIdTarif()
+                + ",\"mode\":\"" + t.getModeRemuneration() + "\",\"montant\":"
+                + t.getMontant().toPlainString() + ",\"dateDebut\":\"" + t.getDateDebut()
+                + "\",\"dateFin\":" + (t.getDateFin() == null ? "null" : "\"" + t.getDateFin() + "\"") + "}")
+                .collect(java.util.stream.Collectors.joining(","));
+        return "{\"mode\":\"" + mode + "\",\"tarifs\":[" + detailTarifs
+                + "],\"montantBase\":" + base.toPlainString()
+                + ",\"montantPrime\":" + prime.toPlainString() + "}";
     }
 
     public List<Salaire> listerParOuvrier(Long idOuvrier) {

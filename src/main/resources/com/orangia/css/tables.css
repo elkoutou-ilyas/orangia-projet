@@ -1,0 +1,95 @@
+/* Shared tables, lists and pagination. */
+/* ==========================================================================
+   4. TABLEAUX, LISTES & PAGINATION (Style Dynamics 365)
+   ========================================================================== */
+
+.table-view,
+.list-view {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: #F1F5F9;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -orn-surface-2;
+    -fx-background-radius: 9 9 0 0;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 38;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink-soft;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 10;
+}
+
+.table-view .table-row-cell,
+.list-view .list-cell {
+    -fx-background-color: -orn-surface;
+    -fx-cell-size: 36;
+    -fx-text-fill: -orn-ink;
+    -fx-border-color: transparent;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #FAFCFF;
+}
+
+.table-view .table-row-cell:filled:hover,
+.list-view .list-cell:filled:hover {
+    -fx-background-color: -orn-orange-50;
+}
+
+.table-view .table-row-cell:filled:selected,
+.list-view .list-cell:filled:selected {
+    -fx-background-color: -orn-orange-100;
+    -fx-text-background-color: -orn-orange-700;
+}
+
+.table-view .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-weight: bold;
+}
+
+.table-view .table-cell {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -orn-ink;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 10;
+}
+
+/* Pagination */
+.pagination > .pagination-control {
+    -fx-padding: 8 0 0 0;
+}
+
+.pagination > .pagination-control > .control-box > .number-button,
+.pagination > .pagination-control > .control-box > .left-arrow-button,
+.pagination > .pagination-control > .control-box > .right-arrow-button {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -orn-ink;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.pagination > .pagination-control > .control-box > .number-button:selected {
+    -fx-background-color: -orn-orange-500;
+    -fx-border-color: -orn-orange-500;
+    -fx-text-fill: #FFFFFF;
+}
+

@@ -1,0 +1,24 @@
+/* ==========================================================================
+   ORANGIA — Espace Responsable (Farm Operations)
+   Fichier : src/main/resources/com/orangia/css/responsable.css
+   Identité : Récoltes, expéditions, présences terrain, demandes & clients
+   ========================================================================== */
+
+.banniere,
+.responsable-banner {
+    -fx-background-color: #EAF2EC;
+    -fx-background-image: none;
+}
+
+.responsable-kpi {
+    -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line;
+    -fx-border-width: 3 1 1 1;
+}
+
+.responsable-status-ok {
+    -fx-background-color: -orn-success-bg;
+    -fx-text-fill: -orn-success;
+    -fx-background-radius: 999;
+    -fx-padding: 4 10 4 10;
+    -fx-font-weight: bold;
+}

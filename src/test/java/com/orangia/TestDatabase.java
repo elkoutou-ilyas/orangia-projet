@@ -40,7 +40,7 @@ public final class TestDatabase {
 
     public static void assumeSchemaReady() {
         List<String> missing = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             for (String table : List.of("ROLE", "FERME", "UTILISATEUR",
                     "JOURNAL_ACTION", "TENTATIVE_CONNEXION", "PARAMETRE_SYSTEME")) {
                 if (!tableExists(connection, table)) {
@@ -68,7 +68,7 @@ public final class TestDatabase {
         PasswordHasher passwordHasher = new PasswordHasher();
         AdminCodeHasher adminCodeHasher = new AdminCodeHasher();
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             connection.setAutoCommit(false);
 
             try (Statement statement = connection.createStatement()) {
@@ -117,7 +117,7 @@ public final class TestDatabase {
                 + "FROM UTILISATEUR u JOIN ROLE r ON r.id_role = u.id_role "
                 + "WHERE u.identifiant = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, identifiant);
             try (ResultSet result = statement.executeQuery()) {
@@ -147,11 +147,32 @@ public final class TestDatabase {
     }
 
     public static long firstFermeId() {
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             return firstFermeId(connection);
         } catch (SQLException exception) {
             throw new IllegalStateException("Impossible de lire la ferme de test", exception);
         }
+    }
+
+    private static Connection openConnection() throws SQLException {
+        SQLException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                return DatabaseConnection.getConnection();
+            } catch (SQLException e) {
+                last = e;
+                if (attempt >= 3) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(400L * attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        throw last;
     }
 
     private static long firstFermeId(Connection connection) throws SQLException {

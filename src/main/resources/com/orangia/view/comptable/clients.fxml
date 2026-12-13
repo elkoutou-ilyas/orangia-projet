@@ -8,29 +8,29 @@
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.ClientController"
-            style="-fx-background-color: #F7F6EF;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="15"
-              style="-fx-background-color: white;
+              style="-fx-background-color: -orn-surface;
                      -fx-padding: 22 30 20 30;
-                     -fx-border-color: transparent transparent #E8E8DF transparent;">
+                     -fx-border-color: transparent transparent -orn-line transparent;">
 
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="4">
                     <Label text="ORANGIA"
                            style="-fx-font-size: 13px;
                                   -fx-font-weight: bold;
-                                  -fx-text-fill: #E87924;"/>
+                                  -fx-text-fill: -orn-orange-500;"/>
 
                     <Label text="Gestion des clients"
                            style="-fx-font-size: 25px;
                                   -fx-font-weight: bold;
-                                  -fx-text-fill: #285C3B;"/>
+                                  -fx-text-fill: -orn-green-700;"/>
 
                     <Label text="Gérez les informations et les coordonnées de vos clients."
                            style="-fx-font-size: 13px;
-                                  -fx-text-fill: #858B80;"/>
+                                  -fx-text-fill: -orn-ink-muted;"/>
                 </VBox>
 
                 <Region HBox.hgrow="ALWAYS"/>
@@ -38,8 +38,8 @@
                 <Button text="↻ Actualiser"
                         onAction="#chargerClients"
                         prefHeight="38"
-                        style="-fx-background-color: #285C3B;
-                               -fx-text-fill: white;
+                        style="-fx-background-color: -orn-green-700;
+                               -fx-text-fill: -orn-surface;
                                -fx-font-weight: bold;
                                -fx-background-radius: 8;
                                -fx-cursor: hand;"/>
@@ -58,21 +58,21 @@
                       style="-fx-padding: 25 30 30 30;">
 
                     <VBox spacing="15"
-                          style="-fx-background-color: white;
+                          style="-fx-background-color: -orn-surface;
                                  -fx-background-radius: 12;
                                  -fx-padding: 22;
-                                 -fx-border-color: #E9E9E1;
+                                 -fx-border-color: -orn-line;
                                  -fx-border-radius: 12;">
 
                         <VBox spacing="5">
                             <Label text="Informations du client"
                                    style="-fx-font-size: 18px;
                                           -fx-font-weight: bold;
-                                          -fx-text-fill: #315C3A;"/>
+                                          -fx-text-fill: -orn-green-700;"/>
 
                             <Label text="Remplissez les champs pour ajouter ou modifier un client."
                                    style="-fx-font-size: 12px;
-                                          -fx-text-fill: #858B80;"/>
+                                          -fx-text-fill: -orn-ink-muted;"/>
                         </VBox>
 
                         <GridPane hgap="16" vgap="13">
@@ -143,8 +143,8 @@
                             <Button text="+ Ajouter"
                                     onAction="#ajouterClient"
                                     prefHeight="38"
-                                    style="-fx-background-color: #E87924;
-                                           -fx-text-fill: white;
+                                    style="-fx-background-color: -orn-orange-500;
+                                           -fx-text-fill: -orn-surface;
                                            -fx-font-weight: bold;
                                            -fx-background-radius: 7;
                                            -fx-cursor: hand;"/>
@@ -152,8 +152,8 @@
                             <Button text="Modifier"
                                     onAction="#modifierClient"
                                     prefHeight="38"
-                                    style="-fx-background-color: #285C3B;
-                                           -fx-text-fill: white;
+                                    style="-fx-background-color: -orn-green-700;
+                                           -fx-text-fill: -orn-surface;
                                            -fx-font-weight: bold;
                                            -fx-background-radius: 7;
                                            -fx-cursor: hand;"/>
@@ -161,8 +161,8 @@
                             <Button text="Désactiver"
                                     onAction="#desactiverClient"
                                     prefHeight="38"
-                                    style="-fx-background-color: #FCEBE8;
-                                           -fx-text-fill: #B84032;
+                                    style="-fx-background-color: -orn-danger-bg;
+                                           -fx-text-fill: -orn-danger;
                                            -fx-font-weight: bold;
                                            -fx-background-radius: 7;
                                            -fx-cursor: hand;"/>
@@ -170,10 +170,10 @@
                     </VBox>
 
                     <VBox spacing="13"
-                          style="-fx-background-color: white;
+                          style="-fx-background-color: -orn-surface;
                                  -fx-background-radius: 12;
                                  -fx-padding: 20;
-                                 -fx-border-color: #E9E9E1;
+                                 -fx-border-color: -orn-line;
                                  -fx-border-radius: 12;">
 
                         <HBox alignment="CENTER_LEFT" spacing="10">
@@ -181,11 +181,11 @@
                                 <Label text="Liste des clients"
                                        style="-fx-font-size: 18px;
                                               -fx-font-weight: bold;
-                                              -fx-text-fill: #315C3A;"/>
+                                              -fx-text-fill: -orn-green-700;"/>
 
                                 <Label text="Sélectionnez un client pour consulter ou modifier ses informations."
                                        style="-fx-font-size: 12px;
-                                              -fx-text-fill: #858B80;"/>
+                                              -fx-text-fill: -orn-ink-muted;"/>
                             </VBox>
 
                             <Region HBox.hgrow="ALWAYS"/>
@@ -199,8 +199,8 @@
                             <Button text="Rechercher"
                                     onAction="#rechercherClient"
                                     prefHeight="36"
-                                    style="-fx-background-color: #FFF0DF;
-                                           -fx-text-fill: #C56B20;
+                                    style="-fx-background-color: -orn-orange-50;
+                                           -fx-text-fill: -orn-orange-700;
                                            -fx-font-weight: bold;
                                            -fx-background-radius: 7;"/>
                         </HBox>
@@ -259,7 +259,7 @@
 
                     <Label text="ORANGIA - Gestion des fermes d'oranges"
                            style="-fx-font-size: 11px;
-                                  -fx-text-fill: #A0A398;"/>
+                                  -fx-text-fill: -orn-ink-muted;"/>
 
                 </VBox>
             </content>

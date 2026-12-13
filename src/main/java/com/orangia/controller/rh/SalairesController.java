@@ -26,8 +26,20 @@ public class SalairesController extends BaseRH {
     public void init(SalaireService s, Utilisateur u) { service = s; acteur = u; }
 
     @FXML private void calculer() {
-        executer(() -> { service.calculerSalairePeriode(id(ouvrier), debut.getValue(), fin.getValue()); charger(); });
+        Long idOuvrier;
+        try { idOuvrier = id(ouvrier); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Salaires", e.getMessage()); return; }
+        LocalDate dateDebut = debut.getValue(); LocalDate dateFin = fin.getValue();
+        executerEnArrierePlan(() -> {
+            service.calculerSalairePeriode(idOuvrier, dateDebut, dateFin);
+            return service.listerParOuvrier(idOuvrier);
+        }, lignes -> table.getItems().setAll(lignes));
     }
-    @FXML private void historique() { executer(this::charger); }
-    private void charger() { table.getItems().setAll(service.listerParOuvrier(id(ouvrier))); }
+    @FXML private void historique() {
+        try { charger(id(ouvrier)); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Historique salaires", e.getMessage()); }
+    }
+    private void charger(Long idOuvrier) {
+        executerEnArrierePlan(() -> service.listerParOuvrier(idOuvrier), lignes -> table.getItems().setAll(lignes));
+    }
 }

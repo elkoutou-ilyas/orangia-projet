@@ -19,6 +19,7 @@ import com.orangia.model.PaiementExpedition;
 import com.orangia.model.Utilisateur;
 
 import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -204,6 +205,7 @@ public final class InMemoryDaos {
     public static class FakePaiementExpeditionDAO implements PaiementExpeditionDAO {
         public final Store<PaiementExpedition> store =
                 new Store<>(PaiementExpedition::getIdPaiement, PaiementExpedition::setIdPaiement);
+        public FakeExpeditionDAO expeditionDAO;
 
         @Override public Optional<PaiementExpedition> findById(Long id) { return store.get(id); }
         @Override public List<PaiementExpedition> findAll() { return store.all(); }
@@ -211,6 +213,15 @@ public final class InMemoryDaos {
             return store.filter(p -> Objects.equals(p.getIdExpedition(), idExpedition));
         }
         @Override public PaiementExpedition save(PaiementExpedition p) { return store.add(p); }
+        @Override public synchronized PaiementExpedition saveAtomically(PaiementExpedition p, java.util.function.Consumer<PaiementExpeditionDAO.FinancialState> validator) {
+            Expedition shipment = expeditionDAO == null ? null : expeditionDAO.findById(p.getIdExpedition()).orElse(null);
+            BigDecimal net = findByExpeditionId(p.getIdExpedition()).stream().map(op -> {
+                BigDecimal value=op.getMontantPaye();
+                return "REMBOURSEMENT".equals(op.getTypeOperation()) || "ANNULATION_FINANCIERE".equals(op.getTypeOperation()) ? value.negate() : value;
+            }).reduce(BigDecimal.ZERO,BigDecimal::add);
+            validator.accept(shipment == null ? null : new PaiementExpeditionDAO.FinancialState(shipment.getMontantTotal(),net,shipment.getStatut()));
+            return save(p);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -241,7 +252,9 @@ public final class InMemoryDaos {
     public static class FakeFichePresenceDAO implements FichePresenceDAO {
         @Override public FichePresence save(FichePresence f) { return f; }
         @Override public void update(FichePresence f) { }
+        @Override public void update(FichePresence f, java.sql.Connection connection) { }
         @Override public Optional<FichePresence> findById(Long id) { return Optional.empty(); }
+        @Override public Optional<FichePresence> findByIdForUpdate(Long id, java.sql.Connection connection) { return Optional.empty(); }
         @Override public Optional<FichePresence> findByFermeAndDate(Long idFerme, LocalDate d) {
             return Optional.empty();
         }

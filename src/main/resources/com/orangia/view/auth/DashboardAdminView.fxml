@@ -1,47 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.AreaChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.orangia.controller.auth.DashboardAdminController"
-            styleClass="admin-root">
+            fx:controller="com.orangia.controller.admin.AdminDashboardController"
+            styleClass="admin-root"
+            stylesheets="@../../css/admin.css">
 
+    <!-- ================= TOP BAR (Style SaaS / Fintech) ================= -->
     <top>
-        <VBox styleClass="page-header" spacing="6">
+        <VBox styleClass="page-header" spacing="10">
             <padding>
-                <Insets top="18" right="24" bottom="18" left="24"/>
+                <Insets top="16" right="26" bottom="16" left="26"/>
             </padding>
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <VBox spacing="3">
-                    <Label text="Tableau de bord Administrateur" styleClass="page-title"/>
-                    <Label text="Vue globale de l'activité des fermes ORANGIA."
+            <HBox spacing="14" alignment="CENTER_LEFT">
+                <ImageView fitWidth="38" fitHeight="38" preserveRatio="true" smooth="true">
+                    <image>
+                        <Image url="@../../images/logo/logo.png"/>
+                    </image>
+                </ImageView>
+                <VBox spacing="2">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="ORANGIA" styleClass="page-title"/>
+                        <Label fx:id="administrateurLabel" text="Administrateur" styleClass="header-user"/>
+                    </HBox>
+                    <Label text="Supervision globale des fermes, ressources et indicateurs de performance"
                            styleClass="page-subtitle"/>
                 </VBox>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="administrateurLabel" text="Administrateur" styleClass="header-user"/>
+
+                <Label text="● Supervision active" styleClass="status-pill-blue"/>
+                <Label text="● Système opérationnel" styleClass="status-pill-green"/>
+
                 <Button fx:id="rafraichirButton"
-                        text="Actualiser"
+                        text="↻  Actualiser"
                         onAction="#handleRafraichir"
-                        styleClass="header-button"/>
+                        styleClass="primary-button"/>
             </HBox>
         </VBox>
     </top>
 
+    <!-- ================= CONTENU PRINCIPAL ================= -->
     <center>
         <ScrollPane fitToWidth="true" styleClass="panel-scroll">
             <content>
-                <VBox spacing="16" styleClass="page-body">
+                <VBox fx:id="dashboardContent" spacing="18" styleClass="page-body">
                     <padding>
-                        <Insets top="20" right="24" bottom="24" left="24"/>
+                        <Insets top="20" right="26" bottom="28" left="26"/>
                     </padding>
 
                     <Label fx:id="messageLabel"
@@ -50,40 +76,149 @@
                            managed="false"
                            wrapText="true"/>
 
-                    <TilePane prefColumns="4" hgap="16" vgap="16">
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Fermes actives" styleClass="kpi-title"/>
-                            <Label fx:id="nombreFermesLabel" text="—" styleClass="kpi-value"/>
+                    <!-- 1. Rangée de cartes KPI dégradées (8 indicateurs ORANGIA) -->
+                    <FlowPane fx:id="kpiContainer" hgap="14" vgap="14" prefWrapLength="1200">
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-blue">
+                            <Label text="Fermes actives" styleClass="kpi-pill-title"/>
+                            <Label fx:id="nombreFermesLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Sites en exploitation" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Ouvriers actifs" styleClass="kpi-title"/>
-                            <Label fx:id="nombreOuvriersLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-green">
+                            <Label text="Ouvriers actifs" styleClass="kpi-pill-title"/>
+                            <Label fx:id="nombreOuvriersLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Effectif terrain" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Utilisateurs actifs" styleClass="kpi-title"/>
-                            <Label fx:id="nombreUtilisateursActifsLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-purple">
+                            <Label text="Utilisateurs actifs" styleClass="kpi-pill-title"/>
+                            <Label fx:id="nombreUtilisateursActifsLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Comptes autorisés" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Récoltes enregistrées" styleClass="kpi-title"/>
-                            <Label fx:id="totalRecoltesLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-orange">
+                            <Label text="Récoltes enregistrées" styleClass="kpi-pill-title"/>
+                            <Label fx:id="totalRecoltesLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Volume total récolté" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Expéditions confirmées" styleClass="kpi-title"/>
-                            <Label fx:id="totalExpeditionsLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-cyan">
+                            <Label text="Expéditions confirmées" styleClass="kpi-pill-title"/>
+                            <Label fx:id="totalExpeditionsLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Livraisons validées" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Dépenses enregistrées" styleClass="kpi-title"/>
-                            <Label fx:id="totalDepensesLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-rose">
+                            <Label text="Dépenses enregistrées" styleClass="kpi-pill-title"/>
+                            <Label fx:id="totalDepensesLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Total engagé (DH)" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Demandes de dépense en attente" styleClass="kpi-title"/>
-                            <Label fx:id="demandesDepenseEnAttenteLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-amber">
+                            <Label text="Demandes en attente" styleClass="kpi-pill-title"/>
+                            <Label fx:id="demandesDepenseEnAttenteLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="À valider" styleClass="kpi-pill-sub"/>
                         </VBox>
-                        <VBox spacing="8" styleClass="kpi-card" maxWidth="Infinity">
-                            <Label text="Stock global" styleClass="kpi-title"/>
-                            <Label fx:id="stockGlobalLabel" text="—" styleClass="kpi-value"/>
+
+                        <VBox spacing="6" styleClass="kpi-pill, kpi-forest">
+                            <Label text="Stock global" styleClass="kpi-pill-title"/>
+                            <Label fx:id="stockGlobalLabel" text="—" styleClass="kpi-pill-value"/>
+                            <Label text="Disponible en ferme" styleClass="kpi-pill-sub"/>
                         </VBox>
-                    </TilePane>
+                    </FlowPane>
+
+                    <!-- 2. Graphique principal multi-courbes -->
+                    <VBox fx:id="mainChartCard" spacing="8" styleClass="chart-card">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <VBox spacing="2">
+                                <Label text="Vue analytique ORANGIA — Production, Expéditions &amp; Stock"
+                                       styleClass="chart-card-title"/>
+                                <Label text="Comparaison synthétique des volumes opérationnels (kg)"
+                                       styleClass="chart-card-subtitle"/>
+                            </VBox>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Temps réel" styleClass="badge"/>
+                        </HBox>
+
+                        <LineChart fx:id="performanceChart"
+                                   prefHeight="240"
+                                   createSymbols="true"
+                                   animated="true"
+                                   legendVisible="true">
+                            <xAxis>
+                                <CategoryAxis label="Période"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis label="Volume (kg)"/>
+                            </yAxis>
+                        </LineChart>
+                    </VBox>
+
+                    <!-- 3. Grille 3 colonnes : 2 AreaCharts + 1 PieChart -->
+                    <GridPane fx:id="subChartsGrid" hgap="16" vgap="16">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="34" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="34" hgrow="ALWAYS"/>
+                            <ColumnConstraints percentWidth="32" hgrow="ALWAYS"/>
+                        </columnConstraints>
+
+                        <VBox spacing="6" styleClass="chart-card" GridPane.columnIndex="0">
+                            <Label text="Dynamique Récoltes" styleClass="chart-card-title"/>
+                            <Label text="Tendance des récoltes (kg)" styleClass="chart-card-subtitle"/>
+                            <AreaChart fx:id="recoltesAreaChart"
+                                       styleClass="area-green"
+                                       prefHeight="200"
+                                       legendVisible="false"
+                                       animated="true">
+                                <xAxis><CategoryAxis/></xAxis>
+                                <yAxis><NumberAxis/></yAxis>
+                            </AreaChart>
+                        </VBox>
+
+                        <VBox spacing="6" styleClass="chart-card" GridPane.columnIndex="1">
+                            <Label text="Dynamique Dépenses" styleClass="chart-card-title"/>
+                            <Label text="Suivi financier (DH)" styleClass="chart-card-subtitle"/>
+                            <AreaChart fx:id="depensesAreaChart"
+                                       styleClass="area-orange"
+                                       prefHeight="200"
+                                       legendVisible="false"
+                                       animated="true">
+                                <xAxis><CategoryAxis/></xAxis>
+                                <yAxis><NumberAxis/></yAxis>
+                            </AreaChart>
+                        </VBox>
+
+                        <VBox spacing="6" styleClass="chart-card" GridPane.columnIndex="2">
+                            <Label text="Répartition Ressources" styleClass="chart-card-title"/>
+                            <Label text="Fermes, Ouvriers, Utilisateurs &amp; Demandes" styleClass="chart-card-subtitle"/>
+                            <PieChart fx:id="repartitionPieChart"
+                                      prefHeight="200"
+                                      labelsVisible="false"
+                                      legendVisible="true"
+                                      animated="true"/>
+                        </VBox>
+                    </GridPane>
+
+                    <!-- 4. Tableau récapitulatif des indicateurs -->
+                    <VBox fx:id="summaryTableCard" spacing="10" styleClass="chart-card">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Synthèse des indicateurs ORANGIA" styleClass="chart-card-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="8 indicateurs suivis" styleClass="badge-neutral"/>
+                        </HBox>
+                        <TableView fx:id="resumeTable" prefHeight="260">
+                            <columns>
+                                <TableColumn fx:id="colModule" text="Module" prefWidth="180"/>
+                                <TableColumn fx:id="colIndicateur" text="Indicateur" prefWidth="280"/>
+                                <TableColumn fx:id="colValeur" text="Valeur actuelle" prefWidth="180"/>
+                                <TableColumn fx:id="colStatut" text="Statut" prefWidth="160"/>
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+
                 </VBox>
             </content>
         </ScrollPane>

@@ -12,12 +12,10 @@ public class ClientResponsableController extends BaseResponsable {
     private ClientService service;
     public void init(ClientService s, Utilisateur u) { service = s; acteur = u; chercher(); }
     @FXML private void chercher() {
-        executer(() -> {
-            String q = recherche.getText().trim();
-            Long u = acteur.getIdUtilisateur();
-            List<Client> clients = q.isEmpty() ? service.getAllClients(u) : service.searchClients(u, q);
-            liste.getItems().setAll(clients.stream().map(c -> c.getIdClient() + " | " + c.getNomClient()
-                + " | " + c.getTelephone() + " | " + c.getVille()).toList());
-        });
+        String q = recherche.getText().trim();
+        Long idUtilisateur = acteur.getIdUtilisateur();
+        executerEnArrierePlan(() -> q.isEmpty() ? service.getAllClients(idUtilisateur) : service.searchClients(idUtilisateur, q),
+            clients -> liste.getItems().setAll(clients.stream().map(c -> c.getIdClient() + " | " + c.getNomClient()
+                + " | " + c.getTelephone() + " | " + c.getVille()).toList()));
     }
 }

@@ -28,10 +28,17 @@ public class ExpeditionService {
 
     private final ExpeditionDAO expeditionDAO;
     private final StockService stockService;
+    private final PaiementExpeditionService paiementService;
 
     public ExpeditionService(ExpeditionDAO expeditionDAO, StockService stockService) {
+        this(expeditionDAO, stockService, null);
+    }
+
+    public ExpeditionService(ExpeditionDAO expeditionDAO, StockService stockService,
+                             PaiementExpeditionService paiementService) {
         this.expeditionDAO = Objects.requireNonNull(expeditionDAO, "expeditionDAO obligatoire");
         this.stockService = Objects.requireNonNull(stockService, "stockService obligatoire");
+        this.paiementService = paiementService;
     }
 
     public Expedition creer(Expedition expedition, Utilisateur responsable) {
@@ -39,6 +46,10 @@ public class ExpeditionService {
         validerDonnees(expedition);
         if (!Objects.equals(responsable.getIdFerme(), expedition.getIdFerme()))
             throw new AuthorizationException("Vous ne pouvez créer une expédition que pour votre ferme.");
+        if (expedition.getQuantiteFacturee() != null || expedition.getPrixUnitaire() != null
+                || expedition.getMontantTotal() != null) {
+            throw new AuthorizationException("Les informations financières sont réservées au Comptable.");
+        }
         expedition.setStatut(BROUILLON);
         expedition.setCreePar(responsable.getIdUtilisateur());
         expedition.setConfirmePar(null);
@@ -55,7 +66,7 @@ public class ExpeditionService {
         stockService.verifierDisponibilite(e.getIdFerme(), e.getQuantiteKg(), responsable);
         e.setStatut(EN_ATTENTE_CONFIRMATION);
         expeditionDAO.update(e);
-        return recharger(idExpedition, e);
+        return masquerFinance(recharger(idExpedition, e), responsable);
     }
 
     /**
@@ -72,11 +83,16 @@ public class ExpeditionService {
         proposition.setIdFerme(actuelle.getIdFerme());
         proposition.setReference(actuelle.getReference());
         proposition.setCreePar(actuelle.getCreePar());
+        // Le Responsable ne peut modifier que les champs opérationnels. Les
+        // valeurs financières sont conservées sans pouvoir être remplacées.
+        proposition.setQuantiteFacturee(actuelle.getQuantiteFacturee());
+        proposition.setPrixUnitaire(actuelle.getPrixUnitaire());
+        proposition.setMontantTotal(actuelle.getMontantTotal());
         proposition.setStatut(REVISION_EN_ATTENTE);
         proposition.setConfirmePar(null);
         proposition.setMotifRefus(null);
         expeditionDAO.update(proposition);
-        return recharger(proposition.getIdExpedition(), proposition);
+        return masquerFinance(recharger(proposition.getIdExpedition(), proposition), responsable);
     }
 
     public Expedition confirmer(Long idExpedition, Utilisateur comptable) {
@@ -119,6 +135,47 @@ public class ExpeditionService {
         return recharger(idExpedition, e);
     }
 
+    /** Enregistre les données de facturation définies par le Comptable. */
+    public Expedition definirFacturation(Long idExpedition, BigDecimal quantiteFacturee,
+                                         BigDecimal prixUnitaire, Utilisateur comptable) {
+        exigerRole(comptable, Role.COMPTABLE);
+        Expedition e = charger(idExpedition);
+        exigerStatut(e, CONFIRMEE);
+        if (quantiteFacturee == null || quantiteFacturee.signum() <= 0)
+            throw new BusinessException("La quantité facturée doit être positive.");
+        if (prixUnitaire == null || prixUnitaire.signum() <= 0)
+            throw new BusinessException("Le prix unitaire doit être positif.");
+        try {
+            quantiteFacturee = quantiteFacturee.setScale(2, java.math.RoundingMode.UNNECESSARY);
+            prixUnitaire = prixUnitaire.setScale(2, java.math.RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException precisionInvalide) {
+            throw new BusinessException("La quantité facturée et le prix unitaire acceptent au maximum deux décimales.");
+        }
+        if (quantiteFacturee.precision() > 12 || prixUnitaire.precision() > 12)
+            throw new BusinessException("La quantité facturée ou le prix unitaire dépasse la précision autorisée.");
+        e.setQuantiteFacturee(quantiteFacturee);
+        e.setPrixUnitaire(prixUnitaire);
+        BigDecimal total = quantiteFacturee.multiply(prixUnitaire).setScale(2, java.math.RoundingMode.HALF_UP);
+        if (total.precision() > 16)
+            throw new BusinessException("Le montant total dépasse la précision autorisée.");
+        e.setMontantTotal(total);
+        if (paiementService == null)
+            throw new IllegalStateException("Le contrôle du solde exige le service de paiement.");
+        paiementService.executerVerrouille(idExpedition, () -> {
+            BigDecimal dejaPaye = paiementService.getSoldeNet(comptable.getIdUtilisateur(), idExpedition);
+            if (e.getMontantTotal().compareTo(dejaPaye) < 0)
+                throw new BusinessException("Le total facturé ne peut pas être inférieur au montant net déjà payé.");
+            expeditionDAO.updateBillingAtomically(e, state -> {
+                if (state != null && !CONFIRMEE.equals(state.status()))
+                    throw new BusinessException("La facturation est réservée aux expéditions confirmées.");
+                if (state != null && e.getMontantTotal().compareTo(state.netPaid()) < 0)
+                    throw new BusinessException("Le total facturé ne peut pas être inférieur au montant net déjà payé.");
+            });
+            return null;
+        });
+        return recharger(idExpedition,e);
+    }
+
     public Expedition demanderAnnulation(Long idExpedition, String motif, Utilisateur responsable) {
         exigerRole(responsable, Role.RESPONSABLE);
         if (motif == null || motif.isBlank())
@@ -129,7 +186,7 @@ public class ExpeditionService {
         e.setStatut(ANNULATION_EN_ATTENTE);
         e.setMotifAnnulation(motif.trim());
         expeditionDAO.update(e);
-        return recharger(idExpedition, e);
+        return masquerFinance(recharger(idExpedition, e), responsable);
     }
 
     /**
@@ -154,12 +211,14 @@ public class ExpeditionService {
     public Expedition obtenirParId(Long idExpedition, Utilisateur acteur) {
         Expedition e = charger(idExpedition);
         verifierLecture(e, acteur);
-        return e;
+        return masquerFinance(e, acteur);
     }
 
     public List<Expedition> listerParFerme(Long idFerme, Utilisateur acteur) {
         verifierAccesFerme(idFerme, acteur);
-        return expeditionDAO.findByFermeId(idFerme);
+        List<Expedition> expeditions = expeditionDAO.findByFermeId(idFerme);
+        if (acteur.getRole() != Role.RESPONSABLE) return expeditions;
+        return expeditions.stream().map(e -> masquerFinance(e, acteur)).toList();
     }
 
     public List<Expedition> listerEnAttente(Utilisateur comptable) {
@@ -167,10 +226,42 @@ public class ExpeditionService {
         return expeditionDAO.findPendingConfirmation();
     }
 
+    public List<Expedition> listerToutesComptable(Utilisateur comptable) {
+        exigerRole(comptable, Role.COMPTABLE);
+        return expeditionDAO.findAll();
+    }
+
     public List<Expedition> listerVersions(Long idExpedition, Utilisateur acteur) {
         Expedition e = charger(idExpedition);
         verifierLecture(e, acteur);
-        return expeditionDAO.findVersionsByExpeditionId(idExpedition);
+        List<Expedition> versions = expeditionDAO.findVersionsByExpeditionId(idExpedition);
+        if (acteur.getRole() != Role.RESPONSABLE) return versions;
+        return versions.stream().map(version -> masquerFinance(version, acteur)).toList();
+    }
+
+    private Expedition masquerFinance(Expedition expedition, Utilisateur acteur) {
+        if (expedition == null || acteur == null || acteur.getRole() != Role.RESPONSABLE) return expedition;
+        Expedition operational = new Expedition();
+        operational.setIdExpedition(expedition.getIdExpedition());
+        operational.setIdFerme(expedition.getIdFerme());
+        operational.setIdClient(expedition.getIdClient());
+        operational.setReference(expedition.getReference());
+        operational.setDateExpedition(expedition.getDateExpedition());
+        operational.setQuantiteKg(expedition.getQuantiteKg());
+        operational.setStatut(expedition.getStatut());
+        operational.setMotifRefus(expedition.getMotifRefus());
+        operational.setMotifAnnulation(expedition.getMotifAnnulation());
+        operational.setAnnulePar(expedition.getAnnulePar());
+        operational.setDateAnnulation(expedition.getDateAnnulation());
+        operational.setCreePar(expedition.getCreePar());
+        operational.setConfirmePar(expedition.getConfirmePar());
+        operational.setDateCreation(expedition.getDateCreation());
+        operational.setDateModification(expedition.getDateModification());
+        operational.setNumeroVersion(expedition.getNumeroVersion());
+        operational.setIdDocumentBonLivraison(expedition.getIdDocumentBonLivraison());
+        operational.setObservation(expedition.getObservation());
+        // Prix, quantité facturée et montant total restent null dans la vue métier.
+        return operational;
     }
 
     private void validerDonnees(Expedition e) {

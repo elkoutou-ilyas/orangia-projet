@@ -10,6 +10,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -25,16 +27,14 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class ParcelleController {
+public class ParcelleController implements TaskScopedController {
 
     private ParcelleService parcelleService;
     private FermeService fermeService;
 
-    private Role currentRole = Role.ADMINISTRATEUR;
+    private Role currentRole;
     private Long currentUserIdFerme = null;
 
     private Runnable onAllerFermes;
@@ -46,11 +46,9 @@ public class ParcelleController {
 
     private Parcelle selectedParcelle;
 
-    private final ExecutorService executor = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "orangia-parcelle-worker");
-        t.setDaemon(true);
-        return t;
-    });
+    private DatabaseTaskRunner taskRunner;
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     @FXML private TableView<Parcelle> tableParcelles;
     @FXML private TableColumn<Parcelle, String> colCode;
@@ -473,7 +471,7 @@ public class ParcelleController {
                     afficherErreur(ex.getMessage());
                 }
             });
-            executor.submit(taskFermes);
+            taskRunner.execute(taskFermes);
         }
         chargerParcelles();
     }
@@ -602,7 +600,7 @@ public class ParcelleController {
             afficherErreur(msg);
         });
 
-        executor.submit(task);
+        taskRunner.execute(task);
     }
 
     private boolean verifierAdminAction() {
@@ -657,7 +655,4 @@ public class ParcelleController {
         return s != null ? s : "";
     }
 
-    public void shutdown() {
-        Platform.runLater(executor::shutdownNow);
-    }
 }

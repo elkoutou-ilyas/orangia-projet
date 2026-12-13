@@ -7,28 +7,28 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.PaiementController"
-            style="-fx-background-color: #F7F4EC;">
+            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
-        <VBox spacing="8" style="-fx-background-color: #FFFFFF;">
+        <VBox spacing="8" style="-fx-background-color: -orn-surface;">
             <padding>
                 <Insets top="22" right="28" bottom="18" left="28"/>
             </padding>
 
             <Label text="ORANGIA"
-                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #E67E22;"/>
+                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -orn-orange-500;"/>
 
             <Label text="Gestion des paiements"
-                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
             <Label text="Suivi des paiements, remboursements et opérations financières des expéditions."
-                   style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+                   style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
         </VBox>
     </top>
 
     <center>
         <ScrollPane fitToWidth="true"
-                    style="-fx-background: #F7F4EC; -fx-background-color: #F7F4EC;">
+                    style="-fx-background: -orn-bg; -fx-background-color: -orn-bg;">
             <content>
                 <VBox spacing="18">
                     <padding>
@@ -37,13 +37,13 @@
 
                     <!-- Formulaire -->
                     <VBox spacing="14"
-                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
                         <padding>
                             <Insets top="20" right="20" bottom="20" left="20"/>
                         </padding>
 
                         <Label text="Informations de l'opération"
-                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
                         <GridPane hgap="15" vgap="12">
                             <columnConstraints>
@@ -85,32 +85,32 @@
                         <Separator/>
 
                         <Label text="Actions financières"
-                               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #555555;"/>
+                               style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -orn-ink-soft;"/>
 
                         <FlowPane hgap="10" vgap="10">
                             <Button text="Enregistrer paiement"
                                     onAction="#enregistrerPaiement"
-                                    style="-fx-background-color: #2E7D52; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+                                    style="-fx-background-color: -orn-green-600; -fx-text-fill: -orn-surface; -fx-font-weight: bold; -fx-background-radius: 6;"/>
 
                             <Button text="Rembourser"
                                     onAction="#rembourser"
-                                    style="-fx-background-color: #E67E22; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+                                    style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-font-weight: bold; -fx-background-radius: 6;"/>
 
                             <Button text="Annulation financière"
                                     onAction="#traiterAnnulationFinanciere"
-                                    style="-fx-background-color: #B94A48; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;"/>
+                                    style="-fx-background-color: -orn-danger; -fx-text-fill: -orn-surface; -fx-font-weight: bold; -fx-background-radius: 6;"/>
                         </FlowPane>
                     </VBox>
 
                     <!-- Consultation -->
                     <VBox spacing="12"
-                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
                         <padding>
                             <Insets top="18" right="20" bottom="18" left="20"/>
                         </padding>
 
                         <Label text="Consultation des opérations"
-                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
                         <FlowPane hgap="10" vgap="10">
                             <Button text="Toutes les opérations"
@@ -121,19 +121,19 @@
 
                             <Button text="Calculer le solde net"
                                     onAction="#consulterSoldeNet"
-                                    style="-fx-background-color: #285943; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                    style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-font-weight: bold;"/>
                         </FlowPane>
                     </VBox>
 
                     <!-- Tableau -->
                     <VBox spacing="12"
-                          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E8E3D8; -fx-border-radius: 10;">
+                          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
                         <padding>
                             <Insets top="18" right="20" bottom="20" left="20"/>
                         </padding>
 
                         <Label text="Historique financier"
-                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
                         <TableView fx:id="tablePaiements" prefHeight="330">
                             <columns>

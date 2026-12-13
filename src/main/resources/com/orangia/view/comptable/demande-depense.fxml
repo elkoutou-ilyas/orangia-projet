@@ -8,7 +8,7 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.orangia.controller.comptable.DemandeDepenseComptableController"
       spacing="18"
-      style="-fx-background-color: #F8F6EF;">
+      style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <padding>
         <Insets top="25" right="25" bottom="25" left="25"/>
@@ -17,22 +17,22 @@
     <!-- HEADER -->
     <VBox spacing="6">
         <Label text="Gestion des demandes de dépenses"
-               style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+               style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
         <Label text="Consulter, accepter ou refuser les demandes de dépenses des fermes."
-               style="-fx-font-size: 13px; -fx-text-fill: #777777;"/>
+               style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
     </VBox>
 
     <!-- FILTERS -->
     <VBox spacing="12"
-          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
 
         <padding>
             <Insets top="16" right="18" bottom="16" left="18"/>
         </padding>
 
         <Label text="Recherche et filtres"
-               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
         <HBox spacing="10" alignment="CENTER_LEFT">
 
@@ -45,29 +45,29 @@
 
             <Button text="Rechercher"
                     onAction="#rechercherParFerme"
-                    style="-fx-background-color: #E89B32; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-font-weight: bold;"/>
 
             <Button text="Toutes les demandes"
                     onAction="#chargerDemandes"
-                    style="-fx-background-color: #285943; -fx-text-fill: white;"/>
+                    style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface;"/>
 
             <Button text="En attente"
                     onAction="#chargerDemandesEnAttente"
-                    style="-fx-background-color: #D9A441; -fx-text-fill: white;"/>
+                    style="-fx-background-color: -orn-warning; -fx-text-fill: -orn-surface;"/>
         </HBox>
     </VBox>
 
     <!-- TABLE -->
     <VBox spacing="12"
           VBox.vgrow="ALWAYS"
-          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
 
         <padding>
             <Insets top="16" right="18" bottom="18" left="18"/>
         </padding>
 
         <Label text="Liste des demandes"
-               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
         <TableView fx:id="tableDemandes"
                    VBox.vgrow="ALWAYS"
@@ -96,14 +96,14 @@
 
     <!-- DECISION -->
     <VBox spacing="14"
-          style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E7E2D5; -fx-border-radius: 10;">
+          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10;">
 
         <padding>
             <Insets top="16" right="18" bottom="18" left="18"/>
         </padding>
 
         <Label text="Traitement de la demande sélectionnée"
-               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #285943;"/>
+               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
         <GridPane hgap="12" vgap="10">
 
@@ -136,15 +136,15 @@
 
             <Button text="Vider les champs"
                     onAction="#viderChampsDecision"
-                    style="-fx-background-color: #777777; -fx-text-fill: white;"/>
+                    style="-fx-background-color: -orn-ink-muted; -fx-text-fill: -orn-surface;"/>
 
             <Button text="Refuser la demande"
                     onAction="#refuserDemande"
-                    style="-fx-background-color: #C94C4C; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    style="-fx-background-color: -orn-danger; -fx-text-fill: -orn-surface; -fx-font-weight: bold;"/>
 
             <Button text="Accepter la demande"
                     onAction="#accepterDemande"
-                    style="-fx-background-color: #285943; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                    style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-font-weight: bold;"/>
 
         </HBox>
     </VBox>

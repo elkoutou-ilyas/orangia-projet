@@ -96,6 +96,23 @@ public class FichePresenceDAOImpl implements FichePresenceDAO {
     }
 
     @Override
+    public void update(FichePresence fiche, Connection conn) {
+        String sql = """
+                UPDATE fiche_presence
+                SET id_ferme = ?, date_fiche = ?, statut = ?, transmis_par = ?, valide_par = ?, observation = ?
+                WHERE id_fiche = ?
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, fiche.getIdFerme()); ps.setDate(2, Date.valueOf(fiche.getDateFiche()));
+            ps.setString(3, fiche.getStatut());
+            if (fiche.getTransmisPar() == null) ps.setNull(4, Types.BIGINT); else ps.setLong(4, fiche.getTransmisPar());
+            if (fiche.getValidePar() == null) ps.setNull(5, Types.BIGINT); else ps.setLong(5, fiche.getValidePar());
+            ps.setString(6, fiche.getObservation()); ps.setLong(7, fiche.getIdFiche());
+            if (ps.executeUpdate() != 1) throw new IllegalStateException("La fiche n'existe plus.");
+        } catch (SQLException e) { throw new RuntimeException("Erreur lors de la mise à jour transactionnelle de la fiche.", e); }
+    }
+
+    @Override
     public Optional<FichePresence> findById(Long idFiche) {
         String sql = "SELECT * FROM fiche_presence WHERE id_fiche = ?";
         try (Connection conn = openConnection();
@@ -111,6 +128,15 @@ public class FichePresenceDAOImpl implements FichePresenceDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la recherche de la fiche id=" + idFiche, e);
         }
+    }
+
+    @Override
+    public Optional<FichePresence> findByIdForUpdate(Long idFiche, Connection connection) {
+        if (idFiche == null) return Optional.empty();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT * FROM fiche_presence WHERE id_fiche = ? FOR UPDATE")) {
+            ps.setLong(1, idFiche);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty(); }
+        } catch (SQLException e) { throw new RuntimeException("Erreur lors du verrouillage de la fiche de présence.", e); }
     }
 
     @Override

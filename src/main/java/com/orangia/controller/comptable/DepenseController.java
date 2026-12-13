@@ -5,6 +5,8 @@ import com.orangia.model.Depense;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.DepenseService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -30,9 +32,16 @@ import java.util.Optional;
  *
  * Le contrôleur ne communique jamais directement avec les DAO.
  */
-public class DepenseController {
+public class DepenseController implements TaskScopedController {
 
-    private final DepenseService depenseService = new DepenseService();
+    private final DepenseService depenseService;
+    private DatabaseTaskRunner taskRunner;
+
+    public DepenseController(DepenseService depenseService) {
+        this.depenseService = java.util.Objects.requireNonNull(depenseService, "depenseService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -202,10 +211,9 @@ public class DepenseController {
         try {
             verifierSession();
 
-            List<Depense> resultat = depenseService.getAllDepenses(
-                    getIdUtilisateurConnecte());
-
-            depenses.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> depenseService.getAllDepenses(utilisateurId), depenses::setAll,
+                    e -> afficherErreur("Chargement des dépenses", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Chargement des dépenses", e.getMessage());
@@ -226,11 +234,9 @@ public class DepenseController {
                     txtIdFerme,
                     "Identifiant de la ferme");
 
-            List<Depense> resultat = depenseService.getDepensesByFerme(
-                    getIdUtilisateurConnecte(),
-                    idFerme);
-
-            depenses.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> depenseService.getDepensesByFerme(utilisateurId, idFerme), depenses::setAll,
+                    e -> afficherErreur("Recherche par ferme", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Recherche par ferme", e.getMessage());
@@ -265,12 +271,9 @@ public class DepenseController {
                 return;
             }
 
-            List<Depense> resultat = depenseService.getDepensesByPeriod(
-                    getIdUtilisateurConnecte(),
-                    debut,
-                    fin);
-
-            depenses.setAll(resultat);
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> depenseService.getDepensesByPeriod(utilisateurId, debut, fin), depenses::setAll,
+                    e -> afficherErreur("Recherche par période", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Recherche par période", e.getMessage());
@@ -328,15 +331,15 @@ public class DepenseController {
             nouvelleDepense.setModePaiement(
                     lireTexte(txtModePaiement, "Mode de paiement"));
 
-            depenseService.enregistrerDepense(
-                    getIdUtilisateurConnecte(),
-                    nouvelleDepense);
-
-            afficherInformation(
-                    "La dépense a été enregistrée avec succès.");
-
-            viderFormulaire();
-            chargerDepenses();
+            Long utilisateurId = getIdUtilisateurConnecte();
+            taskRunner.submit(() -> {
+                depenseService.enregistrerDepense(utilisateurId, nouvelleDepense);
+                return depenseService.getAllDepenses(utilisateurId);
+            }, lignes -> {
+                afficherInformation("La dépense a été enregistrée avec succès.");
+                viderFormulaire();
+                depenses.setAll(lignes);
+            }, e -> afficherErreur("Enregistrement de la dépense", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Enregistrement de la dépense", e.getMessage());
@@ -381,19 +384,16 @@ public class DepenseController {
                 return;
             }
 
-            depenseService.annulerDepense(
-                    getIdUtilisateurConnecte(),
-                    selectionnee.getIdDepense(),
-                    motif);
-
-            afficherInformation(
-                    "La dépense a été annulée. Son historique est conservé.");
-
-            if (txtMotifAnnulation != null) {
-                txtMotifAnnulation.clear();
-            }
-
-            chargerDepenses();
+            Long utilisateurId = getIdUtilisateurConnecte();
+            Long depenseId = selectionnee.getIdDepense();
+            taskRunner.submit(() -> {
+                depenseService.annulerDepense(utilisateurId, depenseId, motif);
+                return depenseService.getAllDepenses(utilisateurId);
+            }, lignes -> {
+                afficherInformation("La dépense a été annulée. Son historique est conservé.");
+                if (txtMotifAnnulation != null) txtMotifAnnulation.clear();
+                depenses.setAll(lignes);
+            }, e -> afficherErreur("Annulation de la dépense", message(e)));
 
         } catch (Exception e) {
             afficherErreur("Annulation de la dépense", e.getMessage());
@@ -563,5 +563,9 @@ public class DepenseController {
         alert.setContentText(message);
 
         return alert.showAndWait();
+    }
+
+    private static String message(Throwable erreur) {
+        return erreur == null || erreur.getMessage() == null ? "Erreur inconnue." : erreur.getMessage();
     }
 }

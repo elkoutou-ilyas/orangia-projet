@@ -1,21 +1,19 @@
-/* =========================================================
-   ORANGIA — Fermes & Parcelles Stylesheet
+/* ==========================================================================
+   ORANGIA — Fermes & Parcelles (WinUI 3 / Fluent Design)
    Fichier : src/main/resources/com/orangia/css/fermes-parcelles.css
-   ========================================================= */
+   ========================================================================== */
 
 .fp-root {
-    -fx-font-family: "Segoe UI", "Inter", "Arial", sans-serif;
-    -fx-font-size: 13px;
-    -fx-background-color: #f4f7f5;
-    -fx-text-fill: #1a2920;
+    -fx-background-color: -orn-bg;
+    -fx-text-fill: -orn-ink;
 }
 
 /* ---------- Sidebar ---------- */
 .fp-sidebar {
-    -fx-background-color: #142c20;
-    -fx-padding: 18 12 18 12;
+    -fx-background-color: #193D2E;
+    -fx-padding: 20 14 20 14;
     -fx-spacing: 6;
-    -fx-pref-width: 225px;
+    -fx-pref-width: 235px;
 }
 
 .fp-sidebar-header {
@@ -25,156 +23,181 @@
 }
 
 .fp-brand-title {
-    -fx-text-fill: #ffffff;
+    -fx-text-fill: #FFFFFF;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .fp-brand-sub {
-    -fx-text-fill: #9ec2b0;
+    -fx-text-fill: -orn-green-200;
     -fx-font-size: 11px;
 }
 
 .fp-nav-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: #d5e4dc;
+    -fx-text-fill: #E2EFE8;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 10 12 10 12;
     -fx-background-radius: 8;
     -fx-font-size: 13px;
     -fx-cursor: hand;
+    -fx-effect: none;
 }
 
 .fp-nav-btn:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.08);
-    -fx-text-fill: #ffffff;
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-text-fill: #FFFFFF;
 }
 
 .fp-nav-btn-active {
-    -fx-background-color: #2c7a4b;
-    -fx-text-fill: #ffffff;
+    -fx-background-color: #E8F1EA;
+    -fx-text-fill: #193D2E;
     -fx-font-weight: bold;
+    -fx-effect: none;
 }
 
 /* ---------- Top Header ---------- */
 .fp-header {
-    -fx-background-color: #ffffff;
-    -fx-padding: 14 20 14 20;
-    -fx-border-color: #e2e9e5;
+    -fx-background-color: -orn-surface;
+    -fx-padding: 14 22 14 22;
+    -fx-border-color: transparent transparent -orn-line transparent;
     -fx-border-width: 0 0 1 0;
 }
 
 .fp-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #14261b;
+    -fx-text-fill: -orn-ink;
 }
 
 .fp-subtitle {
     -fx-font-size: 12px;
-    -fx-text-fill: #5d7065;
+    -fx-text-fill: -orn-ink-muted;
 }
 
 /* ---------- Cards / Panels ---------- */
 .fp-card {
-    -fx-background-color: #ffffff;
-    -fx-background-radius: 10;
-    -fx-border-color: #e1e8e4;
-    -fx-border-radius: 10;
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
     -fx-border-width: 1;
-    -fx-padding: 14;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
 }
 
 .fp-card-title {
     -fx-font-size: 14.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #182b20;
+    -fx-text-fill: -orn-ink;
 }
 
 /* ---------- Fields ---------- */
 .fp-input {
-    -fx-background-color: #f9fbfa;
-    -fx-text-fill: #182b20;
-    -fx-prompt-text-fill: #85968d;
-    -fx-border-color: #cdd8d2;
-    -fx-border-radius: 7;
-    -fx-background-radius: 7;
-    -fx-padding: 7 10 7 10;
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-ink;
+    -fx-prompt-text-fill: -orn-ink-muted;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 12 7 12;
 }
 
 .fp-input:focused {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #2c7a4b;
-    -fx-border-width: 1.5;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 1.6;
 }
 
 /* ---------- Buttons ---------- */
 .fp-btn-primary {
-    -fx-background-color: #256d43;
-    -fx-text-fill: #ffffff;
+    -fx-background-color: -orn-orange-500;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-background-radius: 7;
-    -fx-padding: 8 14 8 14;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
 
 .fp-btn-primary:hover {
-    -fx-background-color: #1d5936;
+    -fx-background-color: -orn-orange-400;
 }
 
 .fp-btn-secondary {
-    -fx-background-color: #eef3f0;
-    -fx-text-fill: #22352a;
-    -fx-border-color: #cfd9d3;
-    -fx-border-radius: 7;
-    -fx-background-radius: 7;
-    -fx-padding: 8 14 8 14;
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-ink;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-secondary:hover {
+    -fx-background-color: -orn-surface-2;
 }
 
 .fp-btn-danger {
-    -fx-background-color: #fef2f2;
-    -fx-text-fill: #b91c1c;
-    -fx-border-color: #fecaca;
-    -fx-border-radius: 7;
-    -fx-background-radius: 7;
-    -fx-padding: 8 14 8 14;
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+    -fx-border-color: -orn-danger-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
     -fx-font-weight: bold;
     -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-danger:hover {
+    -fx-background-color: -orn-danger;
+    -fx-text-fill: #FFFFFF;
 }
 
 .fp-btn-warning {
-    -fx-background-color: #fffbeb;
-    -fx-text-fill: #b45309;
-    -fx-border-color: #fde68a;
-    -fx-border-radius: 7;
-    -fx-background-radius: 7;
-    -fx-padding: 8 14 8 14;
+    -fx-background-color: -orn-warning-bg;
+    -fx-text-fill: -orn-warning-text;
+    -fx-border-color: -orn-warning-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
     -fx-font-weight: bold;
     -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-warning:hover {
+    -fx-background-color: -orn-warning;
+    -fx-text-fill: #FFFFFF;
 }
 
 /* ---------- Table ---------- */
 .fp-table {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #e1e8e4;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
 }
 
 .fp-table .column-header-background {
-    -fx-background-color: #f3f7f4;
+    -fx-background-color: -orn-surface-2;
 }
 
 .fp-table .column-header .label {
-    -fx-text-fill: #263a2f;
+    -fx-text-fill: -orn-ink-soft;
     -fx-font-weight: bold;
 }
 
+.fp-table .table-row-cell:filled:hover {
+    -fx-background-color: -orn-orange-50;
+}
+
 .fp-table .table-row-cell:selected {
-    -fx-background-color: #d6ecdf;
+    -fx-background-color: -orn-orange-100;
 }
 
 .fp-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #12261b;
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-weight: bold;
 }

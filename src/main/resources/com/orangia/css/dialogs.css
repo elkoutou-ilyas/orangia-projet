@@ -1,0 +1,21 @@
+/* Shared alert and dialog surfaces. */
+/* ==========================================================================
+   5. DIALOGUES, ALERTES, BADGES & NOTIFICATIONS
+   ========================================================================== */
+
+.dialog-pane {
+    -fx-background-color: -orn-surface;
+    -fx-padding: 16;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -orn-surface-2;
+    -fx-border-color: transparent transparent -orn-line transparent;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+

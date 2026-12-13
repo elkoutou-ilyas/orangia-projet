@@ -1,5 +1,6 @@
 package com.orangia.model;
 
+import java.time.LocalTime;
 import java.util.Objects;
 
 public class DemandeCorrection {
@@ -13,6 +14,12 @@ public class DemandeCorrection {
     private String statut;
     private Long traiteePar;
     private String commentaireRh;
+    private String statutPresenceDemande;
+    private LocalTime heureArriveeDemandee;
+    private LocalTime heureDepartDemandee;
+    private String statutPresenceInitial;
+    private LocalTime heureArriveeInitiale;
+    private LocalTime heureDepartInitiale;
 
     public DemandeCorrection() {
     }
@@ -57,6 +64,18 @@ public class DemandeCorrection {
 
     public String getCommentaireRh() { return commentaireRh; }
     public void setCommentaireRh(String commentaireRh) { this.commentaireRh = commentaireRh; }
+    public String getStatutPresenceDemande() { return statutPresenceDemande; }
+    public void setStatutPresenceDemande(String statutPresenceDemande) { this.statutPresenceDemande = statutPresenceDemande; }
+    public LocalTime getHeureArriveeDemandee() { return heureArriveeDemandee; }
+    public void setHeureArriveeDemandee(LocalTime heureArriveeDemandee) { this.heureArriveeDemandee = heureArriveeDemandee; }
+    public LocalTime getHeureDepartDemandee() { return heureDepartDemandee; }
+    public void setHeureDepartDemandee(LocalTime heureDepartDemandee) { this.heureDepartDemandee = heureDepartDemandee; }
+    public String getStatutPresenceInitial() { return statutPresenceInitial; }
+    public void setStatutPresenceInitial(String statutPresenceInitial) { this.statutPresenceInitial = statutPresenceInitial; }
+    public LocalTime getHeureArriveeInitiale() { return heureArriveeInitiale; }
+    public void setHeureArriveeInitiale(LocalTime heureArriveeInitiale) { this.heureArriveeInitiale = heureArriveeInitiale; }
+    public LocalTime getHeureDepartInitiale() { return heureDepartInitiale; }
+    public void setHeureDepartInitiale(LocalTime heureDepartInitiale) { this.heureDepartInitiale = heureDepartInitiale; }
 
     @Override
     public boolean equals(Object o) {

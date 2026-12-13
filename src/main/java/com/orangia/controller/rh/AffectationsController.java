@@ -24,20 +24,29 @@ public class AffectationsController extends BaseRH {
     public void init(AffectationService s, Utilisateur u) { service = s; acteur = u; }
 
     @FXML private void affecter() {
-        executer(() -> {
-            AffectationOuvrier a = new AffectationOuvrier();
-            a.setIdOuvrier(id(ouvrier)); a.setIdFerme(id(ferme)); a.setDateDebut(date.getValue());
-            a.setMotif(texte(motif)); a.setCreePar(acteur.getIdUtilisateur());
-            service.affecterOuvrier(a, acteur.getRole()); charger();
-        });
+        AffectationOuvrier a = new AffectationOuvrier();
+        try { a.setIdOuvrier(id(ouvrier)); a.setIdFerme(id(ferme)); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Affectation", e.getMessage()); return; }
+        a.setDateDebut(date.getValue()); a.setMotif(texte(motif)); a.setCreePar(acteur.getIdUtilisateur());
+        executerEnArrierePlan(() -> { service.affecterOuvrier(a, acteur.getRole()); return null; }, ignored -> {});
     }
     @FXML private void transferer() {
-        executer(() -> {
-            service.transfererOuvrier(id(ouvrier), id(ferme), date.getValue(), texte(motif),
+        Long idOuvrier, idFerme;
+        try { idOuvrier = id(ouvrier); idFerme = id(ferme); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Transfert", e.getMessage()); return; }
+        LocalDate dateDebut = date.getValue(); String motifTransfert = texte(motif);
+        executerEnArrierePlan(() -> {
+            service.transfererOuvrier(idOuvrier, idFerme, dateDebut, motifTransfert,
                     acteur.getIdUtilisateur(), acteur.getRole());
-            charger();
-        });
+            return null;
+        }, ignored -> {});
     }
-    @FXML private void historique() { executer(this::charger); }
-    private void charger() { table.getItems().setAll(service.consulterHistoriqueOuvrier(id(ouvrier), acteur.getRole())); }
+    @FXML private void historique() {
+        try { charger(id(ouvrier)); }
+        catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Historique", e.getMessage()); }
+    }
+    private void charger(Long idOuvrier) {
+        executerEnArrierePlan(() -> service.consulterHistoriqueOuvrier(idOuvrier, acteur.getRole()),
+                lignes -> table.getItems().setAll(lignes));
+    }
 }

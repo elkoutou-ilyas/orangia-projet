@@ -6,6 +6,8 @@ import com.orangia.security.AuthorizationService;
 import com.orangia.security.SessionManager.UserSession;
 import com.orangia.service.FermeService;
 import com.orangia.service.OuvrierService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -33,7 +35,7 @@ import java.util.function.Function;
  * {@link OuvrierService}. Le contrôleur ne réalise aucune écriture et se limite
  * à filtrer et afficher les données reçues.</p>
  */
-public class SupervisionController {
+public class SupervisionController implements TaskScopedController {
 
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -97,6 +99,7 @@ public class SupervisionController {
     private FermeService fermeService;
     private OuvrierService ouvrierService;
     private AuthorizationService authorizationService;
+    private DatabaseTaskRunner taskRunner;
 
     private final ObservableList<Ferme> fermes = FXCollections.observableArrayList();
     private final ObservableList<Ouvrier> ouvriers = FXCollections.observableArrayList();
@@ -121,7 +124,6 @@ public class SupervisionController {
             rechercheField.textProperty().addListener((observable, ancien, nouveau) -> appliquerFiltre());
         }
         afficherMessage(null, false);
-        rafraichir();
     }
 
     public void setFermeService(FermeService fermeService) {
@@ -135,6 +137,11 @@ public class SupervisionController {
     public void setAuthorizationService(AuthorizationService authorizationService) {
         this.authorizationService = Objects.requireNonNull(
                 authorizationService, "AuthorizationService obligatoire.");
+    }
+
+    @Override
+    public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) {
+        this.taskRunner = Objects.requireNonNull(taskRunner, "DatabaseTaskRunner obligatoire.");
     }
 
     /**
@@ -181,7 +188,12 @@ public class SupervisionController {
             afficherMessage(messageErreur(tache.getException()), true);
         });
 
-        demarrer(tache, "orangia-supervision");
+        if (taskRunner == null) {
+            if (rafraichirButton != null) rafraichirButton.setDisable(false);
+            afficherMessage("Supervision non configurée : exécuteur indisponible.", true);
+            return;
+        }
+        taskRunner.execute(tache);
     }
 
     @FXML
@@ -283,12 +295,6 @@ public class SupervisionController {
 
     private static String texte(String valeur) {
         return valeur == null ? "" : valeur;
-    }
-
-    private static void demarrer(Task<?> tache, String nom) {
-        Thread thread = new Thread(tache, nom);
-        thread.setDaemon(true);
-        thread.start();
     }
 
     private static String messageErreur(Throwable erreur) {

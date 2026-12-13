@@ -83,6 +83,8 @@ class ParametreSystemeServiceTest {
         when(parametreDAO.findByName(anyString())).thenReturn(Optional.empty());
 
         assertAll(
+                () -> assertEquals(LocalTime.of(7, 30), ParametreSystemeService.DEFAULT_HEURE_DEBUT),
+                () -> assertEquals(LocalTime.of(14, 30), ParametreSystemeService.DEFAULT_HEURE_FIN),
                 () -> assertEquals(ParametreSystemeService.DEFAULT_HEURE_DEBUT, service.getHeureDebutTravail()),
                 () -> assertEquals(ParametreSystemeService.DEFAULT_HEURE_FIN, service.getHeureFinTravail()),
                 () -> assertEquals(ParametreSystemeService.DEFAULT_JOURS_REPOS, service.getJoursRepos()),

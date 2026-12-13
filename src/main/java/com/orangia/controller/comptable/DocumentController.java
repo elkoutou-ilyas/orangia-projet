@@ -4,6 +4,8 @@ package com.orangia.controller.comptable;
 import com.orangia.model.Document;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.DocumentService;
+import com.orangia.util.DatabaseTaskRunner;
+import com.orangia.util.TaskScopedController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -24,9 +26,16 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-public class DocumentController {
+public class DocumentController implements TaskScopedController {
 
-    private final DocumentService documentService = new DocumentService();
+    private final DocumentService documentService;
+    private DatabaseTaskRunner taskRunner;
+
+    public DocumentController(DocumentService documentService) {
+        this.documentService = java.util.Objects.requireNonNull(documentService, "documentService obligatoire");
+    }
+
+    @Override public void setDatabaseTaskRunner(DatabaseTaskRunner taskRunner) { this.taskRunner = taskRunner; }
 
     private Utilisateur utilisateurConnecte;
 
@@ -184,15 +193,11 @@ public class DocumentController {
         }
 
         try {
-            List<Document> resultat = documentService.getAllDocuments(
-                    utilisateurConnecte.getIdUtilisateur());
-
-            documents.setAll(resultat);
-
-            if (lblNombreDocuments != null) {
-                lblNombreDocuments.setText(
-                        "Nombre de documents : " + documents.size());
-            }
+            Long utilisateurId = utilisateurConnecte.getIdUtilisateur();
+            taskRunner.submit(() -> documentService.getAllDocuments(utilisateurId), resultat -> {
+                documents.setAll(resultat);
+                if (lblNombreDocuments != null) lblNombreDocuments.setText("Nombre de documents : " + documents.size());
+            }, e -> afficherErreur("Erreur lors du chargement des documents.", exception(e)));
 
         } catch (Exception e) {
             afficherErreur("Erreur lors du chargement des documents.", e);
@@ -292,22 +297,16 @@ public class DocumentController {
 
         try {
             Path cheminSource = fichierSelectionne.toPath();
-
-            Document document = documentService.attachDocument(
-                    utilisateurConnecte.getIdUtilisateur(),
-                    cheminSource,
-                    typeDocument,
-                    typeOperation,
-                    idOperation);
-
-            afficherAlerte(
-                    Alert.AlertType.INFORMATION,
-                    "Succès",
-                    "Le document a été ajouté avec succès. ID : "
-                            + document.getIdDocument());
-
-            viderFormulaire();
-            chargerDocuments();
+            Long utilisateurId = utilisateurConnecte.getIdUtilisateur();
+            taskRunner.submit(() -> {
+                documentService.attachDocument(utilisateurId, cheminSource, typeDocument, typeOperation, idOperation);
+                return documentService.getAllDocuments(utilisateurId);
+            }, resultat -> {
+                documents.setAll(resultat);
+                if (lblNombreDocuments != null) lblNombreDocuments.setText("Nombre de documents : " + documents.size());
+                afficherAlerte(Alert.AlertType.INFORMATION, "Succès", "Le document a été ajouté avec succès.");
+                viderFormulaire();
+            }, e -> afficherErreur("Impossible d'ajouter le document.", exception(e)));
 
         } catch (Exception e) {
             afficherErreur("Impossible d'ajouter le document.", e);
@@ -341,10 +340,9 @@ public class DocumentController {
         }
 
         try {
-            Optional<Path> chemin = documentService.getDocumentPath(
-                    utilisateurConnecte.getIdUtilisateur(),
-                    document.getIdDocument());
-
+            Long utilisateurId = utilisateurConnecte.getIdUtilisateur();
+            Long documentId = document.getIdDocument();
+            taskRunner.submit(() -> documentService.getDocumentPath(utilisateurId, documentId), chemin -> {
             if (chemin.isEmpty()) {
                 afficherAlerte(
                         Alert.AlertType.WARNING,
@@ -361,9 +359,10 @@ public class DocumentController {
                 return;
             }
 
-            Desktop.getDesktop().open(chemin.get().toFile());
-
-        } catch (IOException | RuntimeException e) {
+            try { Desktop.getDesktop().open(chemin.get().toFile()); }
+            catch (IOException e) { afficherErreur("Impossible d'ouvrir le document.", e); }
+            }, e -> afficherErreur("Impossible d'ouvrir le document.", exception(e)));
+        } catch (RuntimeException e) {
             afficherErreur("Impossible d'ouvrir le document.", e);
         }
     }
@@ -410,5 +409,9 @@ public class DocumentController {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private static Exception exception(Throwable throwable) {
+        return throwable instanceof Exception e ? e : new RuntimeException(throwable);
     }
 }
