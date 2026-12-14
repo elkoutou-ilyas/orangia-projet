@@ -54,9 +54,9 @@ class ExpeditionServiceTest {
         when(expedition.getIdClient()).thenReturn(20L);
         when(expedition.getDateExpedition()).thenReturn(LocalDate.now());
         when(expedition.getQuantiteKg()).thenReturn(new BigDecimal("100"));
-        when(expedition.getQuantiteFacturee()).thenReturn(new BigDecimal("100"));
-        when(expedition.getPrixUnitaire()).thenReturn(new BigDecimal("5"));
-        when(expedition.getMontantTotal()).thenReturn(new BigDecimal("500"));
+        when(expedition.getQuantiteFacturee()).thenReturn(null);
+        when(expedition.getPrixUnitaire()).thenReturn(null);
+        when(expedition.getMontantTotal()).thenReturn(null);
     }
 
     // 1. Création valide
@@ -155,6 +155,45 @@ class ExpeditionServiceTest {
         assertThrows(
                 BusinessException.class,
                 () -> service.creer(expedition, responsable));
+    }
+
+    @Test
+    void responsableNePeutPasCreerUneExpeditionAvecDesDonneesFinancieres() {
+        when(expedition.getQuantiteFacturee()).thenReturn(new BigDecimal("100"));
+        when(expedition.getPrixUnitaire()).thenReturn(new BigDecimal("5"));
+        when(expedition.getMontantTotal()).thenReturn(new BigDecimal("500"));
+
+        assertThrows(AuthorizationException.class, () -> service.creer(expedition, responsable));
+        verify(expeditionDAO, never()).save(any());
+    }
+
+    @Test
+    void responsableNeReçoitAucuneDonneeFinanciereDepuisSesLectures() {
+        Expedition facturee = new Expedition();
+        facturee.setIdExpedition(100L);
+        facturee.setIdFerme(10L);
+        facturee.setIdClient(20L);
+        facturee.setReference("EXP-100");
+        facturee.setDateExpedition(LocalDate.now());
+        facturee.setQuantiteKg(new BigDecimal("100"));
+        facturee.setQuantiteFacturee(new BigDecimal("90"));
+        facturee.setPrixUnitaire(new BigDecimal("5"));
+        facturee.setMontantTotal(new BigDecimal("450"));
+        facturee.setStatut(ExpeditionService.CONFIRMEE);
+        when(expeditionDAO.findByFermeId(10L)).thenReturn(List.of(facturee));
+        when(expeditionDAO.findById(100L)).thenReturn(Optional.of(facturee));
+
+        Expedition fromList = service.listerParFerme(10L, responsable).getFirst();
+        Expedition fromDetail = service.obtenirParId(100L, responsable);
+
+        for (Expedition visible : List.of(fromList, fromDetail)) {
+            assertEquals(new BigDecimal("100"), visible.getQuantiteKg());
+            assertNull(visible.getQuantiteFacturee());
+            assertNull(visible.getPrixUnitaire());
+            assertNull(visible.getMontantTotal());
+        }
+        // The object read from DAO stays intact; only the Responsable projection is redacted.
+        assertEquals(new BigDecimal("450"), facturee.getMontantTotal());
     }
 
     // 9. Soumission d'une expedition

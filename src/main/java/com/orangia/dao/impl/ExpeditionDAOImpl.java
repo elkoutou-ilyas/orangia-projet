@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.function.Consumer;
 
 /**
  * Implementation JDBC de {@link ExpeditionDAO} (table EXPEDITION).
@@ -44,7 +46,6 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
     private static final String STATUT_BROUILLON = "BROUILLON";
     private static final String STATUT_EN_ATTENTE = "EN_ATTENTE_CONFIRMATION";
     private static final String STATUT_REVISION = "REVISION_EN_ATTENTE";
-    private static final String STATUT_ANNULATION_EN_ATTENTE = "ANNULATION_EN_ATTENTE";
     private static final String STATUT_CONFIRMEE = "CONFIRMEE";
     private static final String STATUT_ANNULEE = "ANNULEE";
 
@@ -218,6 +219,47 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
         }, "Erreur lors de la modification de l'expedition " + e.getIdExpedition());
     }
 
+    @Override
+    public void updateBillingAtomically(Expedition e, Consumer<ExpeditionDAO.FinancialState> validator) {
+        if (e == null || e.getIdExpedition() == null) throw new DatabaseException("Expedition invalide : identifiant obligatoire");
+        String lockSql = "SELECT statut FROM EXPEDITION WHERE id_expedition = ? FOR UPDATE";
+        try (Connection cn = getConnection()) {
+            boolean autoCommit = cn.getAutoCommit();
+            cn.setAutoCommit(false);
+            Throwable failure = null;
+            try {
+                try (PreparedStatement ps = cn.prepareStatement(lockSql)) {
+                    ps.setLong(1, e.getIdExpedition());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new DatabaseException("Expedition introuvable : " + e.getIdExpedition());
+                        try (PreparedStatement balance = cn.prepareStatement("SELECT COALESCE(SUM(CASE WHEN type_operation IN ('REMBOURSEMENT','ANNULATION_FINANCIERE') THEN -montant ELSE montant END),0) AS net_paye FROM PAIEMENT_EXPEDITION WHERE id_expedition = ?")) {
+                            balance.setLong(1, e.getIdExpedition());
+                            try (ResultSet amount = balance.executeQuery()) {
+                                amount.next();
+                                validator.accept(new ExpeditionDAO.FinancialState(amount.getBigDecimal("net_paye"), rs.getString("statut")));
+                            }
+                        }
+                    }
+                }
+                try (PreparedStatement ps = cn.prepareStatement("UPDATE EXPEDITION SET quantite_facturee=?, prix_unitaire=?, montant_total=?, date_modification=CURRENT_TIMESTAMP WHERE id_expedition=?")) {
+                    ps.setBigDecimal(1, e.getQuantiteFacturee()); ps.setBigDecimal(2, e.getPrixUnitaire());
+                    ps.setBigDecimal(3, e.getMontantTotal()); ps.setLong(4, e.getIdExpedition());
+                    if (ps.executeUpdate() != 1) throw new SQLException("Mise à jour de facturation sans ligne affectée.");
+                }
+                cn.commit();
+            } catch (SQLException | RuntimeException ex) {
+                failure = ex;
+                try { cn.rollback(); } catch (SQLException rollback) { ex.addSuppressed(rollback); }
+                throw ex;
+            } finally {
+                try { cn.setAutoCommit(autoCommit); }
+                catch (SQLException restore) { if (failure != null) failure.addSuppressed(restore); else throw restore; }
+            }
+        } catch (SQLException ex) {
+            throw new DatabaseException("Erreur lors de l'enregistrement atomique de la facturation", ex);
+        }
+    }
+
     /**
      * Annulation logique : statut ANNULEE. Le schema ne possede pas de colonnes
      * dediees a l'annulation (motif_annulation, annule_par, date_annulation) ;
@@ -260,14 +302,28 @@ public class ExpeditionDAOImpl extends BaseDAO implements ExpeditionDAO {
     private void inTransaction(TxWork work, String errorMessage) {
         try (Connection cn = getConnection()) {
             cn.setAutoCommit(false);
+            Throwable transactionFailure = null;
             try {
                 work.run(cn);
                 cn.commit();
             } catch (SQLException | RuntimeException ex) {
-                cn.rollback();
+                transactionFailure = ex;
+                try {
+                    cn.rollback();
+                } catch (SQLException rollbackFailure) {
+                    ex.addSuppressed(rollbackFailure);
+                }
                 throw ex;
             } finally {
-                cn.setAutoCommit(true);
+                try {
+                    cn.setAutoCommit(true);
+                } catch (SQLException restoreFailure) {
+                    if (transactionFailure != null) {
+                        transactionFailure.addSuppressed(restoreFailure);
+                    } else {
+                        throw restoreFailure;
+                    }
+                }
             }
         } catch (SQLException ex) {
             throw new DatabaseException(errorMessage, ex);

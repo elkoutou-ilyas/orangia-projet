@@ -16,9 +16,6 @@ import java.util.Objects;
 
 /** Règles métier de gestion des récoltes. */
 public class RecolteService {
-    private static final String ENREGISTREE = "ENREGISTREE";
-    private static final String ANNULEE = "ANNULEE";
-
     private final RecolteDAO recolteDAO;
     private final ParcelleDAO parcelleDAO;
 
@@ -38,7 +35,7 @@ public class RecolteService {
         }
         recolte.setParcelle(parcelle);
         recolte.setUtilisateurCreateur(acteur);
-        recolte.setStatut(ENREGISTREE);
+        recolte.setStatut("ENREGISTREE");
         recolte.setMotifAnnulation(null);
         return recolteDAO.save(recolte);
     }
@@ -139,7 +136,7 @@ public class RecolteService {
     }
 
     private void verifierStatutModifiable(Recolte r) {
-        if (!ENREGISTREE.equalsIgnoreCase(r.getStatut())) {
+        if (!"ENREGISTREE".equalsIgnoreCase(r.getStatut())) {
             throw new BusinessException("Seule une récolte enregistrée peut être modifiée ou annulée.");
         }
     }

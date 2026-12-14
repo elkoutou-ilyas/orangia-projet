@@ -1,0 +1,203 @@
+/* ==========================================================================
+   ORANGIA — Fermes & Parcelles (WinUI 3 / Fluent Design)
+   Fichier : src/main/resources/com/orangia/css/fermes-parcelles.css
+   ========================================================================== */
+
+.fp-root {
+    -fx-background-color: -orn-bg;
+    -fx-text-fill: -orn-ink;
+}
+
+/* ---------- Sidebar ---------- */
+.fp-sidebar {
+    -fx-background-color: #193D2E;
+    -fx-padding: 20 14 20 14;
+    -fx-spacing: 6;
+    -fx-pref-width: 235px;
+}
+
+.fp-sidebar-header {
+    -fx-padding: 4 10 14 10;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-width: 0 0 1 0;
+}
+
+.fp-brand-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.fp-brand-sub {
+    -fx-text-fill: -orn-green-200;
+    -fx-font-size: 11px;
+}
+
+.fp-nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E2EFE8;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12 10 12;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-nav-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-text-fill: #FFFFFF;
+}
+
+.fp-nav-btn-active {
+    -fx-background-color: #E8F1EA;
+    -fx-text-fill: #193D2E;
+    -fx-font-weight: bold;
+    -fx-effect: none;
+}
+
+/* ---------- Top Header ---------- */
+.fp-header {
+    -fx-background-color: -orn-surface;
+    -fx-padding: 14 22 14 22;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.fp-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+
+.fp-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+/* ---------- Cards / Panels ---------- */
+.fp-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
+}
+
+.fp-card-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+
+/* ---------- Fields ---------- */
+.fp-input {
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-ink;
+    -fx-prompt-text-fill: -orn-ink-muted;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 12 7 12;
+}
+
+.fp-input:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: -orn-orange-500;
+    -fx-border-width: 1.6;
+}
+
+/* ---------- Buttons ---------- */
+.fp-btn-primary {
+    -fx-background-color: -orn-orange-500;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.fp-btn-primary:hover {
+    -fx-background-color: -orn-orange-400;
+}
+
+.fp-btn-secondary {
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-ink;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-secondary:hover {
+    -fx-background-color: -orn-surface-2;
+}
+
+.fp-btn-danger {
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+    -fx-border-color: -orn-danger-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-danger:hover {
+    -fx-background-color: -orn-danger;
+    -fx-text-fill: #FFFFFF;
+}
+
+.fp-btn-warning {
+    -fx-background-color: -orn-warning-bg;
+    -fx-text-fill: -orn-warning-text;
+    -fx-border-color: -orn-warning-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.fp-btn-warning:hover {
+    -fx-background-color: -orn-warning;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ---------- Table ---------- */
+.fp-table {
+    -fx-background-color: -orn-surface;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.fp-table .column-header-background {
+    -fx-background-color: -orn-surface-2;
+}
+
+.fp-table .column-header .label {
+    -fx-text-fill: -orn-ink-soft;
+    -fx-font-weight: bold;
+}
+
+.fp-table .table-row-cell:filled:hover {
+    -fx-background-color: -orn-orange-50;
+}
+
+.fp-table .table-row-cell:selected {
+    -fx-background-color: -orn-orange-100;
+}
+
+.fp-table .table-row-cell:selected .table-cell {
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-weight: bold;
+}

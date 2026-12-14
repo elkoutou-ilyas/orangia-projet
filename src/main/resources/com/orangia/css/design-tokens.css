@@ -1,0 +1,65 @@
+/* ORANGIA design tokens and JavaFX control defaults. */
+.root {
+    /* ---- Palette Identité ORANGIA ---- */
+    -orn-orange-50:   #FFF7ED;
+    -orn-orange-100:  #FFEDD5;
+    -orn-orange-200:  #FED7AA;
+    -orn-orange-400:  #FB923C;   /* Orange secondaire */
+    -orn-orange-500:  #F97316;   /* Orange principal */
+    -orn-orange-600:  #EA580C;
+    -orn-orange-700:  #C2410C;
+
+    -orn-green-50:    #F0FDF4;
+    -orn-green-100:   #DCFCE7;
+    -orn-green-200:   #BBF7D0;
+    -orn-green-400:   #22C55E;   /* Vert secondaire */
+    -orn-green-500:   #16A34A;   /* Vert principal */
+    -orn-green-600:   #15803D;
+    -orn-green-700:   #166534;
+    -orn-green-900:   #0F291E;
+
+    /* ---- Neutres Fluent / Slate ---- */
+    -orn-bg:          #F8FAFC;   /* Fond applicatif */
+    -orn-surface:     #FFFFFF;   /* Cartes & surfaces */
+    -orn-surface-2:   #F1F5F9;   /* Surfaces secondaires / hover léger */
+    -orn-ink:         #1E293B;   /* Texte principal */
+    -orn-ink-soft:    #475569;   /* Labels & sous-titres */
+    -orn-ink-muted:   #64748B;   /* Texte secondaire */
+    -orn-line:        #E2E8F0;   /* Bordure fine Fluent 1px */
+    -orn-line-strong: #CBD5E1;   /* Bordure inputs */
+
+    /* ---- Sémantique ERP ---- */
+    -orn-success:     #16A34A;
+    -orn-success-bg:  #F0FDF4;
+    -orn-success-line:#BBF7D0;
+
+    -orn-info:        #0EA5E9;
+    -orn-info-bg:     #F0F9FF;
+    -orn-info-line:   #BAE6FD;
+
+    -orn-warning:     #F59E0B;
+    -orn-warning-text:#B45309;
+    -orn-warning-bg:  #FFFBEB;
+    -orn-warning-line:#FDE68A;
+
+    -orn-danger:      #DC2626;
+    -orn-danger-bg:   #FEF2F2;
+    -orn-danger-line: #FECACA;
+
+    -orn-purple:      #7C3AED;
+    -orn-purple-bg:   #F5F3FF;
+
+    /* ---- Overrides JavaFX (remplace le bleu Modena) ---- */
+    -fx-focus-color:               -orn-orange-500;
+    -fx-faint-focus-color:         transparent;
+    -fx-accent:                    -orn-orange-500;
+    -fx-selection-bar:             -orn-orange-100;
+    -fx-selection-bar-non-focused: -orn-surface-2;
+
+    /* ---- Typographie WinUI 3 ---- */
+    -fx-font-family: "Segoe UI Variable", "Segoe UI", "Inter", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -orn-bg;
+    -fx-text-fill: -orn-ink;
+}
+

@@ -37,6 +37,7 @@ class RHIntegrationTest {
 
         DemandeCorrection demande=new DemandeCorrection(); demande.setIdPresence(40L);
         demande.setDemandePar(22L); demande.setMotif("Oubli de pointage");
+        demande.setDescription("Correction du statut"); demande.setStatutPresenceDemande("PRESENT");
         DemandeCorrection created=new CorrectionService(ddao,pdao).soumettreDemande(demande);
         assertEquals("EN_ATTENTE",created.getStatut());
     }

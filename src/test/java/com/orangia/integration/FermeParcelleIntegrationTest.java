@@ -22,9 +22,10 @@ class FermeParcelleIntegrationTest {
 
     @BeforeAll
     static void verifierBaseTest() throws SQLException {
+        com.orangia.TestDatabase.assumeDisposableTarget();
         try (Connection conn = DatabaseConnection.getConnection()) {
             assertNotNull(conn.getMetaData().getURL());
-            assertTrue(conn.getMetaData().getURL().contains("orangia_test"));
+            assertTrue(conn.getMetaData().getURL().contains("orangia_test_disposable"));
             assertTrue(conn.getMetaData().getURL().contains(":5432"));
         }
     }

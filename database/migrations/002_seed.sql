@@ -20,12 +20,13 @@ INSERT INTO ROLE (nom_role, description) VALUES
 -- 2. PARAMETRES SYSTEME (valeurs par défaut)
 -- =====================================================
 INSERT INTO PARAMETRE_SYSTEME (cle, valeur, description) VALUES
-('HEURE_DEBUT_TRAVAIL',              '08:00', 'Heure officielle de début de travail'),
-('HEURE_FIN_TRAVAIL',                '17:00', 'Heure officielle de fin de travail'),
+('HEURE_DEBUT_TRAVAIL',              '07:30', 'Heure officielle de début de travail'),
+('HEURE_FIN_TRAVAIL',                '14:30', 'Heure officielle de fin de travail'),
 ('PRIME_CABRAN',                     '800',   'Prime mensuelle Cabran (DH)'),
 ('NOMBRE_ABSENCES_MAX_PRIME_CABRAN', '2',     'Nombre max absences injustifiées pour conserver prime'),
 ('BACKUP_DIRECTORY',                 '~/Orangia/backups/', 'Répertoire des sauvegardes'),
-('DUREE_RETENTION_SAUVEGARDE_JOURS', '7',     'Durée de conservation des sauvegardes (jours)');
+('DUREE_RETENTION_SAUVEGARDE_JOURS', '7',     'Durée de conservation des sauvegardes (jours)')
+ON CONFLICT (cle) DO NOTHING;
 
 -- =====================================================
 -- 3. FERMES (3 fermes de démonstration)

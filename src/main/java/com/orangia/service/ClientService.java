@@ -64,7 +64,7 @@ public class ClientService {
      * Ajoute un client. Le statut par défaut est ACTIF.
      */
     public Client addClient(Long idUtilisateur, Client client) {
-        Utilisateur acteur = requireUser(idUtilisateur, Role.RESPONSABLE, Role.COMPTABLE);
+        requireUser(idUtilisateur, Role.RESPONSABLE, Role.COMPTABLE);
         if (client == null) {
             throw new BusinessException("Client obligatoire.");
         }

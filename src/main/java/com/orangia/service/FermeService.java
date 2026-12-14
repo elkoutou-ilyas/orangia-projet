@@ -93,6 +93,7 @@ public class FermeService {
         }
 
         boolean previousAutoCommit = true;
+        Throwable transactionFailure = null;
         try {
             previousAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
@@ -112,13 +113,17 @@ public class FermeService {
             utilisateurDAO.assignFerme(idNouveauResponsable, idFerme, connection);
             connection.commit();
         } catch (SQLException e) {
-            rollbackQuietly();
-            throw new RuntimeException("Erreur transactionnelle lors de l'attribution du Responsable.", e);
+            RuntimeException failure = new RuntimeException(
+                    "Erreur transactionnelle lors de l'attribution du Responsable.", e);
+            transactionFailure = failure;
+            rollback(failure);
+            throw failure;
         } catch (RuntimeException e) {
-            rollbackQuietly();
+            transactionFailure = e;
+            rollback(e);
             throw e;
         } finally {
-            restoreAutoCommitQuietly(previousAutoCommit);
+            restoreAutoCommit(previousAutoCommit, transactionFailure);
         }
     }
 
@@ -128,17 +133,30 @@ public class FermeService {
         }
     }
 
-    private void rollbackQuietly() {
+    private void rollback(Throwable primaryFailure) {
         try {
             connection.rollback();
-        } catch (SQLException ignored) {
+        } catch (SQLException rollbackFailure) {
+            primaryFailure.addSuppressed(rollbackFailure);
         }
     }
 
-    private void restoreAutoCommitQuietly(boolean previousAutoCommit) {
+    private void restoreAutoCommit(boolean previousAutoCommit, Throwable primaryFailure) {
         try {
             connection.setAutoCommit(previousAutoCommit);
-        } catch (SQLException ignored) {
+        } catch (SQLException restoreFailure) {
+            try {
+                connection.close();
+            } catch (SQLException closeFailure) {
+                restoreFailure.addSuppressed(closeFailure);
+            }
+            if (primaryFailure != null) {
+                primaryFailure.addSuppressed(restoreFailure);
+            } else {
+                throw new IllegalStateException(
+                        "L'opération est terminée, mais l'état auto-commit n'a pas pu être restauré.",
+                        restoreFailure);
+            }
         }
     }
 }

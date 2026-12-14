@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Integration tests for the Administrator flow: account management,
- * access control, and audit consultation on the dedicated {@code orangia_test} database.
+ * access control, and audit consultation on the dedicated local {@code orangia_test_disposable*} database.
  */
 class AdminIntegrationTest {
 
@@ -194,7 +194,7 @@ class AdminIntegrationTest {
                              + "SELECT 1 FROM UTILISATEUR u JOIN ROLE r ON r.id_role = u.id_role "
                              + "WHERE u.id_ferme = f.id_ferme AND r.nom_role = 'RESPONSABLE' AND u.statut = 'ACTIF'"
                              + ") ORDER BY f.id_ferme LIMIT 1")) {
-            assertTrue(rs.next(), "Une ferme sans responsable actif est requise dans orangia_test");
+            assertTrue(rs.next(), "Une ferme sans responsable actif est requise dans la base jetable");
             return rs.getLong(1);
         }
     }

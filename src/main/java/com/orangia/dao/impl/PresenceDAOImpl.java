@@ -66,6 +66,27 @@ public class PresenceDAOImpl implements PresenceDAO {
     }
 
     @Override
+    public Presence save(Presence presence, Connection conn) {
+        String sql = """
+                INSERT INTO presence (id_fiche, id_ouvrier, date_presence, statut_presence,
+                    heure_arrivee, heure_depart, heure_debut_appliquee, heure_fin_appliquee,
+                    absence_justifiee, justification_acceptee, observation)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, presence.getIdFiche()); ps.setLong(2, presence.getIdOuvrier());
+            ps.setDate(3, Date.valueOf(presence.getDatePresence())); ps.setString(4, presence.getStatutPresence());
+            setTimeOrNull(ps, 5, presence.getHeureArrivee()); setTimeOrNull(ps, 6, presence.getHeureDepart());
+            setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee()); setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
+            ps.setBoolean(9, presence.isAbsenceJustifiee()); ps.setBoolean(10, presence.isJustificationAcceptee());
+            ps.setString(11, presence.getObservation());
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) { if (rs.next()) presence.setIdPresence(rs.getLong(1)); }
+            return presence;
+        } catch (SQLException e) { throw new RuntimeException("Erreur transactionnelle lors de l'enregistrement de la présence.", e); }
+    }
+
+    @Override
     public void update(Presence presence) {
         String sql = """
                 UPDATE presence
@@ -97,6 +118,34 @@ public class PresenceDAOImpl implements PresenceDAO {
     }
 
     @Override
+    public void update(Presence presence, Connection conn) {
+        String sql = """
+                UPDATE presence
+                SET id_fiche = ?, id_ouvrier = ?, date_presence = ?, statut_presence = ?,
+                    heure_arrivee = ?, heure_depart = ?, heure_debut_appliquee = ?, heure_fin_appliquee = ?,
+                    absence_justifiee = ?, justification_acceptee = ?, observation = ?
+                WHERE id_presence = ?
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, presence.getIdFiche());
+            ps.setLong(2, presence.getIdOuvrier());
+            ps.setDate(3, Date.valueOf(presence.getDatePresence()));
+            ps.setString(4, presence.getStatutPresence());
+            setTimeOrNull(ps, 5, presence.getHeureArrivee());
+            setTimeOrNull(ps, 6, presence.getHeureDepart());
+            setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee());
+            setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
+            ps.setBoolean(9, presence.isAbsenceJustifiee());
+            ps.setBoolean(10, presence.isJustificationAcceptee());
+            ps.setString(11, presence.getObservation());
+            ps.setLong(12, presence.getIdPresence());
+            if (ps.executeUpdate() != 1) throw new IllegalStateException("La présence n'existe plus.");
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la mise à jour transactionnelle de la présence.", e);
+        }
+    }
+
+    @Override
     public Optional<Presence> findById(Long idPresence) {
         String sql = "SELECT * FROM presence WHERE id_presence = ?";
         try (Connection conn = openConnection();
@@ -111,6 +160,20 @@ public class PresenceDAOImpl implements PresenceDAO {
             return Optional.empty();
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la recherche de la présence id=" + idPresence, e);
+        }
+    }
+
+    @Override
+    public Optional<Presence> findByIdForUpdate(Long idPresence, Connection connection) {
+        if (idPresence == null) return Optional.empty();
+        String sql = "SELECT * FROM presence WHERE id_presence = ? FOR UPDATE";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, idPresence);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors du verrouillage de la présence.", e);
         }
     }
 
@@ -134,6 +197,31 @@ public class PresenceDAOImpl implements PresenceDAO {
     }
 
     @Override
+    public List<Presence> findValidatedByOuvrierId(Long idOuvrier) {
+        String sql = """
+                SELECT p.*
+                FROM presence p
+                INNER JOIN fiche_presence f ON f.id_fiche = p.id_fiche
+                WHERE p.id_ouvrier = ?
+                  AND UPPER(f.statut) = 'VALIDEE'
+                ORDER BY p.date_presence, p.id_presence
+                """;
+        List<Presence> list = new ArrayList<>();
+        try (Connection conn = openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, idOuvrier);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la recherche des présences validées pour l'ouvrier id=" + idOuvrier, e);
+        }
+    }
+
+    @Override
     public Optional<Presence> findByOuvrierAndDate(Long idOuvrier, LocalDate datePresence) {
         String sql = "SELECT * FROM presence WHERE id_ouvrier = ? AND date_presence = ?";
         try (Connection conn = openConnection();
@@ -150,6 +238,15 @@ public class PresenceDAOImpl implements PresenceDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la recherche de la présence pour l'ouvrier id=" + idOuvrier, e);
         }
+    }
+
+    @Override
+    public Optional<Presence> findByOuvrierAndDateForUpdate(Long idOuvrier, LocalDate datePresence, Connection connection) {
+        String sql = "SELECT * FROM presence WHERE id_ouvrier = ? AND date_presence = ? FOR UPDATE";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, idOuvrier); ps.setDate(2, Date.valueOf(datePresence));
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty(); }
+        } catch (SQLException e) { throw new RuntimeException("Erreur lors du verrouillage de la présence journalière.", e); }
     }
 
     @Override

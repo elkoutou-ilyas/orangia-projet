@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.orangia.controller.comptable.ExpeditionsComptableController" spacing="14" styleClass="page-root" stylesheets="@../../css/comptable.css">
+    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+    <Label text="Expéditions et suivi commercial" styleClass="page-title"/>
+    <Label text="Examinez les expéditions de toutes les fermes, décidez de leur confirmation et gérez leur facturation." wrapText="true"/>
+    <HBox spacing="8" alignment="CENTER_LEFT"><ComboBox fx:id="farmFilter" promptText="Ferme"/><ComboBox fx:id="clientFilter" promptText="Client"/><DatePicker fx:id="dateFrom" promptText="Du"/><DatePicker fx:id="dateTo" promptText="Au"/><ComboBox fx:id="statusFilter" promptText="Statut"/><ComboBox fx:id="paymentFilter" promptText="Paiement"/><Button text="Filtrer" onAction="#filter"/><Button text="Réinitialiser" onAction="#load"/></HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS" prefHeight="360">
+        <columns>
+            <TableColumn fx:id="reference" text="Référence" prefWidth="120"/><TableColumn fx:id="ferme" text="Ferme" prefWidth="150"/>
+            <TableColumn fx:id="client" text="Client" prefWidth="145"/><TableColumn fx:id="date" text="Date" prefWidth="100"/>
+            <TableColumn fx:id="quantity" text="Physique (kg)" prefWidth="100"/><TableColumn fx:id="status" text="Statut expédition" prefWidth="150"/>
+            <TableColumn fx:id="total" text="Total facturé" prefWidth="105"/><TableColumn fx:id="paid" text="Payé" prefWidth="95"/><TableColumn fx:id="remaining" text="Reste" prefWidth="95"/><TableColumn fx:id="paymentStatus" text="État paiement" prefWidth="110"/>
+        </columns>
+    </TableView>
+    <HBox spacing="10"><Button text="Actualiser" onAction="#load"/><Button text="Confirmer" onAction="#confirmer"/><Button text="Refuser…" onAction="#refuser"/></HBox>
+    <Separator/>
+    <Label text="Données de facturation" styleClass="section-title"/>
+    <HBox spacing="10" alignment="CENTER_LEFT"><Label text="Quantité facturée"/><TextField fx:id="billedQuantity" promptText="kg"/><Label text="Prix unitaire"/><TextField fx:id="unitPrice" promptText="MAD / kg"/><Button text="Enregistrer la facturation" onAction="#saveInvoice"/></HBox>
+    <Label fx:id="financialSummary" text="Sélectionnez une expédition." wrapText="true"/>
+    <Button text="Historique des paiements" onAction="#paymentHistory"/>
+</VBox>

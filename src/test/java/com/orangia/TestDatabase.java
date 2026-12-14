@@ -1,6 +1,7 @@
 package com.orangia;
 
 import com.orangia.database.DatabaseConnection;
+import com.orangia.database.DatabaseConfig;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
 import com.orangia.security.AdminCodeHasher;
@@ -11,12 +12,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/** Utilitaires JDBC partagés pour les tests sur orangia_test. */
+/** Utilitaires JDBC réservés aux tests sur une base locale disposable explicitement autorisée. */
 public final class TestDatabase {
 
     public static final String ADMIN_IDENTIFIANT = "admin.test";
@@ -39,8 +41,9 @@ public final class TestDatabase {
     }
 
     public static void assumeSchemaReady() {
+        assumeDisposableTarget();
         List<String> missing = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             for (String table : List.of("ROLE", "FERME", "UTILISATEUR",
                     "JOURNAL_ACTION", "TENTATIVE_CONNEXION", "PARAMETRE_SYSTEME")) {
                 if (!tableExists(connection, table)) {
@@ -50,25 +53,26 @@ public final class TestDatabase {
 
             if (!missing.isEmpty()) {
                 assumeTrue(false,
-                        "Schéma orangia_test incomplet. Tables manquantes: " + String.join(", ", missing));
+                        "Schéma de la base jetable incomplet. Tables manquantes: " + String.join(", ", missing));
             }
 
             if (!columnExists(connection, "JOURNAL_ACTION", "module")) {
                 assumeTrue(false,
-                        "Schéma orangia_test incomplet. Colonne manquante: JOURNAL_ACTION.module");
+                        "Schéma de la base jetable incomplet. Colonne manquante: JOURNAL_ACTION.module");
             }
         } catch (SQLException exception) {
-            assumeTrue(false, "Base orangia_test indisponible: " + exception.getMessage());
+            assumeTrue(false, "Base PostgreSQL jetable indisponible: " + exception.getMessage());
         }
     }
 
     public static void reset() {
+        assumeDisposableTarget();
         assumeSchemaReady();
 
         PasswordHasher passwordHasher = new PasswordHasher();
         AdminCodeHasher adminCodeHasher = new AdminCodeHasher();
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             connection.setAutoCommit(false);
 
             try (Statement statement = connection.createStatement()) {
@@ -106,7 +110,7 @@ public final class TestDatabase {
 
             connection.commit();
         } catch (SQLException exception) {
-            throw new IllegalStateException("Impossible de réinitialiser orangia_test", exception);
+            throw new IllegalStateException("Impossible de réinitialiser la base PostgreSQL jetable", exception);
         }
     }
 
@@ -117,7 +121,7 @@ public final class TestDatabase {
                 + "FROM UTILISATEUR u JOIN ROLE r ON r.id_role = u.id_role "
                 + "WHERE u.identifiant = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, identifiant);
             try (ResultSet result = statement.executeQuery()) {
@@ -147,11 +151,54 @@ public final class TestDatabase {
     }
 
     public static long firstFermeId() {
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection = openConnection()) {
             return firstFermeId(connection);
         } catch (SQLException exception) {
             throw new IllegalStateException("Impossible de lire la ferme de test", exception);
         }
+    }
+
+    private static Connection openConnection() throws SQLException {
+        assumeDisposableTarget();
+        SQLException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                return DatabaseConnection.getConnection();
+            } catch (SQLException e) {
+                last = e;
+                if (attempt >= 3) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(400L * attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        throw last;
+    }
+
+    public static void assumeDisposableTarget() {
+        String url = DatabaseConfig.getUrl();
+        boolean allowed = false;
+        try {
+            if (url != null && url.startsWith("jdbc:postgresql://")) {
+                URI uri = URI.create(url.substring("jdbc:".length()));
+                String database = uri.getPath() == null ? "" : uri.getPath().replaceFirst("^/", "");
+                String host = uri.getHost();
+                allowed = "true".equalsIgnoreCase(System.getenv("ORANGIA_TEST_ALLOW_RESET"))
+                        && database.startsWith("orangia_test_disposable")
+                        && ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host) || "::1".equals(host));
+            }
+        } catch (RuntimeException ignored) {
+            allowed = false;
+        }
+        assumeTrue(allowed,
+                "Les tests PostgreSQL nécessitant des écritures exigent une base locale nommée orangia_test_disposable*. "
+                        + "Définissez ORANGIA_TEST_ALLOW_RESET=true seulement pour une base jetable vérifiée. "
+                        + "Les bases orangia et orangia_test sont protégées.");
     }
 
     private static long firstFermeId(Connection connection) throws SQLException {
@@ -170,7 +217,7 @@ public final class TestDatabase {
             }
         }
 
-        throw new SQLException("Aucune ferme disponible dans orangia_test");
+        throw new SQLException("Aucune ferme disponible dans la base PostgreSQL jetable");
     }
 
     private static void insertUser(Connection connection, String role, Long fermeId,

@@ -4,9 +4,12 @@ import com.orangia.dao.interfaces.AffectationOuvrierDAO;
 import com.orangia.dao.interfaces.OuvrierDAO;
 import com.orangia.dao.interfaces.TarifOuvrierDAO;
 import com.orangia.exception.BusinessException;
+import com.orangia.exception.AuthorizationException;
 import com.orangia.model.AffectationOuvrier;
 import com.orangia.model.Ouvrier;
+import com.orangia.model.Role;
 import com.orangia.model.TarifOuvrier;
+import com.orangia.model.Utilisateur;
 import com.orangia.validation.OuvrierValidator;
 
 import java.time.LocalDate;
@@ -100,5 +103,21 @@ public class OuvrierService {
 
     public List<Ouvrier> listerParFerme(Long idFerme) {
         return ouvrierDAO.findByFermeId(idFerme);
+    }
+
+    public List<Ouvrier> listerAffectesActifsParFermeEtDate(Utilisateur acteur, LocalDate date) {
+        if (acteur == null || acteur.getRole() != Role.RESPONSABLE || acteur.getIdFerme() == null) {
+            throw new AuthorizationException("Seul un Responsable affecté à une ferme peut consulter ses ouvriers.");
+        }
+        Long idFerme = acteur.getIdFerme();
+        if (date == null) {
+            throw new BusinessException("La ferme et la date sont obligatoires pour consulter les ouvriers affectés.");
+        }
+        return ouvrierDAO.findByFermeId(idFerme).stream()
+                .filter(ouvrier -> "ACTIF".equalsIgnoreCase(ouvrier.getStatut()))
+                .filter(ouvrier -> affectationDAO.findActiveByOuvrierAndDate(ouvrier.getIdOuvrier(), date)
+                        .filter(affectation -> idFerme.equals(affectation.getIdFerme())).isPresent())
+                .distinct()
+                .toList();
     }
 }

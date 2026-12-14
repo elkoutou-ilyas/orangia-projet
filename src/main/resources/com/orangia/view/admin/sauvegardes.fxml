@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.orangia.controller.admin.SauvegardesController"
+      styleClass="admin-root" stylesheets="@../../css/admin.css" spacing="16">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="3"><Label text="Sauvegardes et restaurations" styleClass="page-title"/>
+            <Label text="Sauvegardes quotidiennes · conservation selon la durée configurée · restauration confirmée" styleClass="page-subtitle"/></VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="backupButton" text="Créer une sauvegarde" onAction="#creerManuelle" styleClass="primary-button"/>
+        <Button fx:id="restoreButton" text="Restaurer la sauvegarde" onAction="#restaurer" styleClass="secondary-button"/>
+    </HBox>
+    <Label fx:id="message" wrapText="true" styleClass="page-subtitle"/>
+    <VBox spacing="8" styleClass="panel">
+        <Label text="Historique des sauvegardes" styleClass="section-title"/>
+        <TableView fx:id="table" prefHeight="300" VBox.vgrow="ALWAYS"><placeholder><Label text="Aucune sauvegarde enregistrée"/></placeholder></TableView>
+    </VBox>
+    <VBox spacing="8" styleClass="panel" VBox.vgrow="ALWAYS">
+        <Label text="Historique des restaurations" styleClass="section-title"/>
+        <TableView fx:id="restaurations" VBox.vgrow="ALWAYS"><placeholder><Label text="Aucune tentative de restauration"/></placeholder></TableView>
+    </VBox>
+</VBox>

@@ -4,14 +4,17 @@ import com.orangia.model.FichePresence;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.sql.Connection;
 
 public interface FichePresenceDAO {
 
     FichePresence save(FichePresence fiche);
 
     void update(FichePresence fiche);
+    void update(FichePresence fiche, Connection connection);
 
     Optional<FichePresence> findById(Long idFiche);
+    Optional<FichePresence> findByIdForUpdate(Long idFiche, Connection connection);
 
     /**
      * Recherche la fiche d'une ferme pour une date, quel que soit son statut.

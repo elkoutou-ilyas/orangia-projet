@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests JDBC réels de {@link ParametreSystemeDAOImpl} sur {@code orangia_test}.
+ * Tests JDBC réels de {@link ParametreSystemeDAOImpl} sur une base locale jetable {@code orangia_test_disposable*}.
  * Aucun objet de schéma n'est créé : un schéma incomplet provoque un test ignoré.
  */
 class ParametreSystemeDAOImplTest {

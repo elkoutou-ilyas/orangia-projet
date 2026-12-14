@@ -58,6 +58,7 @@ class ComptabiliteAccessControlTest {
         FakeDemandeDepenseDAO demandes = new FakeDemandeDepenseDAO();
         FakeDepenseDAO depenses = new FakeDepenseDAO();
         FakePaiementExpeditionDAO paiements = new FakePaiementExpeditionDAO();
+        paiements.expeditionDAO = expeditions;
 
         clientService = new ClientService(clients, expeditions, users);
         demandeService = new DemandeDepenseService(demandes, users);

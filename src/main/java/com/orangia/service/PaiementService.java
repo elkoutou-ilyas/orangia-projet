@@ -35,6 +35,7 @@ public class PaiementService {
         }
 
         boolean previousAutoCommit = true;
+        Throwable transactionFailure = null;
         try {
             previousAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
@@ -54,13 +55,17 @@ public class PaiementService {
             connection.commit();
             return saved;
         } catch (SQLException e) {
-            rollbackQuietly();
-            throw new RuntimeException("Erreur transactionnelle lors de l'enregistrement du paiement de salaire.", e);
+            RuntimeException failure = new RuntimeException(
+                    "Erreur transactionnelle lors de l'enregistrement du paiement de salaire.", e);
+            transactionFailure = failure;
+            rollback(failure);
+            throw failure;
         } catch (RuntimeException e) {
-            rollbackQuietly();
+            transactionFailure = e;
+            rollback(e);
             throw e;
         } finally {
-            restoreAutoCommitQuietly(previousAutoCommit);
+            restoreAutoCommit(previousAutoCommit, transactionFailure);
         }
     }
 
@@ -95,17 +100,30 @@ public class PaiementService {
         }
     }
 
-    private void rollbackQuietly() {
+    private void rollback(Throwable primaryFailure) {
         try {
             connection.rollback();
-        } catch (SQLException ignored) {
+        } catch (SQLException rollbackFailure) {
+            primaryFailure.addSuppressed(rollbackFailure);
         }
     }
 
-    private void restoreAutoCommitQuietly(boolean previousAutoCommit) {
+    private void restoreAutoCommit(boolean previousAutoCommit, Throwable primaryFailure) {
         try {
             connection.setAutoCommit(previousAutoCommit);
-        } catch (SQLException ignored) {
+        } catch (SQLException restoreFailure) {
+            try {
+                connection.close();
+            } catch (SQLException closeFailure) {
+                restoreFailure.addSuppressed(closeFailure);
+            }
+            if (primaryFailure != null) {
+                primaryFailure.addSuppressed(restoreFailure);
+            } else {
+                throw new IllegalStateException(
+                        "L'opération est terminée, mais l'état auto-commit n'a pas pu être restauré.",
+                        restoreFailure);
+            }
         }
     }
 }

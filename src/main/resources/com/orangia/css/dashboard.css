@@ -1,0 +1,261 @@
+/* ==========================================================================
+   ORANGIA — Modern ERP Dashboard, NavigationView & KPIs
+   Fichier : src/main/resources/com/orangia/css/dashboard.css
+   Dépendances : global.css, components.css
+   ========================================================================== */
+
+/* ==========================================================================
+   1. COQUILLE APPLICATIVE & TOPBAR
+   ========================================================================== */
+
+.app-shell {
+    -fx-background-color: -orn-bg;
+}
+
+.main-content {
+    -fx-background-color: -orn-bg;
+    -fx-padding: 26 30 26 30;
+}
+
+.entete,
+.top-bar {
+    -fx-background-color: -orn-surface;
+    -fx-padding: 14 28 14 28;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 8, 0, 0, 2);
+}
+
+.date {
+    -fx-background-color: -orn-orange-50;
+    -fx-border-color: -orn-orange-200;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+    -fx-padding: 6 14 6 14;
+    -fx-text-fill: -orn-orange-700;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.profile-name {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+
+.profile-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+/* ==========================================================================
+   2. SIDEBAR (WinUI 3 NavigationView — .sidebar & .menu)
+   ========================================================================== */
+
+.sidebar,
+.menu {
+    -fx-background-color: #193D2E;
+    -fx-padding: 20 12 18 12;
+    -fx-pref-width: 232;
+}
+
+.brand {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+.logo {
+    -fx-text-fill: -orn-orange-400;
+    -fx-padding: 0 10 22 10;
+}
+
+.brand-subtitle,
+.slogan {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-green-200;
+}
+
+.slogan {
+    -fx-padding: -20 10 20 10;
+}
+
+.side-separator {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}
+
+.side-separator .line {
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+}
+
+.menu .toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E7EFE9;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: normal;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+.menu .toggle-button:hover {
+    -fx-background-color: rgba(255,255,255,0.09);
+    -fx-text-fill: white;
+}
+.menu .toggle-button:selected {
+    -fx-background-color: #E8F1EA;
+    -fx-text-fill: #193D2E;
+    -fx-font-weight: bold;
+}
+
+.menu .icone {
+    -fx-fill: #B6D7C7;
+}
+
+.menu .toggle-button:selected .icone {
+    -fx-fill: #FFFFFF;
+}
+
+.profil {
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 10;
+    -fx-padding: 12;
+}
+
+/* ==========================================================================
+   3. BANNIÈRES HERO (Microsoft 365 / Dynamics 365)
+   ========================================================================== */
+
+.welcome-card,
+.banniere {
+    -fx-background-color: #EAF2EC;
+    -fx-background-image: none;
+    -fx-background-radius: 12;
+    -fx-padding: 20 22 20 22;
+    -fx-min-height: 96;
+    -fx-effect: none;
+}
+
+.welcome-title,
+.banniere-titre {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-green-900;
+}
+
+.welcome-description,
+.banniere-texte {
+    -fx-font-size: 13px;
+    -fx-text-fill: -orn-ink-soft;
+}
+
+/* ==========================================================================
+   4. CARTES KPI & STATISTIQUES (Style Power BI)
+   ========================================================================== */
+
+.stat-card,
+.kpi-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 18 20 18 20;
+    -fx-min-width: 170;
+    -fx-min-height: 104;
+    -fx-border-color: -orn-line;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
+}
+
+.stat-card:hover,
+.kpi-card:hover {
+    -fx-border-color: -orn-green-200;
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.08), 12, 0, 0, 3);
+}
+
+.stat-category,
+.kpi-title {
+    -fx-text-fill: -orn-ink-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.stat-title,
+.kpi-value {
+    -fx-text-fill: -orn-ink;
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.stat-description {
+    -fx-text-fill: -orn-ink-muted;
+    -fx-font-size: 11.5px;
+}
+
+/* Cartes KPI Responsable (.carte.kpi.<couleur>) */
+.carte.kpi {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 3 1 1 1;
+    -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line;
+    -fx-padding: 20;
+}
+
+.carte.kpi:hover {
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.08), 12, 0, 0, 3);
+}
+
+.carte.kpi .valeur {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.carte.kpi.orange {
+    -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line;
+}
+.carte.kpi.orange .valeur { -fx-text-fill: -orn-orange-500; }
+
+.carte.kpi.vert {
+    -fx-border-color: -orn-green-500 -orn-line -orn-line -orn-line;
+}
+.carte.kpi.vert .valeur { -fx-text-fill: -orn-green-500; }
+
+.carte.kpi.bleu {
+    -fx-border-color: -orn-info -orn-line -orn-line -orn-line;
+}
+.carte.kpi.bleu .valeur { -fx-text-fill: -orn-info; }
+
+.carte.kpi.violet {
+    -fx-border-color: -orn-purple -orn-line -orn-line -orn-line;
+}
+.carte.kpi.violet .valeur { -fx-text-fill: -orn-purple; }
+
+.carte.kpi.rouge {
+    -fx-border-color: -orn-danger -orn-line -orn-line -orn-line;
+}
+.carte.kpi.rouge .valeur { -fx-text-fill: -orn-danger; }
+
+/* ==========================================================================
+   5. LISTES D'ACTIVITÉS
+   ========================================================================== */
+
+.activity-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.activity-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-padding: 10 6 10 6;
+    -fx-text-fill: -orn-ink;
+}
+
+.activity-list .list-cell:filled:hover {
+    -fx-background-color: -orn-orange-50;
+    -fx-background-radius: 8;
+}

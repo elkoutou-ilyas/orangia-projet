@@ -3,8 +3,12 @@ package com.orangia.dao.interfaces;
 import com.orangia.model.Expedition;
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.function.Consumer;
 
 public interface ExpeditionDAO {
+
+    record FinancialState(BigDecimal netPaid, String status) { }
 
     Optional<Expedition> findById(Long idExpedition);
 
@@ -21,6 +25,12 @@ public interface ExpeditionDAO {
     Expedition save(Expedition expedition);
 
     void update(Expedition expedition);
+
+    /** Locks the shipment row and applies billing only after the Service validates the locked state. */
+    default void updateBillingAtomically(Expedition expedition, Consumer<FinancialState> validator) {
+        validator.accept(null);
+        update(expedition);
+    }
 
     void cancel(Long idExpedition);
 

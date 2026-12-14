@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="18" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.PresencesController">
+    <VBox spacing="3">
+        <Label text="Présences" styleClass="titre"/>
+        <Label text="Liste journalière des ouvriers affectés à votre ferme" styleClass="sous-titre"/>
+    </VBox>
+    <VBox spacing="12" styleClass="carte">
+        <Label text="Fiche journalière" styleClass="section"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <DatePicker fx:id="date" promptText="Date de présence"/>
+            <Button text="Charger les ouvriers" onAction="#preparer" styleClass="secondaire"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="etat" text="Choisissez une date pour préparer la fiche." styleClass="sous-titre"/>
+        </HBox>
+        <Label text="Cochez uniquement les ouvriers absents. Les cases non cochées sont enregistrées comme présents." styleClass="aide" wrapText="true"/>
+    </VBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Aucune fiche chargée"/></placeholder>
+    </TableView>
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="enregistrerButton" text="Enregistrer la fiche" onAction="#enregistrer"/>
+        <Button fx:id="transmettreButton" text="Transmettre au RH" onAction="#transmettre" styleClass="primaire"/>
+    </HBox>
+</VBox>

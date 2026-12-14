@@ -127,6 +127,8 @@ class RHRequirementsPendingTest {
         DemandeCorrection demande = new DemandeCorrection();
         demande.setIdPresence(5L);
         demande.setMotif("Erreur de pointage");
+        demande.setDescription("Correction du statut de présence");
+        demande.setStatutPresenceDemande("PRESENT");
 
         Utilisateur comptable = new Utilisateur();
         comptable.setIdUtilisateur(20L);
@@ -144,7 +146,9 @@ class RHRequirementsPendingTest {
     private static SalaireService creerSalaireService(Ouvrier ouvrier, List<Presence> presences) {
         TarifOuvrier tarif = new TarifOuvrier();
         tarif.setIdTarif(1L);
+        tarif.setModeRemuneration("JOURNALIER");
         tarif.setMontant(new BigDecimal("100"));
+        tarif.setDateDebut(LocalDate.of(2026, 1, 1));
 
         AffectationOuvrier aff = new AffectationOuvrier();
         aff.setIdFerme(1L);
@@ -152,16 +156,17 @@ class RHRequirementsPendingTest {
         aff.setDateDebut(LocalDate.of(2026, 1, 1));
 
         ParametresTravailSnapshot params = new ParametresTravailSnapshot(
-                LocalTime.of(8, 0),
-                LocalTime.of(17, 0),
+                LocalTime.of(7, 30),
+                LocalTime.of(14, 30),
                 EnumSet.of(DayOfWeek.SUNDAY),
                 new BigDecimal("800"),
                 2
         );
 
         SalaireDAO sdao = stub(SalaireDAO.class, (m, a) -> "save".equals(m.getName()) ? a[0] : null);
-        PresenceDAO pdao = stub(PresenceDAO.class, (m, a) -> "findByOuvrierId".equals(m.getName()) ? presences : null);
-        TarifOuvrierDAO tdao = stub(TarifOuvrierDAO.class, (m, a) -> Optional.of(tarif));
+        PresenceDAO pdao = stub(PresenceDAO.class, (m, a) -> "findValidatedByOuvrierId".equals(m.getName()) ? presences : null);
+        TarifOuvrierDAO tdao = stub(TarifOuvrierDAO.class,
+                (m, a) -> "findByOuvrierId".equals(m.getName()) ? List.of(tarif) : null);
         AffectationOuvrierDAO adao = stub(AffectationOuvrierDAO.class, (m, a) -> List.of(aff));
         OuvrierDAO odao = stub(OuvrierDAO.class, (m, a) -> "findById".equals(m.getName()) ? Optional.of(ouvrier) : Optional.empty());
 

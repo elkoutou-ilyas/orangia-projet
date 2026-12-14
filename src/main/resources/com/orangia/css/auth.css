@@ -1,0 +1,53 @@
+@import "global.css";
+@import "components.css";
+@import "forms.css";
+@import "dialogs.css";
+
+/* Authentification et sélection d'espace : palette ORANGIA partagée. */
+.auth-root {
+    -fx-background-color: -orn-bg;
+    -fx-padding: 24;
+}
+.auth-scroll, .auth-scroll > .viewport, .auth-scroll .corner {
+    -fx-background-color: transparent;
+}
+.auth-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 14;
+    -fx-padding: 28 32 26 32;
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.08), 18, 0, 0, 4);
+}
+.auth-card-compact { -fx-padding: 24 28 22 28; }
+.brand-title {
+    -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;
+}
+.brand-subtitle { -fx-font-size: 12px; -fx-text-fill: -orn-ink-muted; }
+.auth-root .section-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -orn-ink; }
+.auth-root .field-label { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -orn-ink-soft; }
+.field-hint { -fx-font-size: 11px; -fx-text-fill: -orn-ink-muted; }
+.field-error { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -orn-danger; }
+.security-note {
+    -fx-font-size: 12px; -fx-text-fill: -orn-ink-soft;
+    -fx-background-color: -orn-warning-bg; -fx-background-radius: 8;
+    -fx-border-color: -orn-warning-line; -fx-border-radius: 8;
+    -fx-padding: 10 14; -fx-wrap-text: true;
+}
+.space-option {
+    -fx-background-color: -orn-surface; -fx-background-radius: 10;
+    -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-border-width: 1;
+    -fx-padding: 14 16; -fx-font-size: 13px; -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink; -fx-cursor: hand;
+}
+.space-option:hover { -fx-background-color: -orn-surface-2; -fx-border-color: -orn-green-500; }
+.space-option:selected {
+    -fx-background-color: -orn-green-50; -fx-border-color: -orn-green-500;
+    -fx-text-fill: -orn-green-700;
+}
+.space-option:focused { -fx-border-color: -orn-orange-500; }
+.space-option .radio { -fx-background-color: -orn-surface; -fx-border-color: -orn-line-strong; }
+.space-option:selected .radio { -fx-background-color: -orn-green-500; -fx-border-color: -orn-green-500; }
+.space-option:selected .radio .dot { -fx-background-color: white; }
+#codeAdminField, #creationCodeAdminField { -fx-border-color: -orn-warning-line; }
+#codeAdminField:focused, #creationCodeAdminField:focused { -fx-border-color: -orn-orange-500; }

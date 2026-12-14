@@ -1,0 +1,299 @@
+/* ==========================================================================
+   ORANGIA — WinUI 3 / Fluent Design UI Components
+   Fichier : src/main/resources/com/orangia/css/components.css
+   Dépendances : global.css (tokens -orn-*)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. CARTES, PANNEAUX & FORMULAIRES
+   ========================================================================== */
+
+.panel,
+.carte,
+.activity-panel,
+.form-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 12, 0, 0, 2);
+}
+
+.panel-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+
+.form-grid {
+    -fx-hgap: 14;
+    -fx-vgap: 12;
+}
+
+/* ==========================================================================
+   2. BOUTONS (Fluent Elevation & Feedback)
+   ========================================================================== */
+
+.button,
+.primary-button {
+    -fx-background-color: -orn-orange-500;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-radius: 8;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.22), 8, 0, 0, 2);
+}
+
+.button:hover,
+.primary-button:hover {
+    -fx-background-color: -orn-orange-400;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.30), 12, 0, 0, 3);
+}
+
+.button:pressed,
+.primary-button:pressed {
+    -fx-background-color: -orn-orange-600;
+    -fx-translate-y: 1;
+    -fx-effect: none;
+}
+
+.button:disabled,
+.primary-button:disabled {
+    -fx-opacity: 0.48;
+    -fx-cursor: default;
+    -fx-effect: none;
+}
+
+/* Secondaire (Vert Agriculture Premium) */
+.button.secondaire,
+.green-button {
+    -fx-background-color: -orn-green-500;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(22, 163, 74, 0.20), 8, 0, 0, 2);
+}
+
+.button.secondaire:hover,
+.green-button:hover {
+    -fx-background-color: -orn-green-400;
+}
+
+.button.secondaire:pressed,
+.green-button:pressed {
+    -fx-background-color: -orn-green-600;
+    -fx-translate-y: 1;
+}
+
+/* Secondaire Neutre / Outline (WinUI Standard Button) */
+.secondary-button,
+.outline-button,
+.ghost-button {
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-ink;
+    -fx-border-color: -orn-line-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 4, 0, 0, 1);
+}
+
+.secondary-button:hover,
+.outline-button:hover,
+.ghost-button:hover {
+    -fx-background-color: -orn-surface-2;
+    -fx-border-color: -orn-ink-muted;
+}
+
+.secondary-button:pressed,
+.outline-button:pressed,
+.ghost-button:pressed {
+    -fx-background-color: -orn-line;
+    -fx-translate-y: 1;
+}
+
+/* Warning */
+.warning-button {
+    -fx-background-color: -orn-warning-bg;
+    -fx-text-fill: -orn-warning-text;
+    -fx-border-color: -orn-warning-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.warning-button:hover {
+    -fx-background-color: -orn-warning;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: -orn-warning;
+}
+
+/* Danger */
+.danger-button,
+.button.danger {
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+    -fx-border-color: -orn-danger-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.danger-button:hover,
+.button.danger:hover {
+    -fx-background-color: -orn-danger;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: -orn-danger;
+}
+
+/* Export PDF / Document */
+.pdf-button,
+.export-button {
+    -fx-background-color: -orn-surface;
+    -fx-text-fill: -orn-orange-600;
+    -fx-border-color: -orn-orange-200;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.pdf-button:hover,
+.export-button:hover {
+    -fx-background-color: -orn-orange-50;
+    -fx-border-color: -orn-orange-500;
+}
+
+.link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -orn-orange-500;
+    -fx-font-weight: bold;
+    -fx-padding: 4 8 4 8;
+    -fx-effect: none;
+    -fx-cursor: hand;
+}
+
+.link-button:hover {
+    -fx-text-fill: -orn-orange-600;
+    -fx-underline: true;
+}
+
+/* Tabs (WinUI 3 TabView) */
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -orn-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
+    -fx-text-fill: -orn-ink-muted;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover > .tab-container > .tab-label {
+    -fx-text-fill: -orn-ink;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: transparent transparent -orn-orange-500 transparent;
+    -fx-border-width: 0 0 2.5 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected > .tab-container > .tab-label {
+    -fx-text-fill: -orn-orange-600;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: transparent;
+    -fx-padding: 14 0 0 0;
+}
+
+.badge {
+    -fx-background-color: -orn-green-100;
+    -fx-text-fill: -orn-green-700;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 999;
+}
+
+.badge-neutral {
+    -fx-background-color: -orn-surface-2;
+    -fx-text-fill: -orn-ink-soft;
+}
+
+.badge-orange {
+    -fx-background-color: -orn-orange-100;
+    -fx-text-fill: -orn-orange-700;
+}
+
+.badge-success {
+    -fx-background-color: -orn-success-bg;
+    -fx-text-fill: -orn-success;
+}
+
+.badge-warning {
+    -fx-background-color: -orn-warning-bg;
+    -fx-text-fill: -orn-warning-text;
+}
+
+.badge-danger {
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+}
+
+.message-label,
+.notification-card {
+    -fx-background-color: -orn-info-bg;
+    -fx-text-fill: -orn-info;
+    -fx-border-color: -orn-info-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14 10 14;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.message-error {
+    -fx-background-color: -orn-danger-bg;
+    -fx-text-fill: -orn-danger;
+    -fx-border-color: -orn-danger-line;
+}
+
+.message-success {
+    -fx-background-color: -orn-success-bg;
+    -fx-text-fill: -orn-success;
+    -fx-border-color: -orn-success-line;
+}
+
+.message-warning {
+    -fx-background-color: -orn-warning-bg;
+    -fx-text-fill: -orn-warning-text;
+    -fx-border-color: -orn-warning-line;
+}

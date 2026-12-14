@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests JDBC réels de {@link UtilisateurDAOImpl} sur la base {@code orangia_test}.
+ * Tests JDBC réels de {@link UtilisateurDAOImpl} sur une base locale jetable {@code orangia_test_disposable*}.
  *
  * <p>Chaque test commence par vérifier que le schéma attendu par {@code src/main}
  * existe. Si une table ou colonne manque, le test est ignoré et le rapport liste

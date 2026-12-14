@@ -1,0 +1,14 @@
+/* ==========================================================================
+   ORANGIA — Point d'entrée CSS principal (Espaces internes)
+   Fichier : src/main/resources/com/orangia/css/style.css
+   Importe les couches modulaires : global -> components -> dashboard
+   ========================================================================== */
+
+@import "global.css";
+@import "components.css";
+@import "forms.css";
+@import "tables.css";
+@import "dialogs.css";
+@import "layout.css";
+@import "dashboard.css";
+@import "workspaces.css";
