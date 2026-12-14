@@ -3,6 +3,7 @@
 # Maven
 # ==============================
 target/
+.m2/
 dependency-reduced-pom.xml
 
 # ==============================
@@ -68,3 +69,8 @@ logs/
 *.temp
 *.swp
 *.swo
+
+# ==============================
+# Local AI / Modernization Tools
+# ==============================
+.github/modernize/
