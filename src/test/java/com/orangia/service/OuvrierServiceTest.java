@@ -4,9 +4,12 @@ import com.orangia.dao.interfaces.AffectationOuvrierDAO;
 import com.orangia.dao.interfaces.OuvrierDAO;
 import com.orangia.dao.interfaces.TarifOuvrierDAO;
 import com.orangia.exception.BusinessException;
+import com.orangia.exception.AuthorizationException;
 import com.orangia.model.AffectationOuvrier;
 import com.orangia.model.Ouvrier;
 import com.orangia.model.TarifOuvrier;
+import com.orangia.model.Role;
+import com.orangia.model.Utilisateur;
 import com.orangia.validation.OuvrierValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -85,6 +88,18 @@ class OuvrierServiceTest {
 
         assertThrows(BusinessException.class, () -> service.modifierOuvrier(absent));
         assertTrue(ouvrierDAO.findAll().isEmpty());
+    }
+
+    @Test
+    void consultationDesOuvriersAffectesExigeUnResponsableAvecFerme() {
+        assertThrows(AuthorizationException.class,
+                () -> service.listerAffectesActifsParFermeEtDate(null, LocalDate.now()));
+
+        Utilisateur rh = new Utilisateur();
+        rh.setRole(Role.RH);
+        rh.setIdFerme(4L);
+        assertThrows(AuthorizationException.class,
+                () -> service.listerAffectesActifsParFermeEtDate(rh, LocalDate.now()));
     }
 
     private static Ouvrier ouvrierValide(String code) {
