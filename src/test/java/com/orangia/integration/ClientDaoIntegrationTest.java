@@ -27,11 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Sprint 4 - Membre 6 - intégration PostgreSQL : ClientDAOImpl + contraintes de la table CLIENT.
  *
- * <p>SÉCURITÉ : ces tests s'exécutent UNIQUEMENT sur la base {@code orangia_test}. Si
- * {@code src/test/resources/db.properties} pointe ailleurs (ex. la base principale), tous les tests
- * sont ignorés (skipped) pour ne jamais écrire dans la base de développement.</p>
+ * <p>SÉCURITÉ : ces tests exigent une base locale {@code orangia_test_disposable*} et
+ * {@code ORANGIA_TEST_ALLOW_RESET=true}. Les bases partagées sont ignorées.</p>
  *
- * <p>Pré-requis : exécuter 001_schema.sql, 002_seed.sql (et 003_views.sql) sur orangia_test.</p>
+ * <p>Pré-requis : exécuter les scripts de schéma et de seed sur une base locale dédiée
+ * {@code orangia_test_disposable*}; ne jamais utiliser la base partagée {@code orangia_test}.</p>
  */
 class ClientDaoIntegrationTest {
 
@@ -41,9 +41,10 @@ class ClientDaoIntegrationTest {
 
     @BeforeEach
     void verifierBaseDeTest() {
+        com.orangia.TestDatabase.assumeDisposableTarget();
         String url = DatabaseConfig.getUrl();
-        Assumptions.assumeTrue(url != null && url.contains("orangia_test"),
-                "Tests d'intégration ignorés : db.url doit cibler orangia_test (actuel : " + url + ")");
+        Assumptions.assumeTrue(url != null && url.contains("orangia_test_disposable"),
+                "Tests d'intégration ignorés : db.url doit cibler une base jetable dédiée.");
         try (Connection c = DatabaseConnection.getConnection()) {
             Assumptions.assumeTrue(c.isValid(2), "Connexion PostgreSQL indisponible");
         } catch (SQLException e) {
@@ -55,7 +56,8 @@ class ClientDaoIntegrationTest {
     @AfterEach
     void nettoyerApres() {
         String url = DatabaseConfig.getUrl();
-        if (url != null && url.contains("orangia_test")) {
+        if ("true".equalsIgnoreCase(System.getenv("ORANGIA_TEST_ALLOW_RESET"))
+                && url != null && url.contains("orangia_test_disposable")) {
             try {
                 nettoyer();
             } catch (RuntimeException ignored) {

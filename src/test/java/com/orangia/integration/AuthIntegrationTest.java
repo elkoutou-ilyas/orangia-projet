@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Intégration authentification : vrais DAO JDBC, vrais hashers, base
- * {@code orangia_test}. Le schéma est vérifié avant chaque test ; aucune table
+ * {@code orangia_test_disposable*}. Le schéma est vérifié avant chaque test ; aucune table
  * n'est créée. Un schéma incomplet provoque un test ignoré avec la liste des
  * objets manquants.
  */

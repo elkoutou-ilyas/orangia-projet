@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>Each attempt uses its own {@link Sprint4Fixture} (and thus its own
  * {@link SessionManager}) to simulate distinct clients while sharing the same
- * {@code orangia_test} database. This verifies that concurrent writes
+ * local {@code orangia_test_disposable*} database. This verifies that concurrent writes
  * (attempts/journal/last login) do not corrupt state and that auth rules remain consistent.</p>
  */
 class ConcurrentLoginIntegrationTest {
