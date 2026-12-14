@@ -65,10 +65,9 @@ public class PresencesController extends BaseResponsable {
         LocalDate dateFiche = date.getValue();
         if (dateFiche == null) { erreur("Sélectionnez une date."); return; }
         if (dateFiche.isAfter(LocalDate.now())) { erreur("La date de présence ne peut pas être dans le futur."); return; }
-        Long fermeActeur = acteur == null ? null : acteur.getIdFerme();
         executerEnArrierePlan(() -> {
-            FichePresence ficheChargee = fiches.creerOuRecupererFiche(fermeActeur, dateFiche, acteur);
-            List<Ouvrier> listeOuvriers = ouvriers.listerAffectesActifsParFermeEtDate(fermeActeur, dateFiche);
+            FichePresence ficheChargee = fiches.creerOuRecupererFiche(acteur.getIdFerme(), dateFiche, acteur);
+            List<Ouvrier> listeOuvriers = ouvriers.listerAffectesActifsParFermeEtDate(acteur, dateFiche);
             List<Presence> existantes = presences.listerParFiche(ficheChargee.getIdFiche());
             return new FicheChargee(ficheChargee, listeOuvriers, existantes);
         }, chargee -> afficher(chargee));
