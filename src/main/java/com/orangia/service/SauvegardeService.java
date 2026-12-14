@@ -20,7 +20,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -43,6 +42,7 @@ public class SauvegardeService implements AutoCloseable {
 
     private static final String BACKUP_DIR = "BACKUP_DIRECTORY";
     private static final String RETENTION_DAYS = "DUREE_RETENTION_SAUVEGARDE_JOURS";
+    private static final int DEFAULT_RETENTION_DAYS = 7;
     private static final Duration BACKUP_TIMEOUT = Duration.ofMinutes(20);
     private static final Duration RESTORE_TIMEOUT = Duration.ofMinutes(30);
     private static final Pattern VERSION = Pattern.compile("(?:PostgreSQL|pg_dump|pg_restore)\\)\\s+(\\d+)(?:\\.|\\s)", Pattern.CASE_INSENSITIVE);
@@ -152,6 +152,8 @@ public class SauvegardeService implements AutoCloseable {
         RestaurationSauvegarde tentative = null;
         boolean commandeRestaurationReussie = false;
         try {
+            DbTarget target = lireTarget();
+            verifierCibleRestauration(target);
             sauvegarde = dao.findById(idSauvegarde).orElseThrow(() -> new IllegalArgumentException("Sauvegarde introuvable."));
             if (!Sauvegarde.Etat.REUSSIE.name().equals(sauvegarde.etat())) throw new IllegalArgumentException("Seules les sauvegardes réussies peuvent être restaurées.");
             Path repertoire = repertoireSauvegarde();
@@ -161,7 +163,6 @@ public class SauvegardeService implements AutoCloseable {
                 throw new IllegalArgumentException("Le fichier de sauvegarde est absent, vide ou inaccessible.");
             Path restore = resolveExecutable("pg_restore", "ORANGIA_PG_RESTORE");
             verifierVersion(restore, "pg_restore");
-            DbTarget target = lireTarget();
             PostgresProcessExecutor.Result inspect = processes.execute(restore, List.of("--list", fichier.toString()), database.password(), Duration.ofSeconds(30));
             if (inspect.timedOut() || inspect.exitCode() != 0) throw new IllegalArgumentException("Le fichier n'est pas une archive pg_restore valide.");
             tentative = dao.saveRestauration(new RestaurationSauvegarde(null, sauvegarde.id(), acteur.getIdUtilisateur(),
@@ -209,17 +210,16 @@ public class SauvegardeService implements AutoCloseable {
     }
 
     private void appliquerRetention() {
-        int retention = parametres.listerTous().stream().filter(p -> RETENTION_DAYS.equals(p.getCle()))
-                .map(ParametreSysteme::getValeur).mapToInt(v -> { try { return Integer.parseInt(v); } catch (Exception e) { return 7; } })
-                .findFirst().orElse(7);
-        int garder = Math.max(1, Math.min(retention, 30));
+        int retentionDays = parametres.listerTous().stream().filter(p -> RETENTION_DAYS.equals(p.getCle()))
+                .map(ParametreSysteme::getValeur).mapToInt(SauvegardeService::lireJoursRetention)
+                .findFirst().orElse(DEFAULT_RETENTION_DAYS);
+        OffsetDateTime dateLimite = OffsetDateTime.now().minusDays(retentionDays);
         Path dossier = repertoireSauvegarde();
-        List<Sauvegarde> valid = dao.findSuccessful().stream()
+        List<Sauvegarde> expired = dao.findSuccessful().stream()
                 .filter(s -> Sauvegarde.Etat.REUSSIE.name().equals(s.etat()))
-                .sorted(Comparator.comparing(Sauvegarde::dateDebut, Comparator.nullsLast(Comparator.reverseOrder())))
+                .filter(s -> s.dateDebut() != null && s.dateDebut().isBefore(dateLimite))
                 .toList();
-        for (int i = garder; i < valid.size(); i++) {
-            Sauvegarde ancienne = valid.get(i);
+        for (Sauvegarde ancienne : expired) {
             try {
                 if (dao.isUsedByRestoration(ancienne.id())) continue;
                 Path path = Path.of(ancienne.cheminFichier()).toAbsolutePath().normalize();
@@ -229,6 +229,11 @@ public class SauvegardeService implements AutoCloseable {
                 if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) dao.delete(ancienne.id());
             } catch (IOException | RuntimeException ignored) { /* retain metadata on cleanup failure */ }
         }
+    }
+
+    private static int lireJoursRetention(String valeur) {
+        try { return Math.max(1, Math.min(Integer.parseInt(valeur), 30)); }
+        catch (RuntimeException ignored) { return DEFAULT_RETENTION_DAYS; }
     }
 
     private Path repertoireSauvegarde() {
@@ -286,6 +291,11 @@ public class SauvegardeService implements AutoCloseable {
         if (uri.getHost() == null || path == null || path.length() < 2) throw new IllegalArgumentException("URL PostgreSQL incomplète.");
         String db = URLDecoder.decode(path.substring(1), StandardCharsets.UTF_8);
         return new DbTarget(uri.getHost(), uri.getPort() < 0 ? 5432 : uri.getPort(), db);
+    }
+
+    private static void verifierCibleRestauration(DbTarget target) {
+        if ("orangia".equalsIgnoreCase(target.db()) || "orangia_test".equalsIgnoreCase(target.db()))
+            throw new AuthorizationException("La restauration est désactivée pour les bases protégées orangia et orangia_test.");
     }
 
     private static String messageProcess(String stderr, String fallback) {

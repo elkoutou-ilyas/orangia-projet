@@ -95,12 +95,13 @@ public class CorrectionService {
         demande.setHeureArriveeInitiale(presence.getHeureArrivee());
         demande.setHeureDepartInitiale(presence.getHeureDepart());
 
-        if (demande.getStatut() == null || demande.getStatut().isBlank()) {
-            demande.setStatut(STATUT_EN_ATTENTE);
-        }
+        // The requester cannot choose a terminal status or bypass the pending-request rule.
+        demande.setStatut(STATUT_EN_ATTENTE);
         if (acteur != null && transactionManager != null && journalActionService != null) {
             Long fermeAuditee = idFerme;
             return transactionManager.executeInTransaction(connection -> {
+                if (demandeCorrectionDAO.hasPendingForPresence(demande.getIdPresence(), connection))
+                    throw new BusinessException("Une demande de correction est déjà en attente pour cette présence.");
                 DemandeCorrection saved = demandeCorrectionDAO.save(demande, connection);
                 journalActionService.logAction(acteur.getIdUtilisateur(), fermeAuditee,
                         "DEMANDE_CORRECTION_PRESENCE_CREEE", "RESPONSABLE", "DEMANDE_CORRECTION",
@@ -112,6 +113,8 @@ public class CorrectionService {
                 return saved;
             });
         }
+        if (demandeCorrectionDAO.hasPendingForPresence(demande.getIdPresence()))
+            throw new BusinessException("Une demande de correction est déjà en attente pour cette présence.");
         return demandeCorrectionDAO.save(demande);
     }
 
