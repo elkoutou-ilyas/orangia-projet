@@ -17,7 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests JDBC réels de {@link JournalActionDAOImpl} sur {@code orangia_test}.
+ * Tests JDBC réels de {@link JournalActionDAOImpl} sur une base locale jetable {@code orangia_test_disposable*}.
  * Le journal est vérifié comme append-only (aucune méthode update/delete).
  */
 class JournalActionDAOImplTest {
