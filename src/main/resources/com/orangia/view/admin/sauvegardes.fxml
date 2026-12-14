@@ -6,7 +6,7 @@
       styleClass="admin-root" stylesheets="@../../css/admin.css" spacing="16">
     <HBox alignment="CENTER_LEFT" spacing="12">
         <VBox spacing="3"><Label text="Sauvegardes et restaurations" styleClass="page-title"/>
-            <Label text="Sauvegardes quotidiennes · rétention des 7 dernières · restauration confirmée" styleClass="page-subtitle"/></VBox>
+            <Label text="Sauvegardes quotidiennes · conservation selon la durée configurée · restauration confirmée" styleClass="page-subtitle"/></VBox>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="backupButton" text="Créer une sauvegarde" onAction="#creerManuelle" styleClass="primary-button"/>
         <Button fx:id="restoreButton" text="Restaurer la sauvegarde" onAction="#restaurer" styleClass="secondary-button"/>
