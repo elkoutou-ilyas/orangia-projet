@@ -104,6 +104,9 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
     @Override
     public DemandeCorrection save(DemandeCorrection demande, Connection connection) {
         if (demande == null || connection == null) throw new IllegalArgumentException("Demande et connexion obligatoires.");
+        if ("EN_ATTENTE".equalsIgnoreCase(demande.getStatut())
+                && hasPendingForPresence(demande.getIdPresence(), connection))
+            throw new IllegalStateException("Une demande de correction est déjà en attente pour cette présence.");
         try (PreparedStatement stmt = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
             bindStatement(stmt, demande);
             stmt.executeUpdate();
@@ -114,6 +117,8 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
             }
             return demande;
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState()))
+                throw new IllegalStateException("Une demande de correction est déjà en attente pour cette présence.", e);
             throw new RuntimeException("Erreur lors de l'enregistrement transactionnel de la demande de correction.", e);
         }
     }
@@ -196,6 +201,30 @@ public class DemandeCorrectionDAOImpl implements DemandeCorrectionDAO {
             return demandes;
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la recherche des demandes de correction par presence.", e);
+        }
+    }
+
+    @Override
+    public boolean hasPendingForPresence(Long idPresence) {
+        if (idPresence == null) return false;
+        try (Connection connection = openConnection()) {
+            return hasPendingForPresence(idPresence, connection);
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la vérification des demandes en attente.", e);
+        }
+    }
+
+    @Override
+    public boolean hasPendingForPresence(Long idPresence, Connection connection) {
+        if (idPresence == null || connection == null) return false;
+        String sql = "SELECT EXISTS (SELECT 1 FROM demande_correction WHERE id_presence = ? AND UPPER(statut) = 'EN_ATTENTE')";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, idPresence);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la vérification transactionnelle des demandes en attente.", e);
         }
     }
 

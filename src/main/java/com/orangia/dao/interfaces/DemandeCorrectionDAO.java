@@ -20,6 +20,10 @@ public interface DemandeCorrectionDAO {
 
     List<DemandeCorrection> findByPresenceId(Long idPresence);
 
+    boolean hasPendingForPresence(Long idPresence);
+
+    boolean hasPendingForPresence(Long idPresence, Connection connection);
+
     List<DemandeCorrection> findByStatut(String statut);
 
     List<DemandeCorrection> findAll();
