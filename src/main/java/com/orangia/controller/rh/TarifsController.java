@@ -2,6 +2,7 @@ package com.orangia.controller.rh;
 
 import com.orangia.model.*;
 import com.orangia.service.*;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.math.BigDecimal;
@@ -9,12 +10,21 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class TarifsController extends BaseRH {
+    private record ModeOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
+
     @FXML private TableView<TarifOuvrier> table;
-    @FXML private TextField ouvrier, mode, montant;
+    @FXML private TextField ouvrier, montant;
+    @FXML private ComboBox<ModeOption> mode;
     @FXML private DatePicker date;
     private TarifService service;
 
     @FXML private void initialize() {
+        mode.setItems(FXCollections.observableArrayList(
+                new ModeOption("Horaire", "HORAIRE"),
+                new ModeOption("Journalier", "JOURNALIER"),
+                new ModeOption("Mensuel", "MENSUEL")));
         col(table, "Mode", TarifOuvrier::getModeRemuneration);
         col(table, "Montant", TarifOuvrier::getMontant);
         col(table, "Début", TarifOuvrier::getDateDebut);
@@ -27,7 +37,11 @@ public class TarifsController extends BaseRH {
         TarifOuvrier t = new TarifOuvrier();
         try { t.setIdOuvrier(id(ouvrier)); t.setMontant(new BigDecimal(texte(montant))); }
         catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Tarifs", e.getMessage()); return; }
-        t.setModeRemuneration(texte(mode).toUpperCase()); t.setDateDebut(date.getValue());
+        if (mode.getValue() == null) {
+            com.orangia.util.AlertUtil.showError("Tarifs", "Sélectionnez un mode de rémunération.");
+            return;
+        }
+        t.setModeRemuneration(mode.getValue().valeurBase()); t.setDateDebut(date.getValue());
         executerEnArrierePlan(() -> {
             service.creerTarif(t, acteur.getRole());
             return service.consulterHistoriqueTarifs(t.getIdOuvrier(), acteur.getRole());

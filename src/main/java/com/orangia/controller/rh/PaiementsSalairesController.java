@@ -2,6 +2,7 @@ package com.orangia.controller.rh;
 
 import com.orangia.model.*;
 import com.orangia.service.*;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.math.BigDecimal;
@@ -11,12 +12,14 @@ import java.util.*;
 public class PaiementsSalairesController extends BaseRH {
     private record EtatPaiements(List<PaiementSalaire> paiements, BigDecimal reste) {}
     @FXML private TableView<PaiementSalaire> table;
-    @FXML private TextField salaire, montant, mode, reference, observation;
+    @FXML private TextField salaire, montant, reference, observation;
+    @FXML private ComboBox<String> mode;
     @FXML private DatePicker date;
     @FXML private Label reste;
     private PaiementService service;
 
     @FXML private void initialize() {
+        mode.setItems(FXCollections.observableArrayList("Espèces", "Virement bancaire", "Autre mode autorisé"));
         col(table, "Date", PaiementSalaire::getDatePaiement);
         col(table, "Montant", PaiementSalaire::getMontantPaye);
         col(table, "Mode", PaiementSalaire::getModePaiement);
@@ -29,7 +32,7 @@ public class PaiementsSalairesController extends BaseRH {
         PaiementSalaire p = new PaiementSalaire();
         try { p.setIdSalaire(id(salaire)); p.setMontantPaye(new BigDecimal(texte(montant))); }
         catch (RuntimeException e) { com.orangia.util.AlertUtil.showError("Paiement salaire", e.getMessage()); return; }
-        p.setDatePaiement(date.getValue()); p.setModePaiement(texte(mode).toUpperCase());
+        p.setDatePaiement(date.getValue()); p.setModePaiement(mode.getValue());
         p.setReference(texte(reference)); p.setObservation(texte(observation));
         p.setEnregistrePar(acteur.getIdUtilisateur());
         executerEnArrierePlan(() -> {
