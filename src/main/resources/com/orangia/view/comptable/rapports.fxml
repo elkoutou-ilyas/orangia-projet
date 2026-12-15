@@ -67,7 +67,7 @@
                 <ComboBox fx:id="typeRapport" promptText="Type de rapport" prefWidth="180"/>
                 <TextField fx:id="fermeFilter" promptText="ID ferme (facultatif)" prefWidth="150"/>
                 <TextField fx:id="clientFilter" promptText="ID client (facultatif)" prefWidth="150"/>
-                <TextField fx:id="categorieFilter" promptText="Catégorie (facultatif)" prefWidth="170"/>
+                <ComboBox fx:id="categorieFilter" promptText="Catégorie (facultatif)" prefWidth="190"/>
                 <TextField fx:id="statutFilter" promptText="Statut (facultatif)" prefWidth="160"/>
             </HBox>
         </VBox>
