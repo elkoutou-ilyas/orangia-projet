@@ -13,6 +13,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -33,6 +34,9 @@ import java.util.Optional;
  * Le contrôleur ne communique jamais directement avec les DAO.
  */
 public class DepenseController implements TaskScopedController {
+    private record CategorieOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
 
     private final DepenseService depenseService;
     private DatabaseTaskRunner taskRunner;
@@ -98,7 +102,7 @@ public class DepenseController implements TaskScopedController {
     private TextField txtReference;
 
     @FXML
-    private TextField txtCategorie;
+    private ComboBox<CategorieOption> txtCategorie;
 
     @FXML
     private TextField txtDescription;
@@ -110,7 +114,7 @@ public class DepenseController implements TaskScopedController {
     private TextField txtMontant;
 
     @FXML
-    private TextField txtModePaiement;
+    private ComboBox<String> txtModePaiement;
 
     @FXML
     private TextField txtMotifAnnulation;
@@ -134,6 +138,21 @@ public class DepenseController implements TaskScopedController {
 
     @FXML
     public void initialize() {
+        if (txtCategorie != null) {
+            txtCategorie.setItems(FXCollections.observableArrayList(
+                    new CategorieOption("Main-d'œuvre", "MAIN_OEUVRE"),
+                    new CategorieOption("Matériel et équipements", "MATERIEL"),
+                    new CategorieOption("Carburant et transport", "CARBURANT"),
+                    new CategorieOption("Entretien et réparation", "ENTRETIEN"),
+                    new CategorieOption("Irrigation et eau", "IRRIGATION"),
+                    new CategorieOption("Engrais", "ENGRAIS"),
+                    new CategorieOption("Électricité", "ELECTRICITE"),
+                    new CategorieOption("Autres", "AUTRES")));
+        }
+        if (txtModePaiement != null) {
+            txtModePaiement.setItems(FXCollections.observableArrayList(
+                    "Espèces", "Virement bancaire", "Chèque", "Autre"));
+        }
 
         if (tableDepenses != null) {
             configurerTableau();
@@ -312,8 +331,10 @@ public class DepenseController implements TaskScopedController {
             nouvelleDepense.setReference(
                     lireTexteOptionnel(txtReference));
 
-            nouvelleDepense.setCategorie(
-                    lireTexte(txtCategorie, "Catégorie"));
+            if (txtCategorie == null || txtCategorie.getValue() == null) {
+                throw new IllegalArgumentException("Catégorie de dépense obligatoire.");
+            }
+            nouvelleDepense.setCategorie(txtCategorie.getValue().valeurBase());
 
             nouvelleDepense.setDescription(
                     lireTexteOptionnel(txtDescription));
@@ -328,8 +349,11 @@ public class DepenseController implements TaskScopedController {
                             ? dateDepense.getValue()
                             : LocalDate.now());
 
-            nouvelleDepense.setModePaiement(
-                    lireTexte(txtModePaiement, "Mode de paiement"));
+            if (txtModePaiement == null || txtModePaiement.getValue() == null
+                    || txtModePaiement.getValue().isBlank()) {
+                throw new IllegalArgumentException("Mode de paiement obligatoire.");
+            }
+            nouvelleDepense.setModePaiement(txtModePaiement.getValue());
 
             Long utilisateurId = getIdUtilisateurConnecte();
             taskRunner.submit(() -> {
@@ -410,11 +434,11 @@ public class DepenseController implements TaskScopedController {
         vider(txtIdFerme);
         vider(txtIdDemande);
         vider(txtReference);
-        vider(txtCategorie);
+        if (txtCategorie != null) txtCategorie.setValue(null);
         vider(txtDescription);
         vider(txtFournisseur);
         vider(txtMontant);
-        vider(txtModePaiement);
+        if (txtModePaiement != null) txtModePaiement.setValue(null);
         vider(txtMotifAnnulation);
 
         if (dateDepense != null) {

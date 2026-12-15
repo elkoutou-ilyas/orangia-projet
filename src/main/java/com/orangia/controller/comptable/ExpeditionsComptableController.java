@@ -15,11 +15,15 @@ import java.util.stream.Collectors;
 
 /** Comptable-only review of operational shipments and their billing data. */
 public class ExpeditionsComptableController implements TaskScopedController {
+    private record FilterOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
     public record Row(Expedition expedition, String ferme, String client, PaiementExpeditionService.SituationFinanciere financial) { }
     private record Data(List<Expedition> expeditions, List<Ferme> fermes, List<Client> clients, Map<Long,PaiementExpeditionService.SituationFinanciere> financial) { }
     @FXML private TableView<Row> table;
     @FXML private TableColumn<Row,String> reference, ferme, client, date, quantity, status, total, paid, remaining, paymentStatus;
-    @FXML private ComboBox<String> farmFilter, clientFilter, statusFilter, paymentFilter;
+    @FXML private ComboBox<String> farmFilter, clientFilter;
+    @FXML private ComboBox<FilterOption> statusFilter, paymentFilter;
     @FXML private DatePicker dateFrom, dateTo;
     @FXML private TextField billedQuantity, unitPrice;
     @FXML private Label financialSummary;
@@ -46,8 +50,21 @@ public class ExpeditionsComptableController implements TaskScopedController {
         expeditions=e; payments=p; clients=c; farms=f; actor=u;
         farmFilter.setItems(FXCollections.observableArrayList("Toutes les fermes")); farmFilter.getSelectionModel().selectFirst();
         clientFilter.setItems(FXCollections.observableArrayList("Tous les clients")); clientFilter.getSelectionModel().selectFirst();
-        statusFilter.setItems(FXCollections.observableArrayList("Tous les statuts", ExpeditionService.EN_ATTENTE_CONFIRMATION, ExpeditionService.REVISION_EN_ATTENTE, ExpeditionService.CONFIRMEE, ExpeditionService.REFUSEE, ExpeditionService.ANNULEE)); statusFilter.getSelectionModel().selectFirst();
-        paymentFilter.setItems(FXCollections.observableArrayList("Tous les paiements", "NON FACTURÉE", "À PAYER", "PARTIEL", "PAYÉ")); paymentFilter.getSelectionModel().selectFirst();
+        statusFilter.setItems(FXCollections.observableArrayList(
+                new FilterOption("Tous les statuts", ""),
+                new FilterOption("En attente de confirmation", ExpeditionService.EN_ATTENTE_CONFIRMATION),
+                new FilterOption("Révision en attente", ExpeditionService.REVISION_EN_ATTENTE),
+                new FilterOption("Confirmée", ExpeditionService.CONFIRMEE),
+                new FilterOption("Refusée", ExpeditionService.REFUSEE),
+                new FilterOption("Annulée", ExpeditionService.ANNULEE)));
+        statusFilter.getSelectionModel().selectFirst();
+        paymentFilter.setItems(FXCollections.observableArrayList(
+                new FilterOption("Tous les paiements", ""),
+                new FilterOption("Non facturée", "NON FACTURÉE"),
+                new FilterOption("À payer", "À PAYER"),
+                new FilterOption("Paiement partiel", "PARTIEL"),
+                new FilterOption("Payée", "PAYÉ")));
+        paymentFilter.getSelectionModel().selectFirst();
         load();
     }
     @FXML private void load() {
@@ -70,11 +87,14 @@ public class ExpeditionsComptableController implements TaskScopedController {
         }, this::error);
     }
     @FXML private void filter() {
-        String f=farmFilter.getValue(), c=clientFilter.getValue(), s=statusFilter.getValue(), p=paymentFilter.getValue(); LocalDate from=dateFrom.getValue(), to=dateTo.getValue();
+        String f=farmFilter.getValue(), c=clientFilter.getValue();
+        String s=statusFilter.getValue() == null ? "" : statusFilter.getValue().valeurBase();
+        String p=paymentFilter.getValue() == null ? "" : paymentFilter.getValue().valeurBase();
+        LocalDate from=dateFrom.getValue(), to=dateTo.getValue();
         table.getItems().setAll(allRows.stream().filter(r->f==null||f.startsWith("Toutes")||f.equals(r.ferme().split(" \\(")[0]))
           .filter(r->c==null||c.startsWith("Tous")||c.equals(r.client()))
-          .filter(r->s==null||s.startsWith("Tous")||s.equals(r.expedition().getStatut()))
-          .filter(r->p==null||p.startsWith("Tous")||p.equals(r.financial().statut()))
+          .filter(r->s.isEmpty()||s.equals(r.expedition().getStatut()))
+          .filter(r->p.isEmpty()||p.equals(r.financial().statut()))
           .filter(r->from==null||!r.expedition().getDateExpedition().isBefore(from)).filter(r->to==null||!r.expedition().getDateExpedition().isAfter(to)).toList());
     }
     @FXML private void confirmer() { Row r=selected(); if(r==null)return; tasks.submit(()->expeditions.confirmer(r.expedition().getIdExpedition(),actor), x->load(),this::error); }
