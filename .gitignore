@@ -69,8 +69,3 @@ logs/
 *.temp
 *.swp
 *.swo
-
-# ==============================
-# Local AI / Modernization Tools
-# ==============================
-.github/modernize/

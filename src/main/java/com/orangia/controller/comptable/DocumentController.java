@@ -111,6 +111,25 @@ public class DocumentController implements TaskScopedController {
                     "CONTRAT_OUVRIER",
                     "PHOTO_PROFIL",
                     "RAPPORT_GENERE"));
+            cmbTypeOperation.setConverter(new javafx.util.StringConverter<>() {
+                @Override public String toString(String valeurBase) {
+                    if (valeurBase == null) return "";
+                    return switch (valeurBase) {
+                        case "EXPEDITION" -> "Expédition";
+                        case "DEMANDE_DEPENSE" -> "Demande de dépense";
+                        case "DEPENSE" -> "Dépense";
+                        case "PAIEMENT_EXPEDITION" -> "Paiement d'expédition";
+                        case "FICHE_PRESENCE" -> "Fiche de présence";
+                        case "PAIEMENT_SALAIRE" -> "Paiement de salaire";
+                        case "CIN_OUVRIER" -> "Carte d'identité d'un ouvrier";
+                        case "CONTRAT_OUVRIER" -> "Contrat d'un ouvrier";
+                        case "PHOTO_PROFIL" -> "Photo de profil";
+                        case "RAPPORT_GENERE" -> "Rapport généré";
+                        default -> valeurBase;
+                    };
+                }
+                @Override public String fromString(String libelle) { return libelle; }
+            });
         }
 
         if (tableDocuments != null) {

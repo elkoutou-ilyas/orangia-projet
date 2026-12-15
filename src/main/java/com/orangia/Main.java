@@ -425,12 +425,35 @@ public class Main extends Application {
      * a la scene principale afin d'assurer une coherence visuelle sur tous les ecrans.
      */
     private void configurerIcone(Stage stage) {
-        try (var iconStream = getClass().getResourceAsStream("/com/orangia/images/icons/icon.png")) {
-            if (iconStream != null) {
-                stage.getIcons().add(new Image(iconStream));
+        // Charger plusieurs tailles pour que Windows choisisse la plus nette (barre de titre + barre des taches).
+        String[] icones = {
+                "/com/orangia/images/icons/icon-16.png",
+                "/com/orangia/images/icons/icon-32.png",
+                "/com/orangia/images/icons/icon-48.png",
+                "/com/orangia/images/icons/icon-64.png",
+                "/com/orangia/images/icons/icon-128.png",
+                "/com/orangia/images/icons/icon-256.png",
+                "/com/orangia/images/icons/icon-512.png"
+        };
+        boolean auMoinsUne = false;
+        for (String chemin : icones) {
+            try (var flux = getClass().getResourceAsStream(chemin)) {
+                if (flux != null) {
+                    stage.getIcons().add(new Image(flux));
+                    auMoinsUne = true;
+                }
+            } catch (Exception ignored) {
+                // Une taille manquante ne doit pas bloquer le chargement des autres.
             }
-        } catch (Exception ignored) {
-            // L'icone est optionnelle : l'application reste fonctionnelle sans.
+        }
+        if (!auMoinsUne) {
+            try (var flux = getClass().getResourceAsStream("/com/orangia/images/icons/icon.png")) {
+                if (flux != null) {
+                    stage.getIcons().add(new Image(flux));
+                }
+            } catch (Exception ignored) {
+                // L'icone est optionnelle : l'application reste fonctionnelle sans.
+            }
         }
     }
 

@@ -104,6 +104,17 @@ public class FermeController implements TaskScopedController {
     public void initialize() {
         if (cmbStatut != null && cmbStatut.getItems().isEmpty()) {
             cmbStatut.setItems(FXCollections.observableArrayList("ACTIVE", "INACTIVE"));
+            cmbStatut.setConverter(new StringConverter<>() {
+                @Override public String toString(String value) {
+                    if (value == null) return "";
+                    return "ACTIVE".equals(value) ? "Active" : "Inactive";
+                }
+                @Override public String fromString(String value) {
+                    if (value == null) return null;
+                    return "Active".equalsIgnoreCase(value) ? "ACTIVE"
+                            : "Inactive".equalsIgnoreCase(value) ? "INACTIVE" : value;
+                }
+            });
             cmbStatut.setValue("ACTIVE");
         }
 

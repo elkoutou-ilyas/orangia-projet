@@ -11,6 +11,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -65,7 +66,7 @@ public class PaiementController implements TaskScopedController {
     private TextField txtMontant;
 
     @FXML
-    private TextField txtModePaiement;
+    private ComboBox<String> txtModePaiement;
 
     @FXML
     private TextField txtReference;
@@ -103,6 +104,10 @@ public class PaiementController implements TaskScopedController {
      */
     @FXML
     public void initialize() {
+        if (txtModePaiement != null) {
+            txtModePaiement.setItems(FXCollections.observableArrayList(
+                    "Espèces", "Virement bancaire", "Chèque", "Autre"));
+        }
         if (tablePaiements != null) {
             colId.setCellValueFactory(
                     new PropertyValueFactory<>("idPaiement"));
@@ -296,12 +301,13 @@ public class PaiementController implements TaskScopedController {
 
     private String lireModePaiement() {
         if (txtModePaiement == null
-                || txtModePaiement.getText().isBlank()) {
+                || txtModePaiement.getValue() == null
+                || txtModePaiement.getValue().isBlank()) {
             throw new IllegalArgumentException(
                     "Le mode de paiement est obligatoire.");
         }
 
-        return txtModePaiement.getText().trim();
+        return txtModePaiement.getValue();
     }
 
     private String lireReference() {
@@ -322,7 +328,7 @@ public class PaiementController implements TaskScopedController {
         if (txtMontant != null)
             txtMontant.clear();
         if (txtModePaiement != null)
-            txtModePaiement.clear();
+            txtModePaiement.setValue(null);
         if (txtReference != null)
             txtReference.clear();
         if (txtObservation != null)

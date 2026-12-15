@@ -196,6 +196,7 @@ public class MainLayoutController implements AutoCloseable {
             return;
         }
         role = session.role();
+        appliquerThemeRole();
         afficherUtilisateur(session);
         construireMenu();
         afficherMessage(null, false);
@@ -217,32 +218,32 @@ public class MainLayoutController implements AutoCloseable {
         menuTitleLabel.setText("MENU " + WorkspaceSelectionController.libelleEspace(role).toUpperCase());
         switch (role) {
             case ADMINISTRATEUR -> {
-                addNav("Dashboard", "Vue globale de la plateforme.", "/com/orangia/view/admin/dashboard.fxml");
-                addGroup("Users and Workspaces", "Comptes et espaces.", "/com/orangia/view/admin/utilisateurs.fxml", new String[][]{{"Users", "Gestion des comptes.", "/com/orangia/view/admin/utilisateurs.fxml"}});
-                addGroup("Farms and Parcels", "Gestion du parc agricole.", "/com/orangia/view/admin/fermes.fxml", new String[][]{{"Farms", "Gestion des fermes.", "/com/orangia/view/admin/fermes.fxml"}, {"Parcels", "Gestion des parcelles.", "/com/orangia/view/admin/parcelles.fxml"}});
-                addNav("Global Supervision", "Vue globale des fermes et des ouvriers.", "/com/orangia/view/auth/SupervisionView.fxml");
-                addGroup("History and Reports", "Audit et rapports globaux.", "/com/orangia/view/admin/audit.fxml", new String[][]{{"Audit journal", "Journal d'audit en lecture seule.", "/com/orangia/view/admin/audit.fxml"}, {"Global reports", "Rapports filtrés de l'activité.", "/com/orangia/view/comptable/rapports.fxml"}});
-                addNav("System Settings", "Horaires, jours de repos et bonus.", "/com/orangia/view/admin/parametres.fxml");
+                addNav("Tableau de bord", "Vue globale de la plateforme.", "/com/orangia/view/admin/dashboard.fxml");
+                addGroup("Utilisateurs & espaces", "Comptes utilisateurs et affectation des Responsables.", "/com/orangia/view/admin/utilisateurs.fxml", new String[][]{{"Gestion des utilisateurs", "Gestion des comptes et des rôles.", "/com/orangia/view/admin/utilisateurs.fxml"}});
+                addGroup("Fermes & parcelles", "Gestion du parc agricole.", "/com/orangia/view/admin/fermes.fxml", new String[][]{{"Fermes", "Gestion des fermes.", "/com/orangia/view/admin/fermes.fxml"}, {"Parcelles", "Gestion des parcelles.", "/com/orangia/view/admin/parcelles.fxml"}});
+                addNav("Supervision globale", "Vue globale des fermes et des ouvriers.", "/com/orangia/view/auth/SupervisionView.fxml");
+                addGroup("Historique & rapports", "Journal d'audit et rapports globaux.", "/com/orangia/view/admin/audit.fxml", new String[][]{{"Journal d'audit", "Consultation du journal d'audit.", "/com/orangia/view/admin/audit.fxml"}, {"Rapports globaux", "Rapports filtrés de l'activité.", "/com/orangia/view/comptable/rapports.fxml"}});
+                addNav("Paramètres système", "Horaires, jours de repos et bonus.", "/com/orangia/view/admin/parametres.fxml");
             }
             case COMPTABLE -> {
-                addNav("Dashboard", "Vue générale comptable.", "/com/orangia/view/comptable/dashboard.fxml");
-                addGroup("Harvest and Stock", "Consultation des récoltes et du stock.", "/com/orangia/view/comptable/recoltes-stock.fxml", new String[][]{{"Harvest and Stock", "Consultation sans modification des récoltes.", "/com/orangia/view/comptable/recoltes-stock.fxml"}});
-                addGroup("Clients and Commercial Follow-up", "Clients, expéditions et paiements associés.", "/com/orangia/view/comptable/clients.fxml", new String[][]{{"Clients", "Gestion des clients.", "/com/orangia/view/comptable/clients.fxml"}, {"Expedition Review", "Confirmation et facturation.", "/com/orangia/view/comptable/expeditions.fxml"}, {"Expedition Payments", "Opérations de paiement.", "/com/orangia/view/comptable/paiements.fxml"}});
-                addGroup("Expenses and Requests", "Dépenses et demandes.", "/com/orangia/view/comptable/depenses.fxml", new String[][]{{"Expenses", "Gestion des dépenses.", "/com/orangia/view/comptable/depenses.fxml"}, {"Expense Requests", "Traitement des demandes.", "/com/orangia/view/comptable/demande-depense.fxml"}});
-                addGroup("History and Reports", "Rapports comptables.", "/com/orangia/view/comptable/rapports.fxml", new String[][]{{"Reports", "Rapports financiers.", "/com/orangia/view/comptable/rapports.fxml"}, {"Documents", "Documents comptables.", "/com/orangia/view/comptable/documents.fxml"}});
+                addNav("Tableau de bord", "Vue générale comptable.", "/com/orangia/view/comptable/dashboard.fxml");
+                addGroup("Gestion des récoltes et du stock", "Consultation des récoltes et du stock.", "/com/orangia/view/comptable/recoltes-stock.fxml", new String[][]{});
+                addGroup("Gestion des clients et suivi commercial", "Clients, expéditions et paiements associés.", "/com/orangia/view/comptable/clients.fxml", new String[][]{{"Clients", "Gestion des clients.", "/com/orangia/view/comptable/clients.fxml"}, {"Expéditions", "Consultation, confirmation et facturation.", "/com/orangia/view/comptable/expeditions.fxml"}, {"Paiements des expéditions", "Opérations de paiement.", "/com/orangia/view/comptable/paiements.fxml"}});
+                addGroup("Gestion des dépenses et des demandes de dépenses", "Dépenses réelles et demandes des fermes.", "/com/orangia/view/comptable/depenses.fxml", new String[][]{{"Dépenses", "Enregistrement et suivi des dépenses.", "/com/orangia/view/comptable/depenses.fxml"}, {"Demandes de dépenses", "Traitement des demandes.", "/com/orangia/view/comptable/demande-depense.fxml"}});
+                addGroup("Historique et rapports", "Rapports comptables et documents.", "/com/orangia/view/comptable/rapports.fxml", new String[][]{{"Rapports", "Rapports financiers et commerciaux.", "/com/orangia/view/comptable/rapports.fxml"}, {"Documents", "Documents comptables.", "/com/orangia/view/comptable/documents.fxml"}});
             }
             case RESPONSABLE -> {
-                addNav("Dashboard", "Vue d'ensemble de votre ferme.", "/com/orangia/view/responsable/dashboard.fxml");
-                addNav("Harvests", "Saisir et suivre les récoltes.", "/com/orangia/view/responsable/recoltes.fxml");
-                addGroup("Expeditions", "Expéditions et suivi des clients de votre ferme.", "/com/orangia/view/responsable/expeditions.fxml", new String[][]{{"Clients", "Consultation des clients.", "/com/orangia/view/responsable/clients.fxml"}});
-                addGroup("Attendance and Requests", "Présences et demandes.", "/com/orangia/view/responsable/presences.fxml", new String[][]{{"Attendance", "Préparer et transmettre les présences.", "/com/orangia/view/responsable/presences.fxml"}, {"Expense Requests", "Créer et suivre les demandes.", "/com/orangia/view/responsable/demandes-depenses.fxml"}, {"Corrections", "Demandes de correction.", "/com/orangia/view/responsable/corrections.fxml"}});
-                addNav("History", "Historique des opérations.", "/com/orangia/view/responsable/historique.fxml");
+                addNav("Tableau de bord", "Vue d'ensemble de votre ferme.", "/com/orangia/view/responsable/dashboard.fxml");
+                addNav("Récoltes", "Saisir et suivre les récoltes.", "/com/orangia/view/responsable/recoltes.fxml");
+                addGroup("Expéditions", "Expéditions et suivi des clients de votre ferme.", "/com/orangia/view/responsable/expeditions.fxml", new String[][]{{"Clients", "Consultation des clients.", "/com/orangia/view/responsable/clients.fxml"}});
+                addGroup("Présences & Demandes", "Pointage, demandes de dépenses et corrections.", "/com/orangia/view/responsable/presences.fxml", new String[][]{{"Demandes de dépenses", "Créer et suivre les demandes.", "/com/orangia/view/responsable/demandes-depenses.fxml"}, {"Demandes de correction", "Demander la correction d'une présence.", "/com/orangia/view/responsable/corrections.fxml"}});
+                addNav("Historique", "Historique des opérations de votre ferme.", "/com/orangia/view/responsable/historique.fxml");
             }
             case RH -> {
-                addNav("RH Dashboard", "Vue générale des ressources humaines.", "/com/orangia/view/rh/dashboard.fxml");
-                addGroup("Personnel", "Ouvriers, affectations et tarifs.", "/com/orangia/view/rh/ouvriers.fxml", new String[][]{{"Workers", "Gestion des ouvriers.", "/com/orangia/view/rh/ouvriers.fxml"}, {"Assignments", "Affectations.", "/com/orangia/view/rh/affectations.fxml"}, {"Rates", "Tarifs ouvriers.", "/com/orangia/view/rh/tarifs.fxml"}});
-                addGroup("Attendance and Salaries", "Présences, salaires et corrections.", "/com/orangia/view/rh/presences.fxml", new String[][]{{"Attendance", "Validation des fiches.", "/com/orangia/view/rh/presences.fxml"}, {"Salaries", "Calcul et suivi des salaires.", "/com/orangia/view/rh/salaires.fxml"}, {"Salary Payments", "Paiements des salaires.", "/com/orangia/view/rh/paiements-salaires.fxml"}, {"Corrections", "Demandes de correction.", "/com/orangia/view/rh/corrections.fxml"}});
-                addNav("RH Reports", "Rapports de salaires.", "/com/orangia/view/rh/rapports-rh.fxml");
+                addNav("Tableau de bord RH", "Vue générale des ressources humaines.", "/com/orangia/view/rh/dashboard.fxml");
+                addGroup("Gestion du personnel", "Ouvriers, affectations et tarifs.", "/com/orangia/view/rh/ouvriers.fxml", new String[][]{{"Ouvriers", "Annuaire et gestion du personnel.", "/com/orangia/view/rh/ouvriers.fxml"}, {"Affectations", "Affectation et transfert entre fermes.", "/com/orangia/view/rh/affectations.fxml"}, {"Tarifs", "Modes et historiques de rémunération.", "/com/orangia/view/rh/tarifs.fxml"}});
+                addGroup("Pointage & salaires", "Validation des présences, salaires et paiements.", "/com/orangia/view/rh/presences.fxml", new String[][]{{"Pointage et validation des présences", "Consulter et traiter les feuilles transmises.", "/com/orangia/view/rh/presences.fxml"}, {"Salaires", "Calcul et suivi des salaires.", "/com/orangia/view/rh/salaires.fxml"}, {"Paiements des salaires", "Enregistrer et consulter les paiements.", "/com/orangia/view/rh/paiements-salaires.fxml"}, {"Corrections de présence", "Traiter les demandes de correction.", "/com/orangia/view/rh/corrections.fxml"}});
+                addNav("Générer des rapports", "Rapports de salaires.", "/com/orangia/view/rh/rapports-rh.fxml");
             }
         }
     }
@@ -668,6 +669,20 @@ public class MainLayoutController implements AutoCloseable {
         return u;
     }
 
+
+    private void appliquerThemeRole() {
+        if (sidebar == null || sidebar.getParent() == null) return;
+        javafx.scene.Parent root = sidebar.getParent();
+        root.getStyleClass().removeAll("workspace-admin", "workspace-rh", "workspace-comptable", "workspace-responsable");
+        if (role == null) return;
+        switch (role) {
+            case ADMINISTRATEUR -> root.getStyleClass().add("workspace-admin");
+            case RH -> root.getStyleClass().add("workspace-rh");
+            case COMPTABLE -> root.getStyleClass().add("workspace-comptable");
+            case RESPONSABLE -> root.getStyleClass().add("workspace-responsable");
+            default -> { }
+        }
+    }
     private void afficherUtilisateur(UserSession session) {
         if (session == null) return;
         if (utilisateurLabel != null) utilisateurLabel.setText(nomComplet(session));

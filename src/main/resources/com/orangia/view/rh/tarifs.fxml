@@ -5,7 +5,7 @@
   <Label text="Tarifs" styleClass="titre"/>
   <FlowPane hgap="10" vgap="10">
     <TextField fx:id="ouvrier" promptText="ID ouvrier"/>
-    <TextField fx:id="mode" promptText="HORAIRE/JOURNALIER/MENSUEL"/>
+    <VBox spacing="4"><Label text="Mode de rémunération"/><ComboBox fx:id="mode" promptText="Sélectionner un mode" prefWidth="190"/></VBox>
     <TextField fx:id="montant" promptText="Montant"/>
     <DatePicker fx:id="date" promptText="Date début"/>
   </FlowPane>

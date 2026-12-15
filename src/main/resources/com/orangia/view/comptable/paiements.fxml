@@ -67,9 +67,10 @@
                                         GridPane.rowIndex="3" GridPane.columnIndex="0"/>
 
                             <Label text="Mode de paiement" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                            <TextField fx:id="txtModePaiement"
-                                       promptText="Espèces, virement, chèque..."
-                                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <ComboBox fx:id="txtModePaiement"
+                                      promptText="Sélectionner un mode"
+                                      maxWidth="Infinity"
+                                      GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
                             <Label text="Référence" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                             <TextField fx:id="txtReference"
