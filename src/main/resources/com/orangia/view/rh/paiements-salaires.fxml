@@ -7,7 +7,7 @@
     <TextField fx:id="salaire" promptText="ID salaire"/>
     <TextField fx:id="montant" promptText="Montant"/>
     <DatePicker fx:id="date" promptText="Date"/>
-    <TextField fx:id="mode" promptText="Mode"/>
+    <VBox spacing="4"><Label text="Mode de paiement"/><ComboBox fx:id="mode" promptText="Sélectionner un mode" prefWidth="190"/></VBox>
     <TextField fx:id="reference" promptText="Référence"/>
     <TextField fx:id="observation" promptText="Observation"/>
   </FlowPane>

@@ -9,8 +9,8 @@
     <TextField fx:id="prenom" promptText="Prénom"/>
     <TextField fx:id="cin" promptText="CIN"/>
     <TextField fx:id="poste" promptText="Poste"/>
-    <TextField fx:id="contrat" promptText="Contrat"/>
-    <TextField fx:id="categorie" promptText="Catégorie"/>
+    <VBox spacing="4"><Label text="Type de contrat"/><ComboBox fx:id="contrat" promptText="Sélectionner un contrat" prefWidth="190"/></VBox>
+    <VBox spacing="4"><Label text="Catégorie de l'ouvrier"/><ComboBox fx:id="categorie" promptText="Sélectionner une catégorie" prefWidth="190"/></VBox>
     <TextField fx:id="telephone" promptText="Téléphone"/>
     <DatePicker fx:id="embauche" promptText="Embauche"/>
     <TextField fx:id="recherche" promptText="Rechercher"/>
