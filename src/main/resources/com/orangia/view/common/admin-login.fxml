@@ -15,32 +15,24 @@
 <StackPane xmlns="http://javafx.com/javafx/21"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.orangia.controller.auth.AdminLoginController"
-           styleClass="auth-root"
+           styleClass="auth-root, login-bg-root"
            stylesheets="@../../css/login.css">
 
     <ScrollPane fitToWidth="true"
                 hbarPolicy="NEVER"
                 vbarPolicy="AS_NEEDED"
-                maxWidth="540"
+                maxWidth="480"
+                maxHeight="-Infinity"
                 styleClass="auth-scroll">
-        <VBox alignment="TOP_CENTER" spacing="0">
+        <VBox alignment="CENTER" spacing="0">
             <padding>
-                <Insets top="10" right="10" bottom="20" left="10"/>
+                <Insets top="12" right="10" bottom="12" left="10"/>
             </padding>
 
-            <VBox maxWidth="Infinity" spacing="14" styleClass="auth-card auth-card-compact">
+            <VBox maxWidth="Infinity" maxHeight="-Infinity" spacing="16" styleClass="auth-card, auth-card-compact, login-card-clean">
                 <padding>
-                    <Insets top="30" right="34" bottom="28" left="34"/>
+                    <Insets top="34" right="38" bottom="32" left="38"/>
                 </padding>
-
-                <HBox spacing="10" alignment="CENTER_LEFT">
-                    <ImageView fitWidth="40" fitHeight="40" preserveRatio="true" smooth="true">
-                        <image>
-                            <Image url="@../../images/logo/logo.png"/>
-                        </image>
-                    </ImageView>
-                    <Label text="ORANGIA" styleClass="brand-title"/>
-                </HBox>
 
                 <!-- ================= Connexion Administrateur ================= -->
                 <VBox fx:id="loginBox" spacing="14">

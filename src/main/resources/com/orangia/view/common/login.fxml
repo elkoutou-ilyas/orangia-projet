@@ -14,22 +14,14 @@
 <StackPane xmlns="http://javafx.com/javafx/21"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.orangia.controller.auth.LoginController"
-           styleClass="auth-root"
+           styleClass="auth-root, login-bg-root"
            stylesheets="@../../css/login.css">
 
-    <VBox maxWidth="460" spacing="14" styleClass="auth-card auth-card-compact">
+    <VBox maxWidth="460" maxHeight="-Infinity" spacing="18" styleClass="auth-card, auth-card-compact, login-card-clean">
         <padding>
-            <Insets top="34" right="38" bottom="34" left="38"/>
+            <Insets top="38" right="40" bottom="38" left="40"/>
         </padding>
 
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <ImageView fitWidth="40" fitHeight="40" preserveRatio="true" smooth="true">
-                <image>
-                    <Image url="@../../images/logo/logo.png"/>
-                </image>
-            </ImageView>
-            <Label text="ORANGIA" styleClass="brand-title"/>
-        </HBox>
         <Label fx:id="espaceLabel" text="Connexion" styleClass="section-title"/>
         <Label text="Saisissez vos identifiants pour accéder à votre espace."
                styleClass="muted-label" wrapText="true"/>
