@@ -10,15 +10,20 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.collections.FXCollections;
 import javafx.beans.property.SimpleStringProperty;
 
 import java.time.LocalTime;
 import java.util.List;
 
 public class CorrectionResponsableController extends BaseResponsable {
+    private record StatutOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
+
     @FXML private TableView<Presence> presences;
     @FXML private TableView<DemandeCorrection> demandes;
-    @FXML private ComboBox<String> statutDemande;
+    @FXML private ComboBox<StatutOption> statutDemande;
     @FXML private TextField heureArrivee;
     @FXML private TextField heureDepart;
     @FXML private TextField motif;
@@ -35,8 +40,13 @@ public class CorrectionResponsableController extends BaseResponsable {
         addColumn(demandes, "Statut demandé", DemandeCorrection::getStatutPresenceDemande);
         addColumn(demandes, "Motif", DemandeCorrection::getMotif);
         addColumn(demandes, "Statut RH", DemandeCorrection::getStatut);
-        statutDemande.getItems().setAll("PRESENT", "ABSENT", "RETARD", "PARTIEL", "CONGE");
-        statutDemande.getSelectionModel().select("PRESENT");
+        statutDemande.setItems(FXCollections.observableArrayList(
+                new StatutOption("Présent", "PRESENT"),
+                new StatutOption("Absent", "ABSENT"),
+                new StatutOption("En retard", "RETARD"),
+                new StatutOption("Journée partielle", "PARTIEL"),
+                new StatutOption("Congé", "CONGE")));
+        statutDemande.getSelectionModel().selectFirst();
     }
 
     public void init(CorrectionService service, Utilisateur acteur) {
@@ -56,7 +66,9 @@ public class CorrectionResponsableController extends BaseResponsable {
         demande.setDemandePar(acteur.getIdUtilisateur());
         demande.setMotif(valeur(motif));
         demande.setDescription(valeur(description));
-        demande.setStatutPresenceDemande(statutDemande.getValue());
+        StatutOption statut = statutDemande.getValue();
+        if (statut == null) { erreur("Sélectionnez le nouveau statut demandé."); return; }
+        demande.setStatutPresenceDemande(statut.valeurBase());
         try {
             demande.setHeureArriveeDemandee(heure(heureArrivee));
             demande.setHeureDepartDemandee(heure(heureDepart));
