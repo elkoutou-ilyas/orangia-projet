@@ -5,25 +5,25 @@
 
 /* Role-specific workspace backgrounds (subtle, with readability overlay). */
 .app-shell.workspace-admin .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.86), rgba(248, 250, 248, 0.86)), url("../images/backgrounds/admin-bg.png");
+    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/admin-bg.png");
     -fx-background-size: cover, cover;
     -fx-background-position: center center, center center;
     -fx-background-repeat: no-repeat, no-repeat;
 }
 .app-shell.workspace-rh .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.86), rgba(248, 250, 248, 0.86)), url("../images/backgrounds/rh-bg.png");
+    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/rh-bg.png");
     -fx-background-size: cover, cover;
     -fx-background-position: center center, center center;
     -fx-background-repeat: no-repeat, no-repeat;
 }
 .app-shell.workspace-comptable .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.86), rgba(248, 250, 248, 0.86)), url("../images/backgrounds/comptable-bg.png");
+    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/comptable-bg.png");
     -fx-background-size: cover, cover;
     -fx-background-position: center center, center center;
     -fx-background-repeat: no-repeat, no-repeat;
 }
 .app-shell.workspace-responsable .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.86), rgba(248, 250, 248, 0.86)), url("../images/backgrounds/responsable-bg.png");
+    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/responsable-bg.png");
     -fx-background-size: cover, cover;
     -fx-background-position: center center, center center;
     -fx-background-repeat: no-repeat, no-repeat;
@@ -50,7 +50,7 @@
 .app-shell.workspace-responsable .page-root,
 .app-shell.workspace-responsable .page-body,
 .app-shell.workspace-responsable .main-content {
-    -fx-background-color: rgba(248, 250, 248, 0.72);
+    -fx-background-color: rgba(248, 250, 248, 0.56);
 }
 .app-shell.workspace-admin .scroll-pane,
 .app-shell.workspace-admin .scroll-pane > .viewport,

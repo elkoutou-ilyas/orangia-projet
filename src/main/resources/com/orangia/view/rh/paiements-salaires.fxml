@@ -4,17 +4,9 @@
 <VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.PaiementsSalairesController">
   <Label text="Paiements des salaires" styleClass="titre"/>
   <FlowPane hgap="10" vgap="10">
-    <TextField fx:id="salaire" promptText="ID salaire"/>
-    <TextField fx:id="montant" promptText="Montant"/>
+    <ComboBox fx:id="ferme" promptText="Sélectionner une ferme" prefWidth="240"/>
     <DatePicker fx:id="date" promptText="Date"/>
-    <VBox spacing="4"><Label text="Mode de paiement"/><ComboBox fx:id="mode" promptText="Sélectionner un mode" prefWidth="190"/></VBox>
-    <TextField fx:id="reference" promptText="Référence"/>
-    <TextField fx:id="observation" promptText="Observation"/>
   </FlowPane>
-  <HBox spacing="10">
-    <Button text="Payer" onAction="#payer"/>
-    <Button text="Historique" onAction="#historique"/>
-  </HBox>
+  <Button text="Payer tous les ouvriers" onAction="#payerTous"/>
   <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
-  <Label fx:id="reste"/>
 </VBox>

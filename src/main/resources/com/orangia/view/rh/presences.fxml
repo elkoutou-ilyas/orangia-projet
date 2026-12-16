@@ -3,12 +3,15 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.ValidationPresencesController">
   <Label text="Validation des présences" styleClass="titre"/>
-  <FlowPane hgap="10" vgap="10">
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="240"/>
+    <Button text="Filtrer" onAction="#filtrer"/>
     <TextField fx:id="commentaire" promptText="Commentaire RH"/>
-  </FlowPane>
-  <HBox spacing="10">
-    <Button text="Valider" onAction="#valider"/>
-    <Button text="Retourner" onAction="#retourner"/>
+  </HBox>
+  <HBox spacing="10" alignment="CENTER_LEFT">
+    <Button text="Voir présence photo" onAction="#voirPhoto" fx:id="voirPhotoButton" disable="true"/>
+    <Button text="Valider" onAction="#valider" fx:id="validerButton" disable="true"/>
+    <Button text="Retourner" onAction="#retourner" fx:id="retournerButton" disable="true"/>
   </HBox>
   <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
   <ListView fx:id="lignes" prefHeight="180"/>

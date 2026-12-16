@@ -21,6 +21,8 @@
     </TableView>
     <HBox spacing="10" alignment="CENTER_RIGHT">
         <Button fx:id="enregistrerButton" text="Enregistrer la fiche" onAction="#enregistrer"/>
+        <Button fx:id="importerPresenceButton" text="Importer présence" onAction="#importerPresence" styleClass="secondaire"/>
         <Button fx:id="transmettreButton" text="Transmettre au RH" onAction="#transmettre" styleClass="primaire"/>
     </HBox>
+    <Label fx:id="importEtat" text="" styleClass="sous-titre" wrapText="true"/>
 </VBox>

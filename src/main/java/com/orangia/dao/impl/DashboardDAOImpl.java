@@ -22,7 +22,21 @@ public class DashboardDAOImpl extends BaseDAO implements DashboardDAO {
 
     @Override
     public Map<String, Object> findAdminDashboard() {
-        return findOne("V_DASHBOARD_ADMIN");
+        Map<String, Object> result = findOne("V_DASHBOARD_ADMIN");
+        String sql = "SELECT (SELECT COUNT(*) FROM UTILISATEUR) AS total_utilisateurs, "
+                + "(SELECT COUNT(*) FROM UTILISATEUR WHERE statut <> 'ACTIF') AS utilisateurs_inactifs, "
+                + "(SELECT COUNT(*) FROM PARCELLE) AS total_parcelles";
+        try (Connection connection = getConnection(); Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            if (rs.next()) {
+                result.put("total_utilisateurs", rs.getLong("total_utilisateurs"));
+                result.put("utilisateurs_inactifs", rs.getLong("utilisateurs_inactifs"));
+                result.put("total_parcelles", rs.getLong("total_parcelles"));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new DatabaseException("Erreur lecture des totaux administrateur.", e);
+        }
     }
 
     @Override
