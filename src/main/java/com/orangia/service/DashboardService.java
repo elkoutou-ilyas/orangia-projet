@@ -1,10 +1,14 @@
 package com.orangia.service;
 
 import com.orangia.dao.impl.DashboardDAOImpl;
+import com.orangia.dao.impl.DashboardAnalyticsDAOImpl;
 import com.orangia.dao.interfaces.DashboardDAO;
+import com.orangia.dao.interfaces.DashboardAnalyticsDAO;
 import com.orangia.exception.AuthorizationException;
 import com.orangia.model.Role;
 import com.orangia.model.Utilisateur;
+import com.orangia.model.DashboardChartData;
+import com.orangia.model.RHDashboardDetails;
 
 import java.util.Map;
 import java.util.Objects;
@@ -12,13 +16,19 @@ import java.util.Objects;
 /** Orchestration des KPI des vues dashboard (propriétaire : Membre 6). */
 public class DashboardService {
     private final DashboardDAO dashboardDAO;
+    private final DashboardAnalyticsDAO analyticsDAO;
 
     public DashboardService() {
-        this(new DashboardDAOImpl());
+        this(new DashboardDAOImpl(), new DashboardAnalyticsDAOImpl());
     }
 
     public DashboardService(DashboardDAO dashboardDAO) {
+        this(dashboardDAO, new DashboardAnalyticsDAOImpl());
+    }
+
+    public DashboardService(DashboardDAO dashboardDAO, DashboardAnalyticsDAO analyticsDAO) {
         this.dashboardDAO = Objects.requireNonNull(dashboardDAO, "dashboardDAO obligatoire");
+        this.analyticsDAO = Objects.requireNonNull(analyticsDAO, "DashboardAnalyticsDAO obligatoire");
     }
 
     public Map<String, Object> obtenirDashboardComptable(Utilisateur acteur) {
@@ -34,6 +44,27 @@ public class DashboardService {
     public Map<String, Object> obtenirDashboardRH(Utilisateur acteur) {
         exigerRole(acteur, Role.RH);
         return dashboardDAO.findRhDashboard();
+    }
+
+    public DashboardChartData obtenirGraphiques(Utilisateur acteur) {
+        if (acteur == null || acteur.getRole() == null) {
+            throw new AuthorizationException("Session requise pour consulter les graphiques.");
+        }
+        return switch (acteur.getRole()) {
+            case ADMINISTRATEUR -> { exigerRole(acteur, Role.ADMINISTRATEUR); yield analyticsDAO.findAdminHistory(); }
+            case RESPONSABLE -> {
+                exigerRole(acteur, Role.RESPONSABLE);
+                if (acteur.getIdFerme() == null) throw new AuthorizationException("Aucune ferme associée au responsable.");
+                yield analyticsDAO.findResponsableHistory(acteur.getIdFerme());
+            }
+            case RH -> { exigerRole(acteur, Role.RH); yield analyticsDAO.findRhHistory(); }
+            case COMPTABLE -> { exigerRole(acteur, Role.COMPTABLE); yield analyticsDAO.findComptableHistory(); }
+        };
+    }
+
+    public RHDashboardDetails obtenirDetailsDashboardRH(Utilisateur acteur) {
+        exigerRole(acteur, Role.RH);
+        return analyticsDAO.findRhDashboardDetails();
     }
 
     private void exigerRole(Utilisateur u, Role role) {

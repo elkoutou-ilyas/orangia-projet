@@ -76,6 +76,12 @@ public class AffectationService {
         return affectationDAO.save(nouvelleAffectation);
     }
 
+    public Optional<AffectationOuvrier> consulterAffectationActive(Long idOuvrier, LocalDate date, Role role) {
+        requireRHOrAdmin(role);
+        Objects.requireNonNull(idOuvrier, "L'identifiant de l'ouvrier est obligatoire.");
+        Objects.requireNonNull(date, "La date de consultation est obligatoire.");
+        return affectationDAO.findActiveByOuvrierAndDate(idOuvrier, date);
+    }
     public List<AffectationOuvrier> consulterHistoriqueOuvrier(Long idOuvrier, Role role) {
         requireRHOrAdmin(role);
         Objects.requireNonNull(idOuvrier, "L'identifiant de l'ouvrier est obligatoire.");

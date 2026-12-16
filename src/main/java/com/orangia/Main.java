@@ -26,6 +26,7 @@ import com.orangia.dao.interfaces.TentativeConnexionDAO;
 import com.orangia.dao.interfaces.UtilisateurDAO;
 import com.orangia.database.DatabaseConfig;
 import com.orangia.database.DatabaseConnection;
+import com.orangia.database.DemoDatabaseRuntime;
 import com.orangia.database.TransactionManager;
 import com.orangia.model.Role;
 import com.orangia.security.AdminCodeHasher;
@@ -62,6 +63,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class Main extends Application {
+    private static RuntimeException databaseStartupFailure;
     private Stage stage;
 
     private final SessionManager sessionManager = new SessionManager();
@@ -197,12 +199,23 @@ public class Main extends Application {
             fermerConnexionAdmin(connexionAdmin);
             connexionAdmin = null;
         }
+        DemoDatabaseRuntime.stop();
         if (interrupted) Thread.currentThread().interrupt();
     }
 
     @Override
     public void start(Stage stage) throws Exception {
         this.stage = stage;
+        if (databaseStartupFailure != null) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.ERROR);
+            alert.setTitle("Base de démonstration indisponible");
+            alert.setHeaderText("Orangia n'a pas pu initialiser sa base PostgreSQL locale.");
+            alert.setContentText(databaseStartupFailure.getMessage());
+            alert.showAndWait();
+            javafx.application.Platform.exit();
+            return;
+        }
         stage.setMinWidth(1100);
         stage.setMinHeight(700);
         configurerIcone(stage);
@@ -425,12 +438,35 @@ public class Main extends Application {
      * a la scene principale afin d'assurer une coherence visuelle sur tous les ecrans.
      */
     private void configurerIcone(Stage stage) {
-        try (var iconStream = getClass().getResourceAsStream("/com/orangia/images/icons/icon.png")) {
-            if (iconStream != null) {
-                stage.getIcons().add(new Image(iconStream));
+        // Charger plusieurs tailles pour que Windows choisisse la plus nette (barre de titre + barre des taches).
+        String[] icones = {
+                "/com/orangia/images/icons/icon-16.png",
+                "/com/orangia/images/icons/icon-32.png",
+                "/com/orangia/images/icons/icon-48.png",
+                "/com/orangia/images/icons/icon-64.png",
+                "/com/orangia/images/icons/icon-128.png",
+                "/com/orangia/images/icons/icon-256.png",
+                "/com/orangia/images/icons/icon-512.png"
+        };
+        boolean auMoinsUne = false;
+        for (String chemin : icones) {
+            try (var flux = getClass().getResourceAsStream(chemin)) {
+                if (flux != null) {
+                    stage.getIcons().add(new Image(flux));
+                    auMoinsUne = true;
+                }
+            } catch (Exception ignored) {
+                // Une taille manquante ne doit pas bloquer le chargement des autres.
             }
-        } catch (Exception ignored) {
-            // L'icone est optionnelle : l'application reste fonctionnelle sans.
+        }
+        if (!auMoinsUne) {
+            try (var flux = getClass().getResourceAsStream("/com/orangia/images/icons/icon.png")) {
+                if (flux != null) {
+                    stage.getIcons().add(new Image(flux));
+                }
+            } catch (Exception ignored) {
+                // L'icone est optionnelle : l'application reste fonctionnelle sans.
+            }
         }
     }
 
@@ -518,6 +554,12 @@ public class Main extends Application {
     }
 
     public static void main(String[] args) {
+        try {
+            DemoDatabaseRuntime.startIfBundled();
+        } catch (RuntimeException e) {
+            databaseStartupFailure = e;
+            System.err.println("Démarrage de la base de démonstration impossible: " + e.getMessage());
+        }
         launch(args);
     }
 }

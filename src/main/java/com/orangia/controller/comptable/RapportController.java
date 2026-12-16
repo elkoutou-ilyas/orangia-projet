@@ -26,6 +26,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class RapportController implements TaskScopedController {
+    private record TypeRapportOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
+    private record CategorieOption(String libelle, String valeurBase) {
+        @Override public String toString() { return libelle; }
+    }
 
     // ========== SERVICE ==========
 
@@ -80,10 +86,10 @@ public class RapportController implements TaskScopedController {
     @FXML
     private Label messageLabel;
 
-    @FXML private ComboBox<String> typeRapport;
+    @FXML private ComboBox<TypeRapportOption> typeRapport;
     @FXML private TextField fermeFilter;
     @FXML private TextField clientFilter;
-    @FXML private TextField categorieFilter;
+    @FXML private ComboBox<CategorieOption> categorieFilter;
     @FXML private TextField statutFilter;
     @FXML private TableView<ObservableList<String>> detailTable;
 
@@ -112,8 +118,24 @@ public class RapportController implements TaskScopedController {
 
         if (typeRapport != null) {
             typeRapport.setItems(FXCollections.observableArrayList(
-                    "GLOBAL", "VENTES", "PAIEMENTS", "DEPENSES", "DEMANDES", "STOCK_RECOLTES"));
+                    new TypeRapportOption("Rapport global", "GLOBAL"),
+                    new TypeRapportOption("Ventes", "VENTES"),
+                    new TypeRapportOption("Paiements", "PAIEMENTS"),
+                    new TypeRapportOption("Dépenses", "DEPENSES"),
+                    new TypeRapportOption("Demandes de dépenses", "DEMANDES"),
+                    new TypeRapportOption("Récoltes et stock", "STOCK_RECOLTES")));
             typeRapport.getSelectionModel().selectFirst();
+        }
+        if (categorieFilter != null) {
+            categorieFilter.setItems(FXCollections.observableArrayList(
+                    new CategorieOption("Main-d'œuvre", "MAIN_OEUVRE"),
+                    new CategorieOption("Matériel et équipements", "MATERIEL"),
+                    new CategorieOption("Carburant et transport", "CARBURANT"),
+                    new CategorieOption("Entretien et réparation", "ENTRETIEN"),
+                    new CategorieOption("Irrigation et eau", "IRRIGATION"),
+                    new CategorieOption("Engrais", "ENGRAIS"),
+                    new CategorieOption("Électricité", "ELECTRICITE"),
+                    new CategorieOption("Autres", "AUTRES")));
         }
 
         viderResultats();
@@ -153,11 +175,14 @@ public class RapportController implements TaskScopedController {
             }
 
             Utilisateur demandeur = utilisateurConnecte;
+            TypeRapportOption selectionRapport = typeRapport == null ? null : typeRapport.getValue();
             RapportService.TypeRapport type = RapportService.TypeRapport.valueOf(
-                    typeRapport == null || typeRapport.getValue() == null ? "GLOBAL" : typeRapport.getValue());
+                    selectionRapport == null ? "GLOBAL" : selectionRapport.valeurBase());
             RapportService.FiltresRapport filtres = new RapportService.FiltresRapport(
                     lireIdentifiant(fermeFilter, "ferme"), lireIdentifiant(clientFilter, "client"),
-                    valeur(categorieFilter), valeur(statutFilter));
+                    categorieFilter == null || categorieFilter.getValue() == null
+                            ? null : categorieFilter.getValue().valeurBase(),
+                    valeur(statutFilter));
             taskRunner.submit(() -> new RapportsGeneres(
                     rapportService.genererRapportActivite(debut, fin, demandeur),
                     rapportService.genererRapportDetail(debut, fin, type, filtres, demandeur)), rapports -> {

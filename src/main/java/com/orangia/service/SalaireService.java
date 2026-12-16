@@ -170,9 +170,15 @@ public class SalaireService {
                 tarifsMensuels.put(mois, tarifMois);
                 enregistrerTarifUtilise(tarifsUtilises, tarifMois);
             }
-            // Le contrat définit un montant mensuel fixe : un mois partiellement sélectionné
-            // reste payé au montant contractuel, sans prorata automatique.
-            montantBase = tarifsMensuels.values().stream().map(TarifOuvrier::getMontant)
+            YearMonth moisDebut = YearMonth.from(dateDebut);
+            boolean premiereQuinzaine = dateDebut.equals(moisDebut.atDay(1))
+                    && dateFin.equals(moisDebut.atDay(15));
+            boolean deuxiemeQuinzaine = dateDebut.equals(moisDebut.atDay(16))
+                    && dateFin.equals(moisDebut.atEndOfMonth());
+            boolean quinzaine = premiereQuinzaine || deuxiemeQuinzaine;
+            BigDecimal coefficient = quinzaine ? new BigDecimal("0.5") : BigDecimal.ONE;
+            montantBase = tarifsMensuels.values().stream()
+                    .map(t -> t.getMontant().multiply(coefficient))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 
@@ -298,6 +304,30 @@ public class SalaireService {
 
     public List<Salaire> listerParOuvrier(Long idOuvrier) {
         return salaireDAO.findByOuvrierId(idOuvrier);
+    }
+
+    public List<Salaire> listerParFerme(Long idFerme) {
+        return salaireDAO.findByFermeId(idFerme);
+    }
+
+    public BigDecimal heuresValideesPeriode(Long idOuvrier, LocalDate dateDebut, LocalDate dateFin) {
+        validator.validateCalculationInput(idOuvrier, dateDebut, dateFin);
+        return presenceDAO.findValidatedByOuvrierId(idOuvrier).stream()
+                .filter(p -> p.getDatePresence() != null && !p.getDatePresence().isBefore(dateDebut)
+                        && !p.getDatePresence().isAfter(dateFin))
+                .filter(p -> List.of("PRESENT", "RETARD", "PARTIEL").contains(
+                        p.getStatutPresence() == null ? "" : p.getStatutPresence().trim().toUpperCase()))
+                .map(p -> {
+                    boolean partiel = "PARTIEL".equalsIgnoreCase(p.getStatutPresence());
+                    LocalTime debut = partiel ? p.getHeureArrivee()
+                            : p.getHeureArrivee() != null ? p.getHeureArrivee() : p.getHeureDebutAppliquee();
+                    LocalTime fin = partiel ? p.getHeureDepart()
+                            : p.getHeureDepart() != null ? p.getHeureDepart() : p.getHeureFinAppliquee();
+                    if (debut == null || fin == null || !fin.isAfter(debut)) return BigDecimal.ZERO;
+                    return BigDecimal.valueOf(Duration.between(debut, fin).toMinutes())
+                            .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /**

@@ -3,8 +3,8 @@ package com.orangia.service;
 import com.orangia.dao.interfaces.PaiementSalaireDAO;
 import com.orangia.dao.interfaces.SalaireDAO;
 import com.orangia.model.PaiementSalaire;
-import com.orangia.model.Role;
 import com.orangia.model.Salaire;
+import com.orangia.model.Role;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -86,6 +86,12 @@ public class PaiementService {
         requireRHOrAdmin(role);
         Objects.requireNonNull(idSalaire, "L'identifiant du salaire est obligatoire.");
         return paiementSalaireDAO.findBySalaireId(idSalaire);
+    }
+
+    public List<Salaire> listerSalairesParFerme(Long idFerme, Role role) {
+        requireRHOrAdmin(role);
+        Objects.requireNonNull(idFerme, "L'identifiant de la ferme est obligatoire.");
+        return salaireDAO.findByFermeId(idFerme);
     }
 
     private void requireRH(Role role) {

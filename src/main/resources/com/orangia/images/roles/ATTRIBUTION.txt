@@ -1,0 +1,2 @@
+The four role illustrations in this directory were supplied by the ORANGIA project
+owner for the workspace-selection interface. They replace the temporary web icons.

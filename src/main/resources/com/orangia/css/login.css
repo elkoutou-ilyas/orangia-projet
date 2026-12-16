@@ -1,20 +1,125 @@
-/* ORANGIA login and workspace-selection entry point. */
+/* ==========================================================================
+   ORANGIA — Login Screens (Admin, Responsable, RH, Comptable)
+   Fichier : src/main/resources/com/orangia/css/login.css
+   Arrière-plan : ../images/backgrounds/welcome-bg.jpeg
+   ========================================================================== */
+
 @import "auth.css";
 
-.auth-root, .login-root {
-    -fx-background-color: -orn-bg;
-    -fx-background-image: none;
+.auth-root,
+.login-root,
+.login-bg-root {
+    -fx-background-color: #F8FAFC;
+    -fx-background-image: url("../images/backgrounds/welcome-bg.jpeg");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
+    -fx-padding: 32;
 }
-.auth-card {
-    -fx-background-color: -orn-surface;
-    -fx-background-radius: 14;
-    -fx-border-color: -orn-line;
-    -fx-border-radius: 14;
-    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.08), 18, 0, 0, 4);
+
+.auth-card,
+.login-card-clean {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 16;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 28, 0, 0, 8);
 }
-.login-brand-logo, .splash-logo { -fx-image: url("../images/logo/logo.png"); }
+
+.login-card-clean .section-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.login-card-clean .muted-label {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #64748B;
+}
+
+.login-card-clean .field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E293B;
+}
+
+.login-card-clean .text-field,
+.login-card-clean .password-field {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14 10 14;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.login-card-clean .text-field:focused,
+.login-card-clean .password-field:focused {
+    -fx-border-color: #F97316;
+    -fx-border-width: 1.8;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.18), 8, 0, 0, 0);
+}
+
+.login-card-clean .primary-button {
+    -fx-background-color: linear-gradient(to bottom, #FB923C, #F97316);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 11 22 11 22;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.28), 12, 0, 0, 4);
+}
+
+.login-card-clean .primary-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #F97316, #EA580C);
+}
+
+.login-card-clean .secondary-button {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+}
+
+.login-card-clean .secondary-button:hover {
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: #94A3B8;
+}
+
+.login-card-clean .link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #EA580C;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.login-card-clean .link-button:hover {
+    -fx-underline: true;
+}
+
+.login-brand-logo,
+.splash-logo {
+    -fx-image: url("../images/logo/logo.png");
+}
+
 .brand-mark {
     -fx-background-image: url("../images/icons/icon.png");
-    -fx-background-size: contain; -fx-background-position: center; -fx-background-repeat: no-repeat;
-    -fx-min-width: 36; -fx-min-height: 36;
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
 }

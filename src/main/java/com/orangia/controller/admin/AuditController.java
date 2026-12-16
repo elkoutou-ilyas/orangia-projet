@@ -4,6 +4,8 @@ import com.orangia.exception.BusinessException;
 import com.orangia.model.JournalAction;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.AuditService;
+import com.orangia.service.UtilisateurService;
+import com.orangia.service.UtilisateurService.ProfilUtilisateur;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -16,7 +18,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.ComboBox;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -35,32 +37,21 @@ import java.util.function.Function;
  */
 public class AuditController implements TaskScopedController {
 
+    private record UtilisateurOption(Long id, String libelle) {
+        @Override public String toString() { return libelle; }
+    }
+
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML
-    private TextField idUtilisateurField;
-
-    @FXML
-    private TextField moduleField;
-
-    @FXML
-    private TextField typeOperationField;
-
-    @FXML
-    private TextField idOperationField;
-
-    @FXML
-    private TextField idFermeField;
+    private ComboBox<UtilisateurOption> utilisateurCombo;
 
     @FXML
     private DatePicker debutPicker;
 
     @FXML
     private DatePicker finPicker;
-
-    @FXML
-    private TextField limiteField;
 
     @FXML
     private TableView<JournalAction> historiqueTable;
@@ -102,6 +93,7 @@ public class AuditController implements TaskScopedController {
     private Button reinitialiserButton;
 
     private AuditService auditService;
+    private UtilisateurService utilisateurService;
     private DatabaseTaskRunner taskRunner;
     private final ObservableList<JournalAction> entrees = FXCollections.observableArrayList();
 
@@ -118,9 +110,6 @@ public class AuditController implements TaskScopedController {
         if (historiqueTable != null) {
             historiqueTable.setItems(entrees);
         }
-        if (limiteField != null && (limiteField.getText() == null || limiteField.getText().isBlank())) {
-            limiteField.setText(String.valueOf(AuditService.DEFAULT_LIMIT));
-        }
         afficherMessage(null, false);
     }
 
@@ -128,6 +117,20 @@ public class AuditController implements TaskScopedController {
 
     public void setAuditService(AuditService auditService) {
         this.auditService = Objects.requireNonNull(auditService, "AuditService obligatoire.");
+    }
+
+    public void setUtilisateurService(UtilisateurService utilisateurService) {
+        this.utilisateurService = Objects.requireNonNull(utilisateurService, "UtilisateurService obligatoire.");
+        if (taskRunner == null) {
+            afficherMessage("Chargement des utilisateurs impossible : tâches de base de données indisponibles.", true);
+            return;
+        }
+        taskRunner.submit(utilisateurService::listerUtilisateurs, profils -> {
+            if (utilisateurCombo == null) return;
+            List<UtilisateurOption> options = profils.stream().map(AuditController::optionUtilisateur).toList();
+            utilisateurCombo.getItems().setAll(options);
+        }, erreur -> afficherMessage("Chargement des utilisateurs impossible : "
+                + messageErreur(erreur), true));
     }
 
     /**
@@ -139,22 +142,8 @@ public class AuditController implements TaskScopedController {
             return;
         }
 
-        final Long idUtilisateur;
-        final Long idOperation;
-        final Long idFerme;
-        final int limite;
-        try {
-            idUtilisateur = lireLong(idUtilisateurField, "identifiant utilisateur");
-            idOperation = lireLong(idOperationField, "identifiant d'opération");
-            idFerme = lireLong(idFermeField, "identifiant de ferme");
-            limite = lireLimite();
-        } catch (BusinessException e) {
-            afficherMessage(e.getMessage(), true);
-            return;
-        }
-
-        final String module = valeur(moduleField);
-        final String typeOperation = valeur(typeOperationField);
+        UtilisateurOption selection = utilisateurCombo == null ? null : utilisateurCombo.getValue();
+        final Long idUtilisateur = selection == null ? null : selection.id();
         final OffsetDateTime debut = debutPeriode(debutPicker == null ? null : debutPicker.getValue());
         final OffsetDateTime fin = finPeriode(finPicker == null ? null : finPicker.getValue());
 
@@ -172,8 +161,7 @@ public class AuditController implements TaskScopedController {
             @Override
             protected List<JournalAction> call() {
                 return auditService.rechercher(
-                        idUtilisateur, module, typeOperation, idOperation, idFerme,
-                        debut, fin, limite);
+                        idUtilisateur, null, null, null, null, debut, fin, AuditService.DEFAULT_LIMIT);
             }
         };
 
@@ -206,31 +194,24 @@ public class AuditController implements TaskScopedController {
 
     @FXML
     private void handleReinitialiser() {
-        if (idUtilisateurField != null) {
-            idUtilisateurField.clear();
-        }
-        if (moduleField != null) {
-            moduleField.clear();
-        }
-        if (typeOperationField != null) {
-            typeOperationField.clear();
-        }
-        if (idOperationField != null) {
-            idOperationField.clear();
-        }
-        if (idFermeField != null) {
-            idFermeField.clear();
-        }
+        if (utilisateurCombo != null) utilisateurCombo.getSelectionModel().clearSelection();
         if (debutPicker != null) {
             debutPicker.setValue(null);
         }
         if (finPicker != null) {
             finPicker.setValue(null);
         }
-        if (limiteField != null) {
-            limiteField.setText(String.valueOf(AuditService.DEFAULT_LIMIT));
-        }
         rechercher();
+    }
+
+    private static UtilisateurOption optionUtilisateur(ProfilUtilisateur profil) {
+        String nom = ((profil.prenom() == null ? "" : profil.prenom().trim()) + " "
+                + (profil.nom() == null ? "" : profil.nom().trim())).trim();
+        String identifiant = Objects.toString(profil.identifiant(), "");
+        String role = profil.role() == null ? "" : profil.role().name();
+        String libelle = nom.isEmpty() ? identifiant : nom + " — " + identifiant;
+        if (!role.isBlank()) libelle += " · " + role;
+        return new UtilisateurOption(profil.idUtilisateur(), libelle);
     }
 
     private void configurerColonnes() {
@@ -297,47 +278,6 @@ public class AuditController implements TaskScopedController {
         return date == null
                 ? null
                 : date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
-    }
-
-    private static Long lireLong(TextField champ, String libelle) {
-        String valeur = valeur(champ);
-        if (valeur == null || valeur.isBlank()) {
-            return null;
-        }
-        try {
-            long resultat = Long.parseLong(valeur.trim());
-            if (resultat <= 0) {
-                throw new NumberFormatException("Valeur non positive");
-            }
-            return resultat;
-        } catch (NumberFormatException e) {
-            throw new BusinessException(
-                    "Le champ « " + libelle + " » doit être un nombre entier positif.");
-        }
-    }
-
-    private int lireLimite(TextField champ) {
-        String valeur = valeur(champ);
-        if (valeur == null || valeur.isBlank()) {
-            return AuditService.DEFAULT_LIMIT;
-        }
-        try {
-            int resultat = Integer.parseInt(valeur.trim());
-            if (resultat <= 0) {
-                throw new NumberFormatException("Valeur non positive");
-            }
-            return resultat;
-        } catch (NumberFormatException e) {
-            throw new BusinessException("La limite doit être un nombre entier strictement positif.");
-        }
-    }
-
-    private int lireLimite() {
-        return lireLimite(limiteField);
-    }
-
-    private static String valeur(TextField champ) {
-        return champ == null ? null : champ.getText();
     }
 
     private static String texte(String valeur) {

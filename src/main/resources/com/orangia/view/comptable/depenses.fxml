@@ -57,8 +57,9 @@
                                        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
 
                             <Label text="Catégorie *" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                            <TextField fx:id="txtCategorie" promptText="Transport, matériel..."
-                                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <ComboBox fx:id="txtCategorie" promptText="Sélectionner une catégorie"
+                                      maxWidth="Infinity"
+                                      GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
                             <Label text="Description" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                             <TextField fx:id="txtDescription" promptText="Description de la dépense"
@@ -73,8 +74,9 @@
                                        GridPane.rowIndex="7" GridPane.columnIndex="0"/>
 
                             <Label text="Mode de paiement *" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-                            <TextField fx:id="txtModePaiement" promptText="Espèces, virement..."
-                                       GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                            <ComboBox fx:id="txtModePaiement" promptText="Sélectionner un mode"
+                                      maxWidth="Infinity"
+                                      GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
                             <Label text="Date de dépense" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
                             <DatePicker fx:id="dateDepense" maxWidth="Infinity"

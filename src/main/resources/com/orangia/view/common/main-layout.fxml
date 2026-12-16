@@ -23,10 +23,10 @@
                 <Insets top="22" right="16" bottom="22" left="16"/>
             </padding>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <ImageView fitWidth="34" fitHeight="34" preserveRatio="true" smooth="true">
+            <HBox spacing="14" alignment="CENTER_LEFT">
+                <ImageView fitHeight="48" preserveRatio="true" smooth="true" cache="true">
                     <image>
-                        <Image url="@../../images/logo/logo.png"/>
+                        <Image url="@../../images/logo/logo-128.png" requestedWidth="96" requestedHeight="96" preserveRatio="true" smooth="true"/>
                     </image>
                 </ImageView>
                 <VBox spacing="2">

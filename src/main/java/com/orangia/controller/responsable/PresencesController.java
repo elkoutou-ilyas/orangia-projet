@@ -5,6 +5,7 @@ import com.orangia.model.Ouvrier;
 import com.orangia.model.Presence;
 import com.orangia.model.Utilisateur;
 import com.orangia.service.FichePresenceService;
+import com.orangia.service.DocumentService;
 import com.orangia.service.OuvrierService;
 import com.orangia.service.PresenceService;
 import javafx.beans.property.BooleanProperty;
@@ -18,7 +19,10 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
 
+import java.io.File;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -31,10 +35,13 @@ public class PresencesController extends BaseResponsable {
     @FXML private Label etat;
     @FXML private Button enregistrerButton;
     @FXML private Button transmettreButton;
+    @FXML private Button importerPresenceButton;
+    @FXML private Label importEtat;
 
     private FichePresenceService fiches;
     private PresenceService presences;
     private OuvrierService ouvriers;
+    private DocumentService documents;
     private FichePresence fiche;
     private boolean ficheEnregistree;
 
@@ -51,13 +58,15 @@ public class PresencesController extends BaseResponsable {
         table.setEditable(true);
         enregistrerButton.setDisable(true);
         transmettreButton.setDisable(true);
+        importerPresenceButton.setDisable(true);
     }
 
     public void init(FichePresenceService fiches, PresenceService presences, OuvrierService ouvriers,
-                     Utilisateur acteur) {
+                     DocumentService documents, Utilisateur acteur) {
         this.fiches = Objects.requireNonNull(fiches);
         this.presences = Objects.requireNonNull(presences);
         this.ouvriers = Objects.requireNonNull(ouvriers);
+        this.documents = Objects.requireNonNull(documents);
         this.acteur = acteur;
     }
 
@@ -97,6 +106,36 @@ public class PresencesController extends BaseResponsable {
         });
     }
 
+    @FXML private void importerPresence() {
+        if (fiche == null || !estModifiable(fiche)) {
+            erreur("Préparez une fiche journalière modifiable avant d'importer une image.");
+            return;
+        }
+        FileChooser choix = new FileChooser();
+        choix.setTitle("Importer une image de présence");
+        choix.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Images de présence (PNG, JPG)", "*.png", "*.jpg", "*.jpeg"));
+        Window fenetre = importerPresenceButton.getScene() == null
+                ? null : importerPresenceButton.getScene().getWindow();
+        File fichier = choix.showOpenDialog(fenetre);
+        if (fichier == null) return;
+
+        Long utilisateurId = acteur.getIdUtilisateur();
+        Long ficheId = fiche.getIdFiche();
+        importerPresenceButton.setDisable(true);
+        if (importEtat != null) importEtat.setText("Import de l’image en cours…");
+        taskRunner.submit(() -> documents.attachDocument(utilisateurId, fichier.toPath(),
+                "Image de présence", "FICHE_PRESENCE", ficheId), document -> {
+            if (importEtat != null) importEtat.setText("Image importée : " + document.getNomFichier());
+            importerPresenceButton.setDisable(fiche == null || !estModifiable(fiche));
+        }, erreur -> {
+            importerPresenceButton.setDisable(fiche == null || !estModifiable(fiche));
+            if (importEtat != null) importEtat.setText("");
+            new Alert(Alert.AlertType.ERROR, erreur == null || erreur.getMessage() == null
+                    ? "Impossible d’importer l’image de présence." : erreur.getMessage()).showAndWait();
+        });
+    }
+
     @FXML private void transmettre() {
         if (!ficheEnregistree) { erreur("Enregistrez la fiche avant de la transmettre au RH."); return; }
         Long idFiche = fiche.getIdFiche();
@@ -129,6 +168,7 @@ public class PresencesController extends BaseResponsable {
         ficheEnregistree = complet;
         table.setEditable(brouillon);
         enregistrerButton.setDisable(!brouillon);
+        importerPresenceButton.setDisable(!brouillon);
         transmettreButton.setDisable(!brouillon || !complet || lignes.isEmpty());
         if (brouillon) etat.setText("Brouillon · cochez les absences puis enregistrez la fiche");
         else verrouiller("Fiche " + fiche.getStatut() + " · consultation seule");
@@ -149,6 +189,7 @@ public class PresencesController extends BaseResponsable {
     private void verrouiller(String message) {
         table.setEditable(false);
         enregistrerButton.setDisable(true);
+        importerPresenceButton.setDisable(true);
         transmettreButton.setDisable(true);
         etat.setText(message);
     }

@@ -34,9 +34,9 @@
                 <Insets top="16" right="26" bottom="16" left="26"/>
             </padding>
             <HBox spacing="14" alignment="CENTER_LEFT">
-                <ImageView fitWidth="38" fitHeight="38" preserveRatio="true" smooth="true">
+                <ImageView fitHeight="48" preserveRatio="true" smooth="true" cache="true">
                     <image>
-                        <Image url="@../../images/logo/logo.png"/>
+                        <Image url="@../../images/logo/logo-128.png" requestedWidth="96" requestedHeight="96" preserveRatio="true" smooth="true"/>
                     </image>
                 </ImageView>
                 <VBox spacing="2">
