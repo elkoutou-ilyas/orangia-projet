@@ -7,7 +7,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.DocumentController"
-            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
+            style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="8" style="-fx-background-color: -orn-surface;">

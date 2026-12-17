@@ -4,7 +4,9 @@
    (Utilisateurs, Dashboard, Supervision, Historique, Paramètres, Profil)
    ========================================================================== */
 
-.page-body { -fx-background-color: -orn-bg; }
+.admin-root,
+.page-body,
+.split-pane { -fx-background-color: transparent; }
 
 .page-header {
     -fx-background-color: -orn-surface;

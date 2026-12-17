@@ -6,6 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -39,6 +41,9 @@ public class WorkspaceSelectionController {
     @FXML
     private Label messageLabel;
 
+    @FXML
+    private VBox cardShell;
+
     private Consumer<Role> onEspaceSelectionne;
     private Role espaceSelectionne;
 
@@ -51,6 +56,15 @@ public class WorkspaceSelectionController {
 
     @FXML
     public void initialize() {
+        if (cardShell != null) {
+            Rectangle clip = new Rectangle();
+            clip.setArcWidth(48);
+            clip.setArcHeight(48);
+            clip.widthProperty().bind(cardShell.widthProperty());
+            clip.heightProperty().bind(cardShell.heightProperty());
+            cardShell.setClip(clip);
+        }
+
         ToggleGroup group = espaceGroup;
         if (group == null && administrateurRadio != null) {
             group = administrateurRadio.getToggleGroup();

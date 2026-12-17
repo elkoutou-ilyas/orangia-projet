@@ -9,7 +9,7 @@
             fx:controller="com.orangia.controller.comptable.RecoltesStockComptableController"
             prefWidth="1200.0"
             prefHeight="780.0"
-            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
+            style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="15">

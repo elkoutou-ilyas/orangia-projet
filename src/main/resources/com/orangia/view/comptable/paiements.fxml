@@ -7,7 +7,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.PaiementController"
-            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
+            style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="8" style="-fx-background-color: -orn-surface;">
@@ -28,7 +28,7 @@
 
     <center>
         <ScrollPane fitToWidth="true"
-                    style="-fx-background: -orn-bg; -fx-background-color: -orn-bg;">
+                    style="-fx-background: transparent; -fx-background-color: transparent;">
             <content>
                 <VBox spacing="18">
                     <padding>

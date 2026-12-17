@@ -26,7 +26,6 @@ import com.orangia.dao.interfaces.TentativeConnexionDAO;
 import com.orangia.dao.interfaces.UtilisateurDAO;
 import com.orangia.database.DatabaseConfig;
 import com.orangia.database.DatabaseConnection;
-import com.orangia.database.DemoDatabaseRuntime;
 import com.orangia.database.TransactionManager;
 import com.orangia.model.Role;
 import com.orangia.security.AdminCodeHasher;
@@ -63,7 +62,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class Main extends Application {
-    private static RuntimeException databaseStartupFailure;
     private Stage stage;
 
     private final SessionManager sessionManager = new SessionManager();
@@ -199,23 +197,12 @@ public class Main extends Application {
             fermerConnexionAdmin(connexionAdmin);
             connexionAdmin = null;
         }
-        DemoDatabaseRuntime.stop();
         if (interrupted) Thread.currentThread().interrupt();
     }
 
     @Override
     public void start(Stage stage) throws Exception {
         this.stage = stage;
-        if (databaseStartupFailure != null) {
-            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                    javafx.scene.control.Alert.AlertType.ERROR);
-            alert.setTitle("Base de démonstration indisponible");
-            alert.setHeaderText("Orangia n'a pas pu initialiser sa base PostgreSQL locale.");
-            alert.setContentText(databaseStartupFailure.getMessage());
-            alert.showAndWait();
-            javafx.application.Platform.exit();
-            return;
-        }
         stage.setMinWidth(1100);
         stage.setMinHeight(700);
         configurerIcone(stage);
@@ -554,12 +541,6 @@ public class Main extends Application {
     }
 
     public static void main(String[] args) {
-        try {
-            DemoDatabaseRuntime.startIfBundled();
-        } catch (RuntimeException e) {
-            databaseStartupFailure = e;
-            System.err.println("Démarrage de la base de démonstration impossible: " + e.getMessage());
-        }
         launch(args);
     }
 }

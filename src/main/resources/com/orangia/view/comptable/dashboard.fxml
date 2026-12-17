@@ -8,7 +8,7 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.DashboardController"
             styleClass="workspace-dashboard"
-            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
+            style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="14"

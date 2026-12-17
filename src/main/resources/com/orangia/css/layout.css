@@ -5,52 +5,58 @@
 
 /* Role-specific workspace backgrounds (subtle, with readability overlay). */
 .app-shell.workspace-admin .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/admin-bg.png");
-    -fx-background-size: cover, cover;
-    -fx-background-position: center center, center center;
-    -fx-background-repeat: no-repeat, no-repeat;
+    -fx-background-image: url("../images/backgrounds/admin-bg.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
 }
 .app-shell.workspace-rh .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/rh-bg.png");
-    -fx-background-size: cover, cover;
-    -fx-background-position: center center, center center;
-    -fx-background-repeat: no-repeat, no-repeat;
+    -fx-background-image: url("../images/backgrounds/rh-bg.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
 }
 .app-shell.workspace-comptable .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/comptable-bg.png");
-    -fx-background-size: cover, cover;
-    -fx-background-position: center center, center center;
-    -fx-background-repeat: no-repeat, no-repeat;
+    -fx-background-image: url("../images/backgrounds/comptable-bg.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
 }
 .app-shell.workspace-responsable .app-main {
-    -fx-background-image: linear-gradient(rgba(248, 250, 248, 0.30), rgba(248, 250, 248, 0.30)), url("../images/backgrounds/responsable-bg.png");
-    -fx-background-size: cover, cover;
-    -fx-background-position: center center, center center;
-    -fx-background-repeat: no-repeat, no-repeat;
+    -fx-background-image: url("../images/backgrounds/responsable-bg.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
 }
 .app-shell.workspace-admin .app-content,
 .app-shell.workspace-rh .app-content,
 .app-shell.workspace-comptable .app-content,
 .app-shell.workspace-responsable .app-content {
-    -fx-background-color: transparent;
+    -fx-background-color: rgba(248, 250, 248, 0.38);
 }
 .app-shell.workspace-admin .page,
 .app-shell.workspace-admin .page-root,
 .app-shell.workspace-admin .page-body,
 .app-shell.workspace-admin .main-content,
+.app-shell.workspace-admin .admin-root,
+.app-shell.workspace-admin .fp-root,
+.app-shell.workspace-admin .split-pane,
 .app-shell.workspace-rh .page,
 .app-shell.workspace-rh .page-root,
 .app-shell.workspace-rh .page-body,
 .app-shell.workspace-rh .main-content,
+.app-shell.workspace-rh .dashboard-scroll,
 .app-shell.workspace-comptable .page,
 .app-shell.workspace-comptable .page-root,
 .app-shell.workspace-comptable .page-body,
 .app-shell.workspace-comptable .main-content,
+.app-shell.workspace-comptable .report-content-scroll,
 .app-shell.workspace-responsable .page,
 .app-shell.workspace-responsable .page-root,
 .app-shell.workspace-responsable .page-body,
-.app-shell.workspace-responsable .main-content {
-    -fx-background-color: rgba(248, 250, 248, 0.56);
+.app-shell.workspace-responsable .main-content,
+.app-shell.workspace-responsable .dashboard-scroll {
+    -fx-background-color: transparent;
 }
 .app-shell.workspace-admin .scroll-pane,
 .app-shell.workspace-admin .scroll-pane > .viewport,
