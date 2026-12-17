@@ -136,6 +136,23 @@
 .kpi-amber { -fx-background-color: -orn-surface; -fx-border-color: -orn-line; -fx-border-width: 1; }
 .kpi-forest { -fx-background-color: -orn-surface; -fx-border-color: -orn-line; -fx-border-width: 1; }
 
+/* Courbes lisibles de la supervision globale. */
+.supervision-chart,
+.supervision-chart .chart-plot-background { -fx-background-color: transparent; }
+.supervision-chart .chart-horizontal-grid-lines,
+.supervision-chart .chart-vertical-grid-lines { -fx-stroke: -orn-line; -fx-stroke-width: 0.8px; }
+.supervision-chart .axis { -fx-tick-label-fill: -orn-ink-muted; -fx-font-size: 10px; }
+.supervision-chart .axis-label { -fx-text-fill: -orn-ink-soft; -fx-font-size: 11px; -fx-font-weight: bold; }
+.supervision-chart .chart-series-line { -fx-stroke-width: 2.7px; }
+.supervision-chart .series0.chart-line-symbol { -fx-background-radius: 5px; -fx-padding: 4px; }
+.worker-count-chart .series0.chart-series-line { -fx-stroke: -orn-green-500; }
+.worker-count-chart .series0.chart-line-symbol { -fx-background-color: -orn-green-500, white; }
+.worker-count-chart .series1.chart-series-line { -fx-stroke: -orn-danger; }
+.worker-count-chart .series1.chart-line-symbol { -fx-background-color: -orn-danger, white; }
+.supervision-chart .chart-legend { -fx-background-color: transparent; -fx-text-fill: -orn-ink; }
+.supervision-chart-area { -fx-background-color: transparent; }
+.supervision-chart-panel { -fx-min-width: 0; }
+
 /* ---- Cartes Graphiques ---- */
 .chart-card {
     -fx-background-color: #FFFFFF;

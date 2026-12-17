@@ -31,7 +31,6 @@ import com.orangia.controller.responsable.PresencesController;
 import com.orangia.controller.responsable.RecoltesController;
 import com.orangia.controller.responsable.ResponsableDashboardController;
 import com.orangia.controller.rh.AffectationsController;
-import com.orangia.controller.rh.CorrectionsController;
 import com.orangia.controller.rh.OuvriersController;
 import com.orangia.controller.rh.PaiementsSalairesController;
 import com.orangia.controller.rh.RHDashboardController;
@@ -43,6 +42,7 @@ import com.orangia.dao.impl.AffectationOuvrierDAOImpl;
 import com.orangia.dao.impl.DemandeCorrectionDAOImpl;
 import com.orangia.dao.impl.ExpeditionDAOImpl;
 import com.orangia.dao.impl.FermeDAOImpl;
+import com.orangia.dao.impl.UtilisateurDAOImpl;
 import com.orangia.dao.impl.FichePresenceDAOImpl;
 import com.orangia.dao.impl.OuvrierDAOImpl;
 import com.orangia.dao.impl.PaiementSalaireDAOImpl;
@@ -113,6 +113,9 @@ import java.util.concurrent.Callable;
 public class MainLayoutController implements AutoCloseable {
     public record AdminWorkspaceServices(FermeService fermes, ParcelleService parcelles) {}
     private record SupervisionServices(FermeService fermes, OuvrierService ouvriers) {}
+    private record OuvrierWorkspaceServices(OuvrierService ouvriers, AffectationService affectations, FermeService fermes) {}
+    private record SalairesWorkspaceServices(SalaireService salaires, OuvrierService ouvriers, FermeService fermes) {}
+    private record PaiementsSalairesWorkspaceServices(PaiementService paiements, FermeService fermes, OuvrierService ouvriers) {}
     private record ResponsableDashboardServices(RecolteService recoltes, ExpeditionService expeditions,
                                                 StockService stock, FichePresenceService fiches,
                                                 DemandeDepenseService demandes) {}
@@ -236,13 +239,13 @@ public class MainLayoutController implements AutoCloseable {
                 addNav("Tableau de bord", "Vue d'ensemble de votre ferme.", "/com/orangia/view/responsable/dashboard.fxml");
                 addNav("Récoltes", "Saisir et suivre les récoltes.", "/com/orangia/view/responsable/recoltes.fxml");
                 addGroup("Expéditions", "Expéditions et suivi des clients de votre ferme.", "/com/orangia/view/responsable/expeditions.fxml", new String[][]{{"Clients", "Consultation des clients.", "/com/orangia/view/responsable/clients.fxml"}});
-                addGroup("Présences & Demandes", "Pointage, demandes de dépenses et corrections.", "/com/orangia/view/responsable/presences.fxml", new String[][]{{"Demandes de dépenses", "Créer et suivre les demandes.", "/com/orangia/view/responsable/demandes-depenses.fxml"}, {"Demandes de correction", "Demander la correction d'une présence.", "/com/orangia/view/responsable/corrections.fxml"}});
+                addGroup("Présences & Demandes", "Pointage et demandes de dépenses.", "/com/orangia/view/responsable/presences.fxml", new String[][]{{"Demandes de dépenses", "Créer et suivre les demandes.", "/com/orangia/view/responsable/demandes-depenses.fxml"}});
                 addNav("Historique", "Historique des opérations de votre ferme.", "/com/orangia/view/responsable/historique.fxml");
             }
             case RH -> {
                 addNav("Tableau de bord RH", "Vue générale des ressources humaines.", "/com/orangia/view/rh/dashboard.fxml");
-                addGroup("Gestion du personnel", "Ouvriers, affectations et tarifs.", "/com/orangia/view/rh/ouvriers.fxml", new String[][]{{"Ouvriers", "Annuaire et gestion du personnel.", "/com/orangia/view/rh/ouvriers.fxml"}, {"Affectations", "Affectation et transfert entre fermes.", "/com/orangia/view/rh/affectations.fxml"}, {"Tarifs", "Modes et historiques de rémunération.", "/com/orangia/view/rh/tarifs.fxml"}});
-                addGroup("Pointage & salaires", "Validation des présences, salaires et paiements.", "/com/orangia/view/rh/presences.fxml", new String[][]{{"Pointage et validation des présences", "Consulter et traiter les feuilles transmises.", "/com/orangia/view/rh/presences.fxml"}, {"Salaires", "Calcul et suivi des salaires.", "/com/orangia/view/rh/salaires.fxml"}, {"Paiements des salaires", "Enregistrer et consulter les paiements.", "/com/orangia/view/rh/paiements-salaires.fxml"}, {"Corrections de présence", "Traiter les demandes de correction.", "/com/orangia/view/rh/corrections.fxml"}});
+                addGroup("Gestion du personnel", "Ouvriers et transferts par ferme.", "/com/orangia/view/rh/ouvriers.fxml", new String[][]{{"Ouvriers", "Annuaire, filtre par ferme et transferts.", "/com/orangia/view/rh/ouvriers.fxml"}});
+                addGroup("Pointage & salaires", "Validation des présences, salaires et paiements.", "/com/orangia/view/rh/presences.fxml", new String[][]{{"Pointage et validation des présences", "Consulter et traiter les feuilles transmises.", "/com/orangia/view/rh/presences.fxml"}, {"Salaires", "Calcul et suivi des salaires.", "/com/orangia/view/rh/salaires.fxml"}, {"Paiements des salaires", "Enregistrer et consulter les paiements.", "/com/orangia/view/rh/paiements-salaires.fxml"}});
                 addNav("Générer des rapports", "Rapports de salaires.", "/com/orangia/view/rh/rapports-rh.fxml");
             }
         }
@@ -519,6 +522,7 @@ public class MainLayoutController implements AutoCloseable {
         } else if (controller instanceof SauvegardesController c) {
             c.init(sauvegardeService, acteur);
         } else if (controller instanceof AuditController c) {
+            c.setUtilisateurService(utilisateurService);
             c.rechercher();
         } else if (controller instanceof ProfilController c) {
             c.rafraichir();
@@ -531,7 +535,7 @@ public class MainLayoutController implements AutoCloseable {
                 ExpeditionService expeditions = new ExpeditionService(new ExpeditionDAOImpl(), stock);
                 return new ResponsableDashboardServices(recoltes, expeditions, stock,
                         newFichePresenceService(), new DemandeDepenseService());
-            }, deps -> c.init(deps.recoltes(), deps.expeditions(), deps.stock(), deps.fiches(), deps.demandes(), acteur));
+            }, deps -> c.init(deps.recoltes(), deps.expeditions(), deps.stock(), deps.fiches(), deps.demandes(), dashboardService, acteur));
         } else if (controller instanceof RecoltesController c) {
             lancerInitialisation(runner, () -> newRecolteService(ouvrirConnexionPage(runner)), service -> c.init(service, acteur));
         } else if (controller instanceof ExpeditionsController c) {
@@ -539,7 +543,8 @@ public class MainLayoutController implements AutoCloseable {
                     newStockService(ouvrirConnexionPage(runner))), service -> c.init(service, acteur));
         } else if (controller instanceof PresencesController c) {
             c.init(newFichePresenceService(), newPresenceService(),
-                    new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null), acteur);
+                    new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null),
+                    new DocumentService(), acteur);
         } else if (controller instanceof DemandesDepensesController c) {
             c.init(new DemandeDepenseService(), acteur);
         } else if (controller instanceof ClientResponsableController c) {
@@ -555,23 +560,42 @@ public class MainLayoutController implements AutoCloseable {
         }
         // RH
         else if (controller instanceof OuvriersController c) {
-            c.init(new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null), acteur);
+            lancerInitialisation(runner, () -> {
+                Connection connection = ouvrirConnexionPage(runner);
+                return new OuvrierWorkspaceServices(
+                        new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null),
+                        new AffectationService(new AffectationOuvrierDAOImpl()),
+                        new FermeService(connection, new FermeDAOImpl(connection), new UtilisateurDAOImpl()));
+            }, services -> c.init(services.ouvriers(), services.affectations(), services.fermes(), acteur));
         } else if (controller instanceof ValidationPresencesController c) {
-            c.init(newFichePresenceService(), newPresenceService(), acteur);
+            lancerInitialisation(runner, () -> {
+                Connection connection = ouvrirConnexionPage(runner);
+                return new FermeService(connection, new FermeDAOImpl(connection), new UtilisateurDAOImpl());
+            }, service -> c.init(newFichePresenceService(), newPresenceService(), service,
+                    new DocumentService(), acteur));
         } else if (controller instanceof AffectationsController c) {
             c.init(new AffectationService(new AffectationOuvrierDAOImpl()), acteur);
         } else if (controller instanceof SalairesController c) {
             lancerInitialisation(runner, () -> {
                 Connection conn = ouvrirConnexionPage(runner);
-                return new SalaireService(new SalaireDAOImpl(conn), new PresenceDAOImpl(),
+                SalaireService salaires = new SalaireService(new SalaireDAOImpl(conn), new PresenceDAOImpl(),
                         new TarifOuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new OuvrierDAOImpl(),
                         parametreSystemeService::getParametresTravailSnapshot, null);
-            }, service -> c.init(service, acteur));
+                Connection fermeConn = ouvrirConnexionPage(runner);
+                OuvrierService ouvriers = new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null);
+                FermeService fermes = new FermeService(fermeConn, new FermeDAOImpl(fermeConn), new UtilisateurDAOImpl());
+                return new SalairesWorkspaceServices(salaires, ouvriers, fermes);
+            }, services -> c.init(services.salaires(), services.ouvriers(), services.fermes(),
+                    new TarifService(new TarifOuvrierDAOImpl()), acteur));
         } else if (controller instanceof PaiementsSalairesController c) {
             lancerInitialisation(runner, () -> {
                 Connection conn = ouvrirConnexionPage(runner);
-                return new PaiementService(conn, new SalaireDAOImpl(conn), new PaiementSalaireDAOImpl(conn));
-            }, service -> c.init(service, acteur));
+                PaiementService paiements = new PaiementService(conn, new SalaireDAOImpl(conn), new PaiementSalaireDAOImpl(conn));
+                Connection fermeConn = ouvrirConnexionPage(runner);
+                FermeService fermes = new FermeService(fermeConn, new FermeDAOImpl(fermeConn), new UtilisateurDAOImpl());
+                OuvrierService ouvriers = new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null);
+                return new PaiementsSalairesWorkspaceServices(paiements, fermes, ouvriers);
+            }, services -> c.init(services.paiements(), services.fermes(), services.ouvriers(), acteur));
         } else if (controller instanceof TarifsController c) {
             c.init(new TarifService(new TarifOuvrierDAOImpl()), acteur);
         } else if (controller instanceof RapportsRHController c) {
@@ -579,8 +603,6 @@ public class MainLayoutController implements AutoCloseable {
                 Connection conn = ouvrirConnexionPage(runner);
                 return new RapportRHService(new SalaireDAOImpl(conn), new PaiementSalaireDAOImpl(conn));
             }, service -> c.init(service, acteur));
-        } else if (controller instanceof CorrectionsController c) {
-            c.init(newCorrectionService(), acteur);
         }
         // Comptable
         else if (controller instanceof DashboardController c) {

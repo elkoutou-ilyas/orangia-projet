@@ -1,9 +1,11 @@
 package com.orangia.controller.admin;
 
 import com.orangia.model.Utilisateur;
+import com.orangia.model.DashboardChartData;
 import com.orangia.security.AuthorizationService;
 import com.orangia.security.SessionManager.UserSession;
 import com.orangia.service.DashboardService;
+import com.orangia.util.DashboardChartFactory;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
@@ -70,8 +72,14 @@ public class AdminDashboardController implements TaskScopedController {
     @FXML
     private Label stockGlobalLabel;
 
+    @FXML private Label totalUtilisateursLabel;
+    @FXML private Label utilisateursInactifsLabel;
+    @FXML private Label totalParcellesLabel;
+
     @FXML
     private Label messageLabel;
+
+    @FXML private GridPane chartsContainer;
 
     @FXML
     private Button rafraichirButton;
@@ -168,7 +176,7 @@ public class AdminDashboardController implements TaskScopedController {
                 Utilisateur acteur = acteurDepuisSession(session);
                 Map<String, Object> indicateurs =
                         dashboardService.obtenirDashboardAdministrateur(acteur);
-                return new DashboardCharge(acteur, indicateurs);
+                return new DashboardCharge(acteur, indicateurs, dashboardService.obtenirGraphiques(acteur));
             }
         };
 
@@ -186,6 +194,23 @@ public class AdminDashboardController implements TaskScopedController {
                 administrateurLabel.setText(libelleUtilisateur(charge.acteur()));
             }
             appliquerIndicateurs(indicateurs);
+            if (chartsContainer != null) chartsContainer.getChildren().setAll(DashboardChartFactory.createUnified(
+                    charge.graphiques(), List.of(
+                            new DashboardChartFactory.UnitGroup("Activité plateforme", "Actions / mois", List.of(
+                                    new DashboardChartFactory.Metric("monthly_activity", "Actions enregistrées", "Actions"))),
+                            new DashboardChartFactory.UnitGroup("Finances", "Montant (DH) / mois", List.of(
+                                    new DashboardChartFactory.Metric("monthly_finance", "Chiffre d’affaires confirmé (DH)", "Chiffre d’affaires"),
+                                    new DashboardChartFactory.Metric("monthly_finance", "Dépenses enregistrées (DH)", "Dépenses"),
+                                    new DashboardChartFactory.Metric("monthly_finance", "Salaires calculés (DH)", "Salaires"),
+                                    new DashboardChartFactory.Metric("monthly_finance", "Résultat estimé (DH)", "Résultat estimé"))),
+                            new DashboardChartFactory.UnitGroup("Expéditions et stock", "Quantité (kg) / mois", List.of(
+                                    new DashboardChartFactory.Metric("monthly_logistics", "Expéditions confirmées (kg)", "Expéditions"),
+                                    new DashboardChartFactory.Metric("monthly_logistics", "Stock théorique cumulé (kg)", "Stock estimé"))),
+                            new DashboardChartFactory.UnitGroup("Créations", "Éléments / mois", List.of(
+                                    new DashboardChartFactory.Metric("monthly_users", "Comptes créés", "Comptes"),
+                                    new DashboardChartFactory.Metric("monthly_farms", "Fermes créées", "Fermes"))),
+                            new DashboardChartFactory.UnitGroup("Utilisateurs actifs", "Utilisateurs / mois", List.of(
+                                    new DashboardChartFactory.Metric("monthly_active_users", "Utilisateurs actifs", "Utilisateurs actifs"))))));
             afficherMessage("Indicateurs actualisés.", false);
         });
 
@@ -229,6 +254,9 @@ public class AdminDashboardController implements TaskScopedController {
         if (stockGlobalLabel != null) {
             stockGlobalLabel.setText(valeur(kpi.get("stock_global")));
         }
+        if (totalUtilisateursLabel != null) totalUtilisateursLabel.setText(valeur(kpi.get("total_utilisateurs")));
+        if (utilisateursInactifsLabel != null) utilisateursInactifsLabel.setText(valeur(kpi.get("utilisateurs_inactifs")));
+        if (totalParcellesLabel != null) totalParcellesLabel.setText(valeur(kpi.get("total_parcelles")));
         alimenterGraphiques();
         alimenterTableResume(kpi);
         animerEntreeDashboard();
@@ -421,6 +449,6 @@ public class AdminDashboardController implements TaskScopedController {
         messageLabel.setStyle(erreur ? "-fx-text-fill: #b00020;" : "-fx-text-fill: #1b5e20;");
     }
 
-    private record DashboardCharge(Utilisateur acteur, Map<String, Object> indicateurs) {
+    private record DashboardCharge(Utilisateur acteur, Map<String, Object> indicateurs, DashboardChartData graphiques) {
     }
 }

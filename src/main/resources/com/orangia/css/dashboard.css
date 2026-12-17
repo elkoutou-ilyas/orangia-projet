@@ -201,7 +201,10 @@
     -fx-border-radius: 12;
     -fx-border-width: 3 1 1 1;
     -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line;
-    -fx-padding: 20;
+    -fx-padding: 18 20 18 20;
+    -fx-min-width: 190;
+    -fx-min-height: 112;
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.05), 10, 0, 0, 2);
 }
 
 .carte.kpi:hover {
@@ -211,6 +214,21 @@
 .carte.kpi .valeur {
     -fx-font-size: 34px;
     -fx-font-weight: bold;
+}
+
+.carte.kpi .champ {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+.carte.kpi .sous-titre {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -orn-ink-muted;
+}
+
+.dashboard-kpi-grid {
+    -fx-alignment: TOP_LEFT;
 }
 
 .carte.kpi.orange {
@@ -259,3 +277,143 @@
     -fx-background-color: -orn-orange-50;
     -fx-background-radius: 8;
 }
+
+/* Shared full-width unified trend panel */
+.dashboard-scroll, .dashboard-scroll > .viewport { -fx-background-color: transparent; }
+.dashboard-scroll > .viewport > .page { -fx-background-color: -orn-bg; }
+.analytics-grid { -fx-padding: 0 0 10 0; }
+.analytics-unified-panel {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+}
+.analytics-panel-title { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700; }
+.analytics-control-row { -fx-alignment: center-left; }
+.analytics-control-label { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -orn-ink-muted; }
+.analytics-metric-controls { -fx-padding: 2 0 4 0; }
+.analytics-metric-toggle { -fx-font-size: 12px; -fx-text-fill: -orn-ink-soft; }
+.analytics-chart-area { -fx-background-color: transparent; }
+.analytics-chart-notice { -fx-font-size: 11px; -fx-text-fill: -orn-ink-muted; }
+.analytics-line, .analytics-line .chart-plot-background { -fx-background-color: transparent; }
+.analytics-line .chart-horizontal-grid-lines, .analytics-line .chart-vertical-grid-lines { -fx-stroke: -orn-line; -fx-stroke-width: 0.7px; }
+.analytics-line .axis { -fx-tick-label-fill: -orn-ink-muted; -fx-font-size: 10px; }
+.analytics-line .axis-label { -fx-text-fill: -orn-ink-soft; -fx-font-size: 11px; -fx-font-weight: bold; }
+.analytics-line .chart-legend { -fx-background-color: transparent; -fx-font-size: 11px; }
+.analytics-line .default-color0.chart-series-line { -fx-stroke: -orn-orange-500; -fx-stroke-width: 2.5px; }
+.analytics-line .default-color1.chart-series-line { -fx-stroke: -orn-green-500; -fx-stroke-width: 2.2px; }
+.analytics-line .default-color2.chart-series-line { -fx-stroke: -orn-info; -fx-stroke-width: 2px; }
+.analytics-line .default-color3.chart-series-line { -fx-stroke: -orn-purple; -fx-stroke-width: 2px; }
+.analytics-line .default-color4.chart-series-line { -fx-stroke: -orn-warning; -fx-stroke-width: 2px; }
+.analytics-line .default-color5.chart-series-line { -fx-stroke: -orn-danger; -fx-stroke-width: 2px; }
+.analytics-line .chart-line-symbol { -fx-background-radius: 4px; -fx-padding: 3px; }
+.dashboard-summary-card { -fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-padding: 14; }
+.dashboard-summary-list { -fx-background-color: transparent; -fx-border-color: transparent; }
+.dashboard-summary-list .list-cell { -fx-background-color: transparent; -fx-text-fill: -orn-ink; -fx-border-color: transparent transparent -orn-line transparent; -fx-padding: 7 4; }
+
+/* Consistent dashboard cards and panels across every workspace. */
+.workspace-dashboard .carte.kpi,
+.workspace-dashboard .kpi-pill,
+.workspace-dashboard .rh-kpi-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 3 1 1 1;
+    -fx-padding: 18 20 18 20;
+    -fx-pref-width: 270;
+    -fx-min-width: 190;
+    -fx-min-height: 112;
+    -fx-effect: dropshadow(gaussian, rgba(25,61,46,0.05), 10, 0, 0, 2);
+}
+.workspace-dashboard .carte.kpi.vert,
+.workspace-dashboard .rh-kpi-green,
+.workspace-dashboard .kpi-pill.kpi-green { -fx-border-color: -orn-green-500 -orn-line -orn-line -orn-line; }
+.workspace-dashboard .carte.kpi.bleu,
+.workspace-dashboard .rh-kpi-blue,
+.workspace-dashboard .kpi-pill.kpi-blue { -fx-border-color: -orn-info -orn-line -orn-line -orn-line; }
+.workspace-dashboard .carte.kpi.violet,
+.workspace-dashboard .rh-kpi-purple,
+.workspace-dashboard .kpi-pill.kpi-purple { -fx-border-color: -orn-purple -orn-line -orn-line -orn-line; }
+.workspace-dashboard .carte.kpi.rouge,
+.workspace-dashboard .kpi-pill.kpi-rose { -fx-border-color: -orn-danger -orn-line -orn-line -orn-line; }
+.workspace-dashboard .rh-kpi-orange,
+.workspace-dashboard .kpi-pill.kpi-orange { -fx-border-color: -orn-orange-500 -orn-line -orn-line -orn-line; }
+.workspace-dashboard .carte.kpi .champ,
+.workspace-dashboard .kpi-pill-title,
+.workspace-dashboard .rh-kpi-caption {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink-muted;
+}
+.workspace-dashboard .carte.kpi .valeur,
+.workspace-dashboard .kpi-pill-value,
+.workspace-dashboard .rh-kpi-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-ink;
+}
+.workspace-dashboard .carte.kpi.orange .valeur { -fx-text-fill: -orn-orange-500; }
+.workspace-dashboard .carte.kpi.vert .valeur { -fx-text-fill: -orn-green-500; }
+.workspace-dashboard .carte.kpi.bleu .valeur { -fx-text-fill: -orn-info; }
+.workspace-dashboard .carte.kpi.violet .valeur { -fx-text-fill: -orn-purple; }
+.workspace-dashboard .carte.kpi.rouge .valeur { -fx-text-fill: -orn-danger; }
+.workspace-dashboard .rh-kpi-icon { -fx-min-width: 44; -fx-min-height: 44; -fx-max-width: 44; -fx-max-height: 44; }
+
+.workspace-dashboard .analytics-unified-panel,
+.workspace-dashboard .chart-card,
+.workspace-dashboard .finance-card,
+.workspace-dashboard .rh-panel {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.05), 12, 0, 0, 2);
+}
+.workspace-dashboard .analytics-panel-title,
+.workspace-dashboard .chart-card-title,
+.workspace-dashboard .rh-panel-title,
+.workspace-dashboard .dashboard-section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -orn-green-700;
+}
+.workspace-dashboard .page-title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -orn-ink; }
+.workspace-dashboard .page-subtitle { -fx-font-size: 12.5px; -fx-text-fill: -orn-ink-muted; }
+.workspace-dashboard .dashboard-brand { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -orn-orange-500; }
+.workspace-dashboard .header-button {
+    -fx-background-color: -orn-orange-500;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: -orn-orange-500;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-effect: dropshadow(gaussian, rgba(249,115,22,0.20), 8, 0, 0, 2);
+}
+.workspace-dashboard .header-button:hover { -fx-background-color: -orn-orange-600; -fx-text-fill: #FFFFFF; }
+.workspace-dashboard .dashboard-info-panel {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.05), 12, 0, 0, 2);
+}
+.workspace-dashboard .dashboard-info-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700; }
+.workspace-dashboard .banniere {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.05), 12, 0, 0, 2);
+}
+.workspace-dashboard .banniere-titre { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700; }
+.workspace-dashboard .banniere-texte { -fx-font-size: 12.5px; -fx-text-fill: -orn-ink-muted; }

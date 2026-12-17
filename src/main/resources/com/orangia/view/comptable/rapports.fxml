@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.FlowPane?>
 
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -23,7 +24,7 @@
             <Label text="Consultez les indicateurs de production et de comptabilité."
                    style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
 
-            <HBox spacing="15" alignment="CENTER_LEFT">
+            <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
                 <VBox spacing="6">
                     <Label text="Date de début"
                            style="-fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
@@ -61,43 +62,30 @@
                     <Label text=" "/>
                     <Button text="Exporter CSV" onAction="#exporterCsv"/>
                 </VBox>
-            </HBox>
+            </FlowPane>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
+            <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
                 <ComboBox fx:id="typeRapport" promptText="Type de rapport" prefWidth="180"/>
                 <TextField fx:id="fermeFilter" promptText="ID ferme (facultatif)" prefWidth="150"/>
                 <TextField fx:id="clientFilter" promptText="ID client (facultatif)" prefWidth="150"/>
                 <ComboBox fx:id="categorieFilter" promptText="Catégorie (facultatif)" prefWidth="190"/>
                 <TextField fx:id="statutFilter" promptText="Statut (facultatif)" prefWidth="160"/>
-            </HBox>
+            </FlowPane>
         </VBox>
     </top>
 
     <center>
-        <VBox spacing="18">
-            <padding>
-                <Insets top="10" right="25" bottom="20" left="25"/>
-            </padding>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="report-content-scroll">
+          <content>
+            <VBox spacing="14" styleClass="report-content">
 
             <Label text="Indicateurs de performance"
                    style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
 
-            <GridPane hgap="15" vgap="15">
+            <TilePane hgap="12" vgap="12" prefColumns="4" prefTileWidth="235" prefTileHeight="100"
+                      tileAlignment="CENTER_LEFT" styleClass="report-kpi-grid">
 
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                </columnConstraints>
-
-                <rowConstraints>
-                    <RowConstraints minHeight="105" prefHeight="115"/>
-                    <RowConstraints minHeight="105" prefHeight="115"/>
-                    <RowConstraints minHeight="105" prefHeight="115"/>
-                    <RowConstraints minHeight="105" prefHeight="115"/>
-                </rowConstraints>
-
-                <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Nombre de récoltes"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreRecoltesLabel"
@@ -105,8 +93,7 @@
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="0"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Quantité récoltée"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalRecolteKgLabel"
@@ -114,8 +101,7 @@
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="1"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Expéditions confirmées"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreExpeditionsLabel"
@@ -123,8 +109,7 @@
                            style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="1"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Quantité expédiée"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalExpedieKgLabel"
@@ -132,8 +117,7 @@
                            style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="2"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Chiffre d'affaires"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="chiffreAffairesLabel"
@@ -141,8 +125,7 @@
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="2"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Nombre de dépenses"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="nombreDepensesLabel"
@@ -150,8 +133,7 @@
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="3"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card">
                     <Label text="Total des dépenses"
                            style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
                     <Label fx:id="totalDepensesLabel"
@@ -159,8 +141,7 @@
                            style="-fx-text-fill: -orn-orange-500; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="3"
-                      style="-fx-background-color: -orn-green-50; -fx-background-radius: 10; -fx-padding: 18;">
+                <VBox spacing="8" styleClass="report-kpi-card report-kpi-highlight">
                     <Label text="Résultat brut"
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 14px;"/>
                     <Label fx:id="resultatBrutLabel"
@@ -168,7 +149,7 @@
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 25px; -fx-font-weight: bold;"/>
                 </VBox>
 
-            </GridPane>
+            </TilePane>
 
             <VBox spacing="8"
                   style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 15;">
@@ -190,7 +171,9 @@
                 </TableView>
             </VBox>
 
-        </VBox>
+            </VBox>
+          </content>
+        </ScrollPane>
     </center>
 
 </BorderPane>

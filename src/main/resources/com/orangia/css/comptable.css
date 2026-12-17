@@ -35,3 +35,29 @@
     -fx-text-fill: -orn-warning-text;
     -fx-font-weight: bold;
 }
+
+/* Admin global report: compact KPI grid and scroll-safe results area. */
+.report-content-scroll,
+.report-content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.report-content { -fx-padding: 10 25 22 25; }
+
+.report-kpi-grid { -fx-padding: 0 0 2 0; }
+
+.report-kpi-card {
+    -fx-background-color: -orn-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -orn-line;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 12 15;
+    -fx-min-height: 96;
+    -fx-pref-height: 100;
+}
+
+.report-kpi-highlight {
+    -fx-background-color: -orn-green-50;
+    -fx-border-color: -orn-green-200;
+}

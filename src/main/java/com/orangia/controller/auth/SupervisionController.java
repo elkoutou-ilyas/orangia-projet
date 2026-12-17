@@ -8,25 +8,26 @@ import com.orangia.service.FermeService;
 import com.orangia.service.OuvrierService;
 import com.orangia.util.DatabaseTaskRunner;
 import com.orangia.util.TaskScopedController;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.TextField;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.text.NumberFormat;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
  * Supervision globale en lecture seule de l'espace Administrateur.
@@ -37,49 +38,15 @@ import java.util.function.Function;
  */
 public class SupervisionController implements TaskScopedController {
 
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    @FXML private LineChart<String, Number> fermesChart;
+    @FXML private CategoryAxis fermeAxis;
+    @FXML private NumberAxis fermeValueAxis;
+    @FXML private Label fermesEmptyLabel;
 
-    @FXML
-    private TableView<Ferme> fermesTable;
-
-    @FXML
-    private TableColumn<Ferme, String> fermeCodeColumn;
-
-    @FXML
-    private TableColumn<Ferme, String> fermeNomColumn;
-
-    @FXML
-    private TableColumn<Ferme, String> fermeLocalisationColumn;
-
-    @FXML
-    private TableColumn<Ferme, String> fermeSuperficieColumn;
-
-    @FXML
-    private TableColumn<Ferme, String> fermeStatutColumn;
-
-    @FXML
-    private TableView<Ouvrier> ouvriersTable;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierCodeColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierNomColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierPrenomColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierPosteColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierCategorieColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierStatutColumn;
-
-    @FXML
-    private TableColumn<Ouvrier, String> ouvrierEmbaucheColumn;
+    @FXML private LineChart<String, Number> ouvriersChart;
+    @FXML private CategoryAxis ouvrierAxis;
+    @FXML private NumberAxis ouvrierValueAxis;
+    @FXML private Label ouvriersEmptyLabel;
 
     @FXML
     private TextField rechercheField;
@@ -119,7 +86,7 @@ public class SupervisionController implements TaskScopedController {
 
     @FXML
     public void initialize() {
-        configurerTables();
+        configurerGraphiques();
         if (rechercheField != null) {
             rechercheField.textProperty().addListener((observable, ancien, nouveau) -> appliquerFiltre());
         }
@@ -174,8 +141,8 @@ public class SupervisionController implements TaskScopedController {
                 rafraichirButton.setDisable(false);
             }
             DonneesSupervision donnees = tache.getValue();
-            fermes.setAll(donnees.fermes());
-            ouvriers.setAll(donnees.ouvriers());
+            fermes.setAll(donnees == null ? List.of() : donnees.fermes());
+            ouvriers.setAll(donnees == null ? List.of() : donnees.ouvriers());
             appliquerFiltre();
             mettreAJourTotaux();
             afficherMessage("Supervision actualisée.", false);
@@ -201,75 +168,117 @@ public class SupervisionController implements TaskScopedController {
         rafraichir();
     }
 
-    private void configurerTables() {
-        if (fermesTable != null) {
-            fermeCodeColumn = colonneFerme(fermeCodeColumn, "Code", Ferme::getCodeFerme);
-            fermeNomColumn = colonneFerme(fermeNomColumn, "Nom", Ferme::getNomFerme);
-            fermeLocalisationColumn = colonneFerme(
-                    fermeLocalisationColumn, "Localisation", Ferme::getLocalisation);
-            fermeSuperficieColumn = colonneFerme(
-                    fermeSuperficieColumn, "Superficie (ha)", f -> decimal(f.getSuperficie()));
-            fermeStatutColumn = colonneFerme(fermeStatutColumn, "Statut", Ferme::getStatut);
-            fermesTable.setItems(fermesFiltrees);
-        }
-
-        if (ouvriersTable != null) {
-            ouvrierCodeColumn = colonneOuvrier(ouvrierCodeColumn, "Code", Ouvrier::getCodeOuvrier);
-            ouvrierNomColumn = colonneOuvrier(ouvrierNomColumn, "Nom", Ouvrier::getNom);
-            ouvrierPrenomColumn = colonneOuvrier(ouvrierPrenomColumn, "Prénom", Ouvrier::getPrenom);
-            ouvrierPosteColumn = colonneOuvrier(ouvrierPosteColumn, "Poste", Ouvrier::getPoste);
-            ouvrierCategorieColumn = colonneOuvrier(
-                    ouvrierCategorieColumn, "Catégorie", Ouvrier::getCategorieOuvrier);
-            ouvrierStatutColumn = colonneOuvrier(ouvrierStatutColumn, "Statut", Ouvrier::getStatut);
-            ouvrierEmbaucheColumn = colonneOuvrier(
-                    ouvrierEmbaucheColumn, "Embauche", o -> date(o.getDateEmbauche()));
-            ouvriersTable.setItems(ouvriersFiltres);
-        }
+    private void configurerGraphiques() {
+        configurerGraphique(fermesChart, fermeValueAxis, false);
+        configurerGraphique(ouvriersChart, ouvrierValueAxis, true);
     }
 
-    private TableColumn<Ferme, String> colonneFerme(
-            TableColumn<Ferme, String> existante,
-            String titre,
-            Function<Ferme, String> extracteur) {
-        TableColumn<Ferme, String> colonne = existante != null ? existante : new TableColumn<>(titre);
-        colonne.setCellValueFactory(cell -> new ReadOnlyStringWrapper(texte(extracteur.apply(cell.getValue()))));
-        if (fermesTable != null && !fermesTable.getColumns().contains(colonne)) {
-            fermesTable.getColumns().add(colonne);
-        }
-        return colonne;
-    }
-
-    private TableColumn<Ouvrier, String> colonneOuvrier(
-            TableColumn<Ouvrier, String> existante,
-            String titre,
-            Function<Ouvrier, String> extracteur) {
-        TableColumn<Ouvrier, String> colonne = existante != null ? existante : new TableColumn<>(titre);
-        colonne.setCellValueFactory(cell -> new ReadOnlyStringWrapper(texte(extracteur.apply(cell.getValue()))));
-        if (ouvriersTable != null && !ouvriersTable.getColumns().contains(colonne)) {
-            ouvriersTable.getColumns().add(colonne);
-        }
-        return colonne;
+    private void configurerGraphique(LineChart<String, Number> chart, NumberAxis valueAxis, boolean legende) {
+        if (chart == null) return;
+        chart.setAnimated(false);
+        chart.setCreateSymbols(true);
+        chart.setLegendVisible(legende);
+        chart.setMinHeight(250);
+        chart.setPrefHeight(330);
+        chart.setMaxWidth(Double.MAX_VALUE);
+        if (valueAxis != null) valueAxis.setForceZeroInRange(true);
     }
 
     private void appliquerFiltre() {
         String requete = rechercheField == null ? null : rechercheField.getText();
         String filtre = requete == null ? "" : requete.trim().toLowerCase(Locale.ROOT);
 
-        fermesFiltrees.setPredicate(ferme -> filtre.isEmpty()
+        fermesFiltrees.setPredicate(ferme -> ferme != null && (filtre.isEmpty()
                 || contient(ferme.getCodeFerme(), filtre)
                 || contient(ferme.getNomFerme(), filtre)
                 || contient(ferme.getLocalisation(), filtre)
-                || contient(ferme.getStatut(), filtre));
+                || contient(ferme.getStatut(), filtre)));
 
-        ouvriersFiltres.setPredicate(ouvrier -> filtre.isEmpty()
+        ouvriersFiltres.setPredicate(ouvrier -> ouvrier != null && (filtre.isEmpty()
                 || contient(ouvrier.getCodeOuvrier(), filtre)
                 || contient(ouvrier.getNom(), filtre)
                 || contient(ouvrier.getPrenom(), filtre)
                 || contient(ouvrier.getPoste(), filtre)
                 || contient(ouvrier.getCategorieOuvrier(), filtre)
-                || contient(ouvrier.getStatut(), filtre));
+                || contient(ouvrier.getStatut(), filtre)));
 
         mettreAJourTotaux();
+        mettreAJourGraphiques();
+    }
+
+    private void mettreAJourGraphiques() {
+        afficherGraphiqueFermes();
+        afficherGraphiqueOuvriers();
+    }
+
+    private void afficherGraphiqueFermes() {
+        if (fermesChart == null) return;
+        fermesChart.getData().clear();
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        serie.setName("Superficie (ha)");
+        List<Ferme> ordonnees = fermesFiltrees.stream()
+                .filter(ferme -> ferme.getSuperficie() != null)
+                .sorted(Comparator.comparing(ferme -> texte(ferme.getNomFerme()), String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        for (Ferme ferme : ordonnees) {
+            String nom = texte(ferme.getNomFerme());
+            XYChart.Data<String, Number> point = new XYChart.Data<>(nom, ferme.getSuperficie().doubleValue());
+            point.nodeProperty().addListener((observable, before, node) -> {
+                if (node != null) {
+                    String details = texte(ferme.getCodeFerme()) + " · " + texte(ferme.getLocalisation())
+                            + " · " + texte(ferme.getStatut());
+                    Tooltip.install(node, new Tooltip(nom + "\n" + details + "\nSuperficie : "
+                            + formatNombre(ferme.getSuperficie()) + " ha"));
+                }
+            });
+            serie.getData().add(point);
+        }
+        if (!serie.getData().isEmpty()) fermesChart.getData().add(serie);
+        boolean hasData = !serie.getData().isEmpty();
+        fermesChart.setVisible(hasData);
+        fermesChart.setManaged(hasData);
+        fermesEmptyLabel.setVisible(!hasData);
+        fermesEmptyLabel.setManaged(!hasData);
+        if (!hasData) fermesEmptyLabel.setText(fermesFiltrees.isEmpty()
+                ? "Aucune ferme ne correspond à votre recherche."
+                : "La superficie n’est pas renseignée pour les fermes filtrées.");
+    }
+
+    private void afficherGraphiqueOuvriers() {
+        if (ouvriersChart == null) return;
+        ouvriersChart.getData().clear();
+        List<String> categories = ouvriersFiltres.stream()
+                .map(ouvrier -> texte(ouvrier.getCategorieOuvrier()).isBlank()
+                        ? "Non renseignée" : texte(ouvrier.getCategorieOuvrier()))
+                .distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        String[] statuts = {"ACTIF", "INACTIF"};
+        String[] libelles = {"Actifs", "Inactifs"};
+        for (int index = 0; index < statuts.length; index++) {
+            String statut = statuts[index];
+            String libelle = libelles[index];
+            XYChart.Series<String, Number> serie = new XYChart.Series<>();
+            serie.setName(libelle);
+            for (String categorie : categories) {
+                long effectif = ouvriersFiltres.stream().filter(ouvrier -> {
+                    String cat = texte(ouvrier.getCategorieOuvrier()).isBlank()
+                            ? "Non renseignée" : texte(ouvrier.getCategorieOuvrier());
+                    return cat.equals(categorie) && statut.equalsIgnoreCase(texte(ouvrier.getStatut()));
+                }).count();
+                XYChart.Data<String, Number> point = new XYChart.Data<>(categorie, effectif);
+                point.nodeProperty().addListener((observable, before, node) -> {
+                    if (node != null) Tooltip.install(node,
+                            new Tooltip(categorie + " · " + libelle + " : " + effectif));
+                });
+                serie.getData().add(point);
+            }
+            if (!serie.getData().isEmpty()) ouvriersChart.getData().add(serie);
+        }
+        boolean hasData = !categories.isEmpty();
+        ouvriersChart.setVisible(hasData);
+        ouvriersChart.setManaged(hasData);
+        ouvriersEmptyLabel.setVisible(!hasData);
+        ouvriersEmptyLabel.setManaged(!hasData);
+        if (!hasData) ouvriersEmptyLabel.setText("Aucun ouvrier ne correspond à votre recherche.");
     }
 
     private void mettreAJourTotaux() {
@@ -281,12 +290,8 @@ public class SupervisionController implements TaskScopedController {
         }
     }
 
-    private static String decimal(BigDecimal valeur) {
-        return valeur == null ? "" : valeur.stripTrailingZeros().toPlainString();
-    }
-
-    private static String date(LocalDate valeur) {
-        return valeur == null ? "" : FORMAT_DATE.format(valeur);
+    private static String formatNombre(BigDecimal valeur) {
+        return NumberFormat.getNumberInstance(Locale.FRANCE).format(valeur);
     }
 
     private static boolean contient(String valeur, String filtre) {
@@ -323,5 +328,9 @@ public class SupervisionController implements TaskScopedController {
     }
 
     private record DonneesSupervision(List<Ferme> fermes, List<Ouvrier> ouvriers) {
+        private DonneesSupervision {
+            fermes = fermes == null ? List.of() : fermes.stream().filter(Objects::nonNull).toList();
+            ouvriers = ouvriers == null ? List.of() : ouvriers.stream().filter(Objects::nonNull).toList();
+        }
     }
 }

@@ -9,17 +9,23 @@
     <TextField fx:id="prenom" promptText="Prénom"/>
     <TextField fx:id="cin" promptText="CIN"/>
     <TextField fx:id="poste" promptText="Poste"/>
-    <VBox spacing="4"><Label text="Type de contrat"/><ComboBox fx:id="contrat" promptText="Sélectionner un contrat" prefWidth="190"/></VBox>
-    <VBox spacing="4"><Label text="Catégorie de l'ouvrier"/><ComboBox fx:id="categorie" promptText="Sélectionner une catégorie" prefWidth="190"/></VBox>
+    <ComboBox fx:id="contrat" promptText="Sélectionner un contrat" prefWidth="190"/>
+    <ComboBox fx:id="categorie" promptText="Sélectionner une catégorie" prefWidth="190"/>
     <TextField fx:id="telephone" promptText="Téléphone"/>
     <DatePicker fx:id="embauche" promptText="Embauche"/>
-    <TextField fx:id="recherche" promptText="Rechercher"/>
+    <ComboBox fx:id="fermeCreation" promptText="Ferme d’affectation à la création" prefWidth="250"/>
   </FlowPane>
-  <HBox spacing="10">
-    <Button text="Créer" onAction="#creer"/>
-    <Button text="Modifier" onAction="#modifier"/>
-    <Button text="Désactiver" onAction="#desactiver"/>
-    <Button text="Réactiver" onAction="#reactiver"/>
+  <HBox spacing="8" alignment="CENTER_LEFT">
+    <Button text="Créer" onAction="#creer" minHeight="36"/>
+    <Button text="Modifier" onAction="#modifier" minHeight="36"/>
+    <Button text="Désactiver" onAction="#desactiver" minHeight="36"/>
+    <Button text="Réactiver" onAction="#reactiver" minHeight="36"/>
+    <TextField fx:id="recherche" promptText="Rechercher" prefWidth="160" minHeight="36"/>
+    <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="180" minHeight="36"/>
+    <Button text="Filtrer" onAction="#filtrer" minHeight="36"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button fx:id="transfererButton" text="Transférer l’ouvrier sélectionné" onAction="#ouvrirTransfert" disable="true" styleClass="green-button" minHeight="36"/>
   </HBox>
   <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+  <Label fx:id="messageLabel" styleClass="sous-titre" wrapText="true"/>
 </VBox>

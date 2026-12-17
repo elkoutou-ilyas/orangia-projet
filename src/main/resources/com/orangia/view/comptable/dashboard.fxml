@@ -4,9 +4,10 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/17"
+<BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.DashboardController"
+            styleClass="workspace-dashboard"
             style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
 
     <top>
@@ -17,20 +18,11 @@
 
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="4">
-                    <Label text="ORANGIA"
-                           style="-fx-font-size: 13px;
-                                  -fx-font-weight: bold;
-                                  -fx-text-fill: -orn-orange-500;"/>
+                    <Label text="ORANGIA" styleClass="dashboard-brand"/>
 
-                    <Label fx:id="lblTitre"
-                           text="Dashboard Comptable"
-                           style="-fx-font-size: 26px;
-                                  -fx-font-weight: bold;
-                                  -fx-text-fill: -orn-green-700;"/>
+                    <Label fx:id="lblTitre" text="Dashboard Comptable" styleClass="page-title"/>
 
-                    <Label text="Vue générale de la gestion comptable"
-                           style="-fx-font-size: 13px;
-                                  -fx-text-fill: -orn-ink-muted;"/>
+                    <Label text="Vue générale de la gestion comptable" styleClass="page-subtitle"/>
                 </VBox>
 
                 <Region HBox.hgrow="ALWAYS"/>
@@ -55,47 +47,36 @@
                            -fx-background: transparent;">
 
             <content>
-                <VBox spacing="22"
-                      style="-fx-padding: 28 30 30 30;">
+                <VBox spacing="18" style="-fx-padding: 24 28 28 28;">
+
+                    <GridPane fx:id="chartsContainer" maxWidth="Infinity">
+                        <columnConstraints><ColumnConstraints percentWidth="100" hgrow="ALWAYS"/></columnConstraints>
+                    </GridPane>
 
                     <VBox spacing="6">
-                        <Label text="Indicateurs principaux"
-                               style="-fx-font-size: 19px;
-                                      -fx-font-weight: bold;
-                                      -fx-text-fill: -orn-green-700;"/>
+                        <Label text="Indicateurs principaux" styleClass="dashboard-section-title"/>
 
                         <Label text="Suivez les données et les performances de votre activité."
-                               wrapText="true"
-                               style="-fx-font-size: 13px;
-                                      -fx-text-fill: -orn-ink-muted;"/>
+                               wrapText="true" styleClass="page-subtitle"/>
                     </VBox>
 
-                    <VBox fx:id="conteneurIndicateurs"
-                          spacing="14"
-                          fillWidth="true"/>
+                    <FlowPane fx:id="conteneurIndicateurs"
+                              hgap="14" vgap="14"
+                              styleClass="dashboard-kpi-grid"/>
 
-                    <VBox spacing="8"
-                          style="-fx-background-color: -orn-orange-50;
-                                 -fx-background-radius: 10;
-                                 -fx-padding: 18;">
+                    <VBox spacing="8" styleClass="dashboard-info-panel">
 
-                        <Label text="Information"
-                               style="-fx-font-size: 14px;
-                                      -fx-font-weight: bold;
-                                      -fx-text-fill: -orn-orange-700;"/>
+                        <Label text="Information" styleClass="dashboard-info-title"/>
 
                         <Label fx:id="lblMessage"
                                text="Chargement du tableau de bord..."
                                wrapText="true"
-                               style="-fx-font-size: 13px;
-                                      -fx-text-fill: -orn-ink-soft;"/>
+                               styleClass="muted-label"/>
                     </VBox>
 
                     <Region VBox.vgrow="ALWAYS"/>
 
-                    <Label text="ORANGIA - Gestion des fermes d'oranges"
-                           style="-fx-font-size: 11px;
-                                  -fx-text-fill: -orn-ink-muted;"/>
+                    <Label text="ORANGIA - Gestion des fermes d'oranges" styleClass="muted-label"/>
 
                 </VBox>
             </content>
