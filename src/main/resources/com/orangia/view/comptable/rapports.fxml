@@ -10,7 +10,7 @@
             fx:controller="com.orangia.controller.comptable.RapportController"
             prefWidth="1100.0"
             prefHeight="750.0"
-            style="-fx-background-color: -orn-bg;" stylesheets="@../../css/comptable.css">
+            style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="12">

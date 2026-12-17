@@ -24,10 +24,11 @@
         <ToggleGroup fx:id="espaceGroup" />
     </fx:define>
 
-    <VBox maxWidth="960" maxHeight="680" spacing="20" styleClass="auth-card, welcome-card-shell">
-        <padding>
-            <Insets top="34" right="44" bottom="28" left="44"/>
-        </padding>
+    <StackPane maxWidth="960" maxHeight="680" styleClass="welcome-card-shadow">
+        <VBox fx:id="cardShell" maxWidth="960" maxHeight="680" spacing="20" styleClass="auth-card, welcome-card-shell">
+            <padding>
+                <Insets top="34" right="44" bottom="28" left="44"/>
+            </padding>
 
         <!-- 1. En-tête centré (Logo + ORANGIA + Sous-titre) -->
         <VBox alignment="CENTER" spacing="6">
@@ -181,5 +182,6 @@
                     cancelButton="true"
                     StackPane.alignment="BOTTOM_RIGHT"/>
         </StackPane>
-    </VBox>
+        </VBox>
+    </StackPane>
 </StackPane>
