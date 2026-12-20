@@ -2,6 +2,7 @@ package com.orangia.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Objects;
 
 public class PaiementSalaire {
@@ -14,6 +15,10 @@ public class PaiementSalaire {
     private String reference;
     private Long enregistrePar;
     private String observation;
+    private String ribBeneficiaire;
+    private String statutPaiement;
+    private OffsetDateTime dateVirement;
+    private String referenceVirement;
 
     public PaiementSalaire() {
     }
@@ -95,6 +100,38 @@ public class PaiementSalaire {
 
     public void setObservation(String observation) {
         this.observation = observation;
+    }
+
+    public String getRibBeneficiaire() {
+        return ribBeneficiaire;
+    }
+
+    public void setRibBeneficiaire(String ribBeneficiaire) {
+        this.ribBeneficiaire = ribBeneficiaire;
+    }
+
+    public String getStatutPaiement() {
+        return statutPaiement;
+    }
+
+    public void setStatutPaiement(String statutPaiement) {
+        this.statutPaiement = statutPaiement;
+    }
+
+    public OffsetDateTime getDateVirement() {
+        return dateVirement;
+    }
+
+    public void setDateVirement(OffsetDateTime dateVirement) {
+        this.dateVirement = dateVirement;
+    }
+
+    public String getReferenceVirement() {
+        return referenceVirement;
+    }
+
+    public void setReferenceVirement(String referenceVirement) {
+        this.referenceVirement = referenceVirement;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.orangia.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
@@ -15,6 +16,8 @@ public class Presence {
     private LocalTime heureDepart;
     private LocalTime heureDebutAppliquee;
     private LocalTime heureFinAppliquee;
+    private BigDecimal heuresTravaillees;
+    private boolean horaireComplet;
     private boolean absenceJustifiee;
     private boolean justificationAcceptee;
     private String observation;
@@ -110,6 +113,22 @@ public class Presence {
 
     public void setHeureFinAppliquee(LocalTime heureFinAppliquee) {
         this.heureFinAppliquee = heureFinAppliquee;
+    }
+
+    public BigDecimal getHeuresTravaillees() {
+        return heuresTravaillees;
+    }
+
+    public void setHeuresTravaillees(BigDecimal heuresTravaillees) {
+        this.heuresTravaillees = heuresTravaillees;
+    }
+
+    public boolean isHoraireComplet() {
+        return horaireComplet;
+    }
+
+    public void setHoraireComplet(boolean horaireComplet) {
+        this.horaireComplet = horaireComplet;
     }
 
     public boolean isAbsenceJustifiee() {

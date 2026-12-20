@@ -1,5 +1,6 @@
 package com.orangia.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -18,6 +19,11 @@ public class Ouvrier {
     private LocalDate dateEmbauche;
     private String categorieOuvrier;
     private String statut;
+    private String typeRemuneration;
+    private BigDecimal salaireMensuelFixe;
+    private BigDecimal tauxJournalier;
+    private String modePaiementDefaut;
+    private String ribBancaire;
 
     public Ouvrier() {
     }
@@ -143,6 +149,53 @@ public class Ouvrier {
 
     public void setStatut(String statut) {
         this.statut = statut;
+    }
+
+    public String getTypeRemuneration() {
+        return typeRemuneration;
+    }
+
+    public void setTypeRemuneration(String typeRemuneration) {
+        this.typeRemuneration = typeRemuneration;
+    }
+
+    public BigDecimal getSalaireMensuelFixe() {
+        return salaireMensuelFixe;
+    }
+
+    public void setSalaireMensuelFixe(BigDecimal salaireMensuelFixe) {
+        this.salaireMensuelFixe = salaireMensuelFixe;
+    }
+
+    public BigDecimal getTauxJournalier() {
+        return tauxJournalier;
+    }
+
+    public void setTauxJournalier(BigDecimal tauxJournalier) {
+        this.tauxJournalier = tauxJournalier;
+    }
+
+    public String getModePaiementDefaut() {
+        return modePaiementDefaut;
+    }
+
+    public void setModePaiementDefaut(String modePaiementDefaut) {
+        this.modePaiementDefaut = modePaiementDefaut;
+    }
+
+    public String getRibBancaire() {
+        return ribBancaire;
+    }
+
+    public void setRibBancaire(String ribBancaire) {
+        this.ribBancaire = ribBancaire;
+    }
+
+    public String getRibMasque() {
+        if (ribBancaire == null || ribBancaire.isBlank()) return "—";
+        String clean = ribBancaire.replaceAll("\\s+", "");
+        if (clean.length() <= 6) return clean;
+        return clean.substring(0, 4) + " •••• " + clean.substring(clean.length() - 4);
     }
 
     @Override
