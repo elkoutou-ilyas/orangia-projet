@@ -67,6 +67,21 @@ public class DashboardService {
         return analyticsDAO.findRhDashboardDetails();
     }
 
+    public Map<String, Object> obtenirSnapshotAnalytique(Utilisateur acteur, Long farmId,
+                                                         java.time.LocalDate debut, java.time.LocalDate fin) {
+        if (acteur == null || acteur.getRole() == null) {
+            throw new AuthorizationException("Session requise pour consulter les statistiques.");
+        }
+        Long effectiveFarm = acteur.getRole() == Role.RESPONSABLE ? acteur.getIdFerme() : farmId;
+        String space = switch (acteur.getRole()) {
+            case RH -> "RH";
+            case ADMINISTRATEUR -> "ADMIN";
+            case COMPTABLE -> "COMPTABLE";
+            case RESPONSABLE -> "RESPONSABLE";
+        };
+        return analyticsDAO.findRichSnapshot(space, effectiveFarm, debut, fin);
+    }
+
     private void exigerRole(Utilisateur u, Role role) {
         if (u == null || u.getIdUtilisateur() == null || u.getRole() != role)
             throw new AuthorizationException("Le tableau de bord est réservé au rôle " + role + ".");

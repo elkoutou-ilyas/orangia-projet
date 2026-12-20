@@ -99,6 +99,31 @@ public class SalaireService {
                 .sorted(java.util.Comparator.comparing(TarifOuvrier::getDateDebut))
                 .toList();
         if (tarifs.isEmpty()) {
+            Ouvrier ouvrier = ouvrierDAO != null ? ouvrierDAO.findById(idOuvrier).orElse(null) : null;
+            if (ouvrier != null && ouvrier.getTypeRemuneration() != null) {
+                ParametresTravailSnapshot paramsFallback = parametresSupplier.get();
+                BigDecimal montantFallback = switch (ouvrier.getTypeRemuneration().trim().toUpperCase()) {
+                    case "HORAIRE" -> paramsFallback != null && paramsFallback.tauxHoraire() != null
+                            ? paramsFallback.tauxHoraire() : ParametreSystemeService.DEFAULT_TAUX_HORAIRE;
+                    case "MENSUEL" -> ouvrier.getSalaireMensuelFixe() != null
+                            ? ouvrier.getSalaireMensuelFixe() : BigDecimal.ZERO;
+                    default -> ouvrier.getTauxJournalier() != null
+                            ? ouvrier.getTauxJournalier()
+                            : (paramsFallback != null && paramsFallback.tauxJournalier() != null
+                                ? paramsFallback.tauxJournalier() : ParametreSystemeService.DEFAULT_TAUX_JOURNALIER);
+                };
+                if (montantFallback.signum() > 0) {
+                    TarifOuvrier virtuel = new TarifOuvrier();
+                    virtuel.setIdOuvrier(idOuvrier);
+                    virtuel.setModeRemuneration(ouvrier.getTypeRemuneration().trim().toUpperCase());
+                    virtuel.setMontant(montantFallback);
+                    virtuel.setDateDebut(ouvrier.getDateEmbauche() != null && !ouvrier.getDateEmbauche().isAfter(dateDebut)
+                            ? ouvrier.getDateEmbauche() : dateDebut);
+                    tarifs = List.of(tarifDAO.save(virtuel));
+                }
+            }
+        }
+        if (tarifs.isEmpty()) {
             throw new BusinessException("Aucun tarif historique trouvé pour l'ouvrier " + idOuvrier);
         }
 
@@ -203,10 +228,16 @@ public class SalaireService {
         salaire.setStatut("CALCULE");
 
         validator.validateSalaire(salaire);
-        return salaireDAO.save(salaire);
+        Salaire saved = salaireDAO.save(salaire);
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
+        return saved;
     }
 
     private BigDecimal calculerHeuresValidees(Presence presence, boolean exigePointageReel) {
+        if (!exigePointageReel && presence.getHeuresTravaillees() != null
+                && presence.getHeuresTravaillees().signum() > 0) {
+            return presence.getHeuresTravaillees().setScale(2, RoundingMode.HALF_UP);
+        }
         LocalTime debut = exigePointageReel ? presence.getHeureArrivee()
                 : presence.getHeureArrivee() != null ? presence.getHeureArrivee() : presence.getHeureDebutAppliquee();
         LocalTime fin = exigePointageReel ? presence.getHeureDepart()
@@ -318,6 +349,9 @@ public class SalaireService {
                 .filter(p -> List.of("PRESENT", "RETARD", "PARTIEL").contains(
                         p.getStatutPresence() == null ? "" : p.getStatutPresence().trim().toUpperCase()))
                 .map(p -> {
+                    if (p.getHeuresTravaillees() != null && p.getHeuresTravaillees().signum() > 0) {
+                        return p.getHeuresTravaillees().setScale(2, RoundingMode.HALF_UP);
+                    }
                     boolean partiel = "PARTIEL".equalsIgnoreCase(p.getStatutPresence());
                     LocalTime debut = partiel ? p.getHeureArrivee()
                             : p.getHeureArrivee() != null ? p.getHeureArrivee() : p.getHeureDebutAppliquee();
@@ -328,6 +362,47 @@ public class SalaireService {
                             .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
+     * Compte les jours présents et les absences injustifiées validées d'un ouvrier sur la période.
+     */
+    public Map<String, Long> resumePresencesPeriode(Long idOuvrier, LocalDate dateDebut, LocalDate dateFin) {
+        validator.validateCalculationInput(idOuvrier, dateDebut, dateFin);
+        ParametresTravailSnapshot params = parametresSupplier.get();
+        Set<DayOfWeek> joursRepos = params != null && params.joursRepos() != null
+                ? params.joursRepos()
+                : ParametreSystemeService.DEFAULT_JOURS_REPOS;
+        long presents = 0;
+        long absencesInjustifiees = 0;
+        long absencesJustifiees = 0;
+        for (Presence p : presenceDAO.findValidatedByOuvrierId(idOuvrier)) {
+            LocalDate d = p.getDatePresence();
+            if (d == null || d.isBefore(dateDebut) || d.isAfter(dateFin)) continue;
+            String st = p.getStatutPresence() == null ? "" : p.getStatutPresence().trim().toUpperCase();
+            if (Set.of("PRESENT", "RETARD", "PARTIEL").contains(st)) {
+                presents++;
+            } else if ("ABSENT".equals(st) && !joursRepos.contains(d.getDayOfWeek())) {
+                if (p.isAbsenceJustifiee() && p.isJustificationAcceptee()) absencesJustifiees++;
+                else absencesInjustifiees++;
+            }
+        }
+        return Map.of("presents", presents,
+                "absencesInjustifiees", absencesInjustifiees,
+                "absencesJustifiees", absencesJustifiees);
+    }
+
+    public BigDecimal heuresRequisesJour() {
+        ParametresTravailSnapshot params = parametresSupplier.get();
+        if (params != null && params.heuresTravailJour() != null && params.heuresTravailJour().signum() > 0) {
+            return params.heuresTravailJour();
+        }
+        if (params != null && params.heureDebutTravail() != null && params.heureFinTravail() != null
+                && params.heureFinTravail().isAfter(params.heureDebutTravail())) {
+            return BigDecimal.valueOf(Duration.between(params.heureDebutTravail(), params.heureFinTravail()).toMinutes())
+                    .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+        }
+        return ParametreSystemeService.DEFAULT_HEURES_TRAVAIL_JOUR;
     }
 
     /**

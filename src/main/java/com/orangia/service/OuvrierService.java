@@ -44,7 +44,9 @@ public class OuvrierService {
         if (ouvrier.getStatut() == null || ouvrier.getStatut().isBlank()) {
             ouvrier.setStatut("ACTIF");
         }
-        return ouvrierDAO.save(ouvrier);
+        Ouvrier saved = ouvrierDAO.save(ouvrier);
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
+        return saved;
     }
 
     public void modifierOuvrier(Ouvrier ouvrier) {
@@ -52,6 +54,7 @@ public class OuvrierService {
         ouvrierDAO.findById(ouvrier.getIdOuvrier())
                 .orElseThrow(() -> new BusinessException("Ouvrier introuvable avec l'id : " + ouvrier.getIdOuvrier()));
         ouvrierDAO.update(ouvrier);
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
     }
 
     public void changerStatut(Long idOuvrier, String nouveauStatut) {
@@ -59,6 +62,7 @@ public class OuvrierService {
         ouvrierDAO.findById(idOuvrier)
                 .orElseThrow(() -> new BusinessException("Ouvrier introuvable avec l'id : " + idOuvrier));
         ouvrierDAO.updateStatut(idOuvrier, nouveauStatut.trim().toUpperCase());
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
     }
 
     public AffectationOuvrier affecterFerme(Long idOuvrier, Long idFerme, LocalDate dateDebut, String motif, Long creePar) {

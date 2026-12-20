@@ -44,6 +44,9 @@ public class ParametreSystemeService {
     public static final String CLE_JOURS_REPOS = "JOURS_REPOS";
     public static final String CLE_PRIME_CABRAN = "PRIME_CABRAN";
     public static final String CLE_ABSENCES_MAX_PRIME_CABRAN = "NOMBRE_ABSENCES_MAX_PRIME_CABRAN";
+    public static final String CLE_TAUX_HORAIRE = "TAUX_HORAIRE";
+    public static final String CLE_TAUX_JOURNALIER = "TAUX_JOURNALIER";
+    public static final String CLE_HEURES_TRAVAIL_JOUR = "HEURES_TRAVAIL_JOUR";
 
     public static final LocalTime DEFAULT_HEURE_DEBUT = LocalTime.of(7, 30);
     public static final LocalTime DEFAULT_HEURE_FIN = LocalTime.of(14, 30);
@@ -51,6 +54,9 @@ public class ParametreSystemeService {
             Collections.unmodifiableSet(EnumSet.of(DayOfWeek.SUNDAY));
     public static final BigDecimal DEFAULT_PRIME_CABRAN = new BigDecimal("800");
     public static final int DEFAULT_ABSENCES_MAX_CABRAN = 2;
+    public static final BigDecimal DEFAULT_TAUX_HORAIRE = new BigDecimal("13");
+    public static final BigDecimal DEFAULT_TAUX_JOURNALIER = new BigDecimal("120");
+    public static final BigDecimal DEFAULT_HEURES_TRAVAIL_JOUR = new BigDecimal("7");
 
     private static final DateTimeFormatter HEURE_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -67,12 +73,30 @@ public class ParametreSystemeService {
             LocalTime heureFinTravail,
             Set<DayOfWeek> joursRepos,
             BigDecimal primeCabran,
-            int nombreAbsencesMaxPrimeCabran
+            int nombreAbsencesMaxPrimeCabran,
+            BigDecimal tauxHoraire,
+            BigDecimal tauxJournalier,
+            BigDecimal heuresTravailJour
     ) {
         public ParametresTravailSnapshot {
             joursRepos = joursRepos == null
                     ? Collections.emptySet()
                     : Collections.unmodifiableSet(EnumSet.copyOf(joursRepos));
+            tauxHoraire = tauxHoraire == null ? DEFAULT_TAUX_HORAIRE : tauxHoraire;
+            tauxJournalier = tauxJournalier == null ? DEFAULT_TAUX_JOURNALIER : tauxJournalier;
+            heuresTravailJour = heuresTravailJour == null ? DEFAULT_HEURES_TRAVAIL_JOUR : heuresTravailJour;
+        }
+
+        public ParametresTravailSnapshot(
+                LocalTime heureDebutTravail,
+                LocalTime heureFinTravail,
+                Set<DayOfWeek> joursRepos,
+                BigDecimal primeCabran,
+                int nombreAbsencesMaxPrimeCabran
+        ) {
+            this(heureDebutTravail, heureFinTravail, joursRepos, primeCabran,
+                    nombreAbsencesMaxPrimeCabran, DEFAULT_TAUX_HORAIRE, DEFAULT_TAUX_JOURNALIER,
+                    DEFAULT_HEURES_TRAVAIL_JOUR);
         }
     }
 
@@ -143,6 +167,27 @@ public class ParametreSystemeService {
                 .orElse(DEFAULT_ABSENCES_MAX_CABRAN);
     }
 
+    public BigDecimal getTauxHoraire() {
+        authorizationService.requireAuthenticated();
+        return findByName(CLE_TAUX_HORAIRE)
+                .map(p -> parseBigDecimal(p.getValeur(), CLE_TAUX_HORAIRE))
+                .orElse(DEFAULT_TAUX_HORAIRE);
+    }
+
+    public BigDecimal getTauxJournalier() {
+        authorizationService.requireAuthenticated();
+        return findByName(CLE_TAUX_JOURNALIER)
+                .map(p -> parseBigDecimal(p.getValeur(), CLE_TAUX_JOURNALIER))
+                .orElse(DEFAULT_TAUX_JOURNALIER);
+    }
+
+    public BigDecimal getHeuresTravailJour() {
+        authorizationService.requireAuthenticated();
+        return findByName(CLE_HEURES_TRAVAIL_JOUR)
+                .map(p -> parseBigDecimal(p.getValeur(), CLE_HEURES_TRAVAIL_JOUR))
+                .orElse(DEFAULT_HEURES_TRAVAIL_JOUR);
+    }
+
     public ParametresTravailSnapshot getParametresTravailSnapshot() {
         authorizationService.requireAuthenticated();
         return new ParametresTravailSnapshot(
@@ -150,7 +195,10 @@ public class ParametreSystemeService {
                 getHeureFinTravail(),
                 getJoursRepos(),
                 getPrimeCabran(),
-                getNombreAbsencesMaxPrimeCabran()
+                getNombreAbsencesMaxPrimeCabran(),
+                getTauxHoraire(),
+                getTauxJournalier(),
+                getHeuresTravailJour()
         );
     }
 
@@ -234,6 +282,46 @@ public class ParametreSystemeService {
             upsertAndAudit(CLE_ABSENCES_MAX_PRIME_CABRAN, String.valueOf(maxAbsencesInjustifiees),
                     "Nombre max absences injustifiées pour conserver prime", admin, now, conn);
         });
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
+    }
+
+    /**
+     * Met à jour le taux horaire (DH/h), le taux journalier par défaut (DH/jour)
+     * et le nombre d'heures de travail requises par jour.
+     */
+    public void updateTauxRemuneration(BigDecimal tauxHoraire, BigDecimal tauxJournalier, BigDecimal heuresJour) {
+        UserSession admin = authorizationService.requirePermission(Permission.PARAMETRES_GERER);
+        if (tauxHoraire == null || tauxHoraire.signum() <= 0) {
+            throw new BusinessException("Le taux horaire doit être strictement positif (ex. 13 DH/h).");
+        }
+        if (tauxJournalier == null || tauxJournalier.signum() <= 0) {
+            throw new BusinessException("Le taux journalier doit être strictement positif.");
+        }
+        if (heuresJour == null || heuresJour.signum() <= 0 || heuresJour.compareTo(new BigDecimal("24")) > 0) {
+            throw new BusinessException("Le nombre d'heures par jour doit être compris entre 0 et 24.");
+        }
+        OffsetDateTime now = OffsetDateTime.now();
+        transactionManager.executeInTransactionVoid(conn -> {
+            upsertAndAudit(CLE_TAUX_HORAIRE, tauxHoraire.stripTrailingZeros().toPlainString(),
+                    "Taux horaire standard appliqué aux ouvriers horaires (DH/h)", admin, now, conn);
+            upsertAndAudit(CLE_TAUX_JOURNALIER, tauxJournalier.stripTrailingZeros().toPlainString(),
+                    "Taux journalier par défaut pour les ouvriers journaliers (DH/jour)", admin, now, conn);
+            upsertAndAudit(CLE_HEURES_TRAVAIL_JOUR, heuresJour.stripTrailingZeros().toPlainString(),
+                    "Nombre d'heures de travail requises par journée normale", admin, now, conn);
+        });
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
+    }
+
+    public void updateTauxHoraire(BigDecimal tauxHoraire) {
+        UserSession admin = authorizationService.requirePermission(Permission.PARAMETRES_GERER);
+        if (tauxHoraire == null || tauxHoraire.signum() <= 0) {
+            throw new BusinessException("Le taux horaire doit être strictement positif (ex. 13 DH/h).");
+        }
+        OffsetDateTime now = OffsetDateTime.now();
+        transactionManager.executeInTransactionVoid(conn ->
+                upsertAndAudit(CLE_TAUX_HORAIRE, tauxHoraire.stripTrailingZeros().toPlainString(),
+                        "Taux horaire standard appliqué aux ouvriers horaires (DH/h)", admin, now, conn));
+        com.orangia.util.DashboardRefreshBus.notifyDataChanged();
     }
 
     private void upsertAndAudit(
