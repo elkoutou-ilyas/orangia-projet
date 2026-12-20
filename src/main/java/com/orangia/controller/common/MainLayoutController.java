@@ -203,6 +203,7 @@ public class MainLayoutController implements AutoCloseable {
         afficherUtilisateur(session);
         construireMenu();
         afficherMessage(null, false);
+        rafraichirBadgeNotifications(session.idUtilisateur());
         ouvrirDefaut();
     }
 
@@ -446,7 +447,20 @@ public class MainLayoutController implements AutoCloseable {
             if (type == ExpeditionsComptableController.class) {
                 return new ExpeditionsComptableController();
             }
-            if (type == NotificationController.class) return new NotificationController(new NotificationService(new NotificationDAOImpl()));
+            if (type == NotificationController.class) {
+                NotificationController nc = new NotificationController(
+                        new NotificationService(new NotificationDAOImpl(), new UtilisateurDAOImpl()),
+                        () -> {
+                            try (Connection connection = DatabaseConnection.getConnection()) {
+                                return new FermeDAOImpl(connection).findAll();
+                            } catch (java.sql.SQLException e) {
+                                return List.of();
+                            }
+                        });
+                nc.setOnNotificationsChanged(() -> sessionManager.getCurrentSession()
+                        .ifPresent(s -> rafraichirBadgeNotifications(s.idUtilisateur())));
+                return nc;
+            }
             if (type == RapportController.class) return new RapportController(new RapportService(
                     new RecolteDAOImpl(), new ExpeditionDAOImpl(), new com.orangia.dao.impl.DepenseDAOImpl(),
                     new com.orangia.dao.impl.DemandeDepenseDAOImpl(),
@@ -572,7 +586,10 @@ public class MainLayoutController implements AutoCloseable {
                 Connection connection = ouvrirConnexionPage(runner);
                 return new FermeService(connection, new FermeDAOImpl(connection), new UtilisateurDAOImpl());
             }, service -> c.init(newFichePresenceService(), newPresenceService(), service,
-                    new DocumentService(), acteur));
+                    new DocumentService(),
+                    new OuvrierService(new OuvrierDAOImpl(), new AffectationOuvrierDAOImpl(), new TarifOuvrierDAOImpl(), null),
+                    parametreSystemeService,
+                    acteur));
         } else if (controller instanceof AffectationsController c) {
             c.init(new AffectationService(new AffectationOuvrierDAOImpl()), acteur);
         } else if (controller instanceof SalairesController c) {
@@ -639,6 +656,23 @@ public class MainLayoutController implements AutoCloseable {
         } else if (controller instanceof NotificationController c) {
             c.setUtilisateurConnecte(acteur);
         }
+    }
+
+    private void rafraichirBadgeNotifications(Long idUtilisateur) {
+        if (closed || notificationButton == null || idUtilisateur == null) return;
+        Task<Integer> tache = new Task<>() {
+            @Override protected Integer call() {
+                return new NotificationService(new NotificationDAOImpl()).compterNonLues(idUtilisateur);
+            }
+        };
+        tache.setOnSucceeded(e -> {
+            if (closed || notificationButton == null) return;
+            Integer count = tache.getValue();
+            notificationButton.setText(count != null && count > 0
+                    ? "Notifications (" + count + ")"
+                    : "Notifications");
+        });
+        databaseExecutor.execute(tache);
     }
 
     private <T> void lancerInitialisation(DatabaseTaskRunner runner, java.util.concurrent.Callable<T> factory,

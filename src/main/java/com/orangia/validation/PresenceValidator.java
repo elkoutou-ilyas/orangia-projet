@@ -3,11 +3,14 @@ package com.orangia.validation;
 import com.orangia.exception.BusinessException;
 import com.orangia.model.Presence;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
 
 public class PresenceValidator {
+
+    private static final BigDecimal MAX_HEURES_JOUR = BigDecimal.valueOf(24);
 
     public void validatePresence(Presence presence) {
         Objects.requireNonNull(presence, "La présence ne peut pas être nulle.");
@@ -26,6 +29,12 @@ public class PresenceValidator {
         }
         if (presence.getStatutPresence() == null || presence.getStatutPresence().trim().isEmpty()) {
             throw new BusinessException("Le statut de présence est obligatoire.");
+        }
+        if (presence.getHeuresTravaillees() != null) {
+            if (presence.getHeuresTravaillees().compareTo(BigDecimal.ZERO) < 0
+                    || presence.getHeuresTravaillees().compareTo(MAX_HEURES_JOUR) > 0) {
+                throw new BusinessException("Les heures travaillées doivent être comprises entre 0 et 24 heures.");
+            }
         }
 
         validateTimeRange(presence.getHeureArrivee(), presence.getHeureDepart(), "arrivée / départ");

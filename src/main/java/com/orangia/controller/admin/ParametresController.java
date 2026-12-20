@@ -80,6 +80,15 @@ public class ParametresController implements TaskScopedController {
     private TextField absencesMaxField;
 
     @FXML
+    private TextField tauxHoraireField;
+
+    @FXML
+    private TextField tauxJournalierField;
+
+    @FXML
+    private TextField heuresTravailJourField;
+
+    @FXML
     private Button enregistrerHorairesButton;
 
     @FXML
@@ -87,6 +96,9 @@ public class ParametresController implements TaskScopedController {
 
     @FXML
     private Button enregistrerPrimeButton;
+
+    @FXML
+    private Button enregistrerTauxButton;
 
     @FXML
     private Button rafraichirButton;
@@ -237,6 +249,20 @@ public class ParametresController implements TaskScopedController {
     }
 
     @FXML
+    private void handleEnregistrerTaux() {
+        try {
+            BigDecimal tauxHoraire = lireMontant(tauxHoraireField, "taux horaire (DH/h)");
+            BigDecimal tauxJournalier = lireMontant(tauxJournalierField, "taux journalier (DH/jour)");
+            BigDecimal heuresJour = lireMontant(heuresTravailJourField, "heures de travail par jour");
+            executerMiseAJour(() -> parametreService.updateTauxRemuneration(tauxHoraire, tauxJournalier, heuresJour),
+                    "Taux horaire (" + tauxHoraire.stripTrailingZeros().toPlainString()
+                            + " DH/h), taux journalier et heures requises enregistrés.");
+        } catch (IllegalArgumentException | BusinessException e) {
+            afficherMessage(e.getMessage(), true);
+        }
+    }
+
+    @FXML
     private void handleRafraichir() {
         charger();
     }
@@ -289,6 +315,18 @@ public class ParametresController implements TaskScopedController {
         }
         if (absencesMaxField != null) {
             absencesMaxField.setText(String.valueOf(snapshot.nombreAbsencesMaxPrimeCabran()));
+        }
+        if (tauxHoraireField != null) {
+            tauxHoraireField.setText(snapshot.tauxHoraire() == null
+                    ? "" : snapshot.tauxHoraire().stripTrailingZeros().toPlainString());
+        }
+        if (tauxJournalierField != null) {
+            tauxJournalierField.setText(snapshot.tauxJournalier() == null
+                    ? "" : snapshot.tauxJournalier().stripTrailingZeros().toPlainString());
+        }
+        if (heuresTravailJourField != null) {
+            heuresTravailJourField.setText(snapshot.heuresTravailJour() == null
+                    ? "" : snapshot.heuresTravailJour().stripTrailingZeros().toPlainString());
         }
     }
 
@@ -370,6 +408,9 @@ public class ParametresController implements TaskScopedController {
         }
         if (enregistrerPrimeButton != null) {
             enregistrerPrimeButton.setDisable(desactiver);
+        }
+        if (enregistrerTauxButton != null) {
+            enregistrerTauxButton.setDisable(desactiver);
         }
         if (rafraichirButton != null) {
             rafraichirButton.setDisable(desactiver);
