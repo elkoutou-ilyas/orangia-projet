@@ -1,12 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.PaiementsSalairesController">
-  <Label text="Paiements des salaires" styleClass="titre"/>
-  <FlowPane hgap="10" vgap="10">
-    <ComboBox fx:id="ferme" promptText="Sélectionner une ferme" prefWidth="240"/>
-    <DatePicker fx:id="date" promptText="Date"/>
-  </FlowPane>
-  <Button text="Payer tous les ouvriers" onAction="#payerTous"/>
-  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      spacing="14" styleClass="page" stylesheets="@style.css, @../../css/analytics-dashboard.css"
+      fx:controller="com.orangia.controller.rh.PaiementsSalairesController">
+  <padding><Insets top="18" right="22" bottom="20" left="22"/></padding>
+
+  <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dash-header-card">
+    <VBox spacing="2">
+      <Label text="Paiements des salaires &amp; Virements RIB" styleClass="dash-title"/>
+      <Label text="Confirmez les paiements par ferme (Espèces ou Virement RIB bancaire avec preuve et référence de virement)." styleClass="dash-subtitle"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="📄 Exporter PDF" onAction="#exporterPdf" styleClass="dash-btn-secondary" minHeight="34"/>
+  </HBox>
+
+  <HBox spacing="12">
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-blue" HBox.hgrow="ALWAYS">
+      <Label text="Total salaires (ferme)" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiTotalDu" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-green" HBox.hgrow="ALWAYS">
+      <Label text="Payés via Virement RIB" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiVirementsRib" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-cyan" HBox.hgrow="ALWAYS">
+      <Label text="Payés en Espèces" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiEspeces" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-orange" HBox.hgrow="ALWAYS">
+      <Label text="Reste à payer" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiReste" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+  </HBox>
+
+  <VBox spacing="10" styleClass="dash-card" VBox.vgrow="ALWAYS">
+    <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Ferme :" styleClass="dash-filter-label"/>
+      <ComboBox fx:id="ferme" promptText="Sélectionner une ferme" prefWidth="210" minHeight="34"/>
+      <Label text="Statut :" styleClass="dash-filter-label"/>
+      <ComboBox fx:id="filtreStatut" promptText="Tous" prefWidth="150" minHeight="34"/>
+      <Label text="Date :" styleClass="dash-filter-label"/>
+      <DatePicker fx:id="date" promptText="Date paiement" prefWidth="145" minHeight="34"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="✓ Confirmer la ligne" onAction="#payerSelection" styleClass="dash-btn-primary" minHeight="34"/>
+      <Button text="✓✓ Confirmer toute la ferme" onAction="#payerTous" styleClass="dash-btn-green" minHeight="34"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+    <Label fx:id="infoLabel" text="Les paiements par Virement RIB reçoivent automatiquement une référence unique et le statut « Virement RIB effectué »."
+           styleClass="dash-subtitle" wrapText="true"/>
+  </VBox>
 </VBox>

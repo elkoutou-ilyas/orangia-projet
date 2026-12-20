@@ -1,31 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.OuvriersController">
-  <Label text="Ouvriers" styleClass="titre"/>
-  <FlowPane hgap="10" vgap="10">
-    <TextField fx:id="code" promptText="Code"/>
-    <TextField fx:id="nom" promptText="Nom"/>
-    <TextField fx:id="prenom" promptText="Prénom"/>
-    <TextField fx:id="cin" promptText="CIN"/>
-    <TextField fx:id="poste" promptText="Poste"/>
-    <ComboBox fx:id="contrat" promptText="Sélectionner un contrat" prefWidth="190"/>
-    <ComboBox fx:id="categorie" promptText="Sélectionner une catégorie" prefWidth="190"/>
-    <TextField fx:id="telephone" promptText="Téléphone"/>
-    <DatePicker fx:id="embauche" promptText="Embauche"/>
-    <ComboBox fx:id="fermeCreation" promptText="Ferme d’affectation à la création" prefWidth="250"/>
-  </FlowPane>
-  <HBox spacing="8" alignment="CENTER_LEFT">
-    <Button text="Créer" onAction="#creer" minHeight="36"/>
-    <Button text="Modifier" onAction="#modifier" minHeight="36"/>
-    <Button text="Désactiver" onAction="#desactiver" minHeight="36"/>
-    <Button text="Réactiver" onAction="#reactiver" minHeight="36"/>
-    <TextField fx:id="recherche" promptText="Rechercher" prefWidth="160" minHeight="36"/>
-    <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="180" minHeight="36"/>
-    <Button text="Filtrer" onAction="#filtrer" minHeight="36"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      spacing="14" styleClass="page" stylesheets="@style.css, @../../css/analytics-dashboard.css"
+      fx:controller="com.orangia.controller.rh.OuvriersController">
+  <padding><Insets top="18" right="22" bottom="20" left="22"/></padding>
+
+  <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dash-header-card">
+    <VBox spacing="2">
+      <Label text="Gestion du personnel &amp; profils de paie" styleClass="dash-title"/>
+      <Label text="Ajoutez les ouvriers avec leur type de rémunération, salaire mensuel/journalier et méthode de paiement (Espèces / RIB)." styleClass="dash-subtitle"/>
+    </VBox>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button fx:id="transfererButton" text="Transférer l’ouvrier sélectionné" onAction="#ouvrirTransfert" disable="true" styleClass="green-button" minHeight="36"/>
+    <Label fx:id="messageLabel" styleClass="dash-badge-blue" wrapText="true"/>
   </HBox>
-  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
-  <Label fx:id="messageLabel" styleClass="sous-titre" wrapText="true"/>
+
+  <VBox spacing="10" styleClass="dash-card">
+    <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+    <Label text="Fiche ouvrier &amp; rémunération" styleClass="dash-section-title"/>
+    <GridPane hgap="10" vgap="10">
+      <columnConstraints>
+        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="20" hgrow="ALWAYS"/>
+      </columnConstraints>
+
+      <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+        <Label text="Code *" styleClass="dash-filter-label"/>
+        <TextField fx:id="code" promptText="OUV-007"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+        <Label text="Nom *" styleClass="dash-filter-label"/>
+        <TextField fx:id="nom" promptText="Nom"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+        <Label text="Prénom *" styleClass="dash-filter-label"/>
+        <TextField fx:id="prenom" promptText="Prénom"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="0">
+        <Label text="CIN *" styleClass="dash-filter-label"/>
+        <TextField fx:id="cin" promptText="AB123456"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="4" GridPane.rowIndex="0">
+        <Label text="Téléphone" styleClass="dash-filter-label"/>
+        <TextField fx:id="telephone" promptText="06XXXXXXXX"/>
+      </VBox>
+
+      <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+        <Label text="Poste *" styleClass="dash-filter-label"/>
+        <TextField fx:id="poste" promptText="Ouvrier agricole"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+        <Label text="Contrat" styleClass="dash-filter-label"/>
+        <ComboBox fx:id="contrat" promptText="Contrat" maxWidth="Infinity"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1">
+        <Label text="Catégorie *" styleClass="dash-filter-label"/>
+        <ComboBox fx:id="categorie" promptText="Catégorie" maxWidth="Infinity"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="1">
+        <Label text="Date d'embauche *" styleClass="dash-filter-label"/>
+        <DatePicker fx:id="embauche" promptText="Embauche" maxWidth="Infinity"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="4" GridPane.rowIndex="1">
+        <Label text="Ferme initiale *" styleClass="dash-filter-label"/>
+        <ComboBox fx:id="fermeCreation" promptText="Ferme d'affectation" maxWidth="Infinity"/>
+      </VBox>
+
+      <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2">
+        <Label text="Type de rémunération *" styleClass="dash-filter-label"/>
+        <ComboBox fx:id="typeRemuneration" promptText="Journalier / Horaire / Mensuel" maxWidth="Infinity"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+        <Label fx:id="montantLabel" text="Taux journalier (DH)" styleClass="dash-filter-label"/>
+        <TextField fx:id="montantRemuneration" promptText="ex. 120 ou 3000"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="2">
+        <Label text="Méthode de paiement *" styleClass="dash-filter-label"/>
+        <ComboBox fx:id="modePaiement" promptText="Espèces / Virement RIB" maxWidth="Infinity"/>
+      </VBox>
+      <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="2" GridPane.columnSpan="2">
+        <Label text="RIB bancaire (obligatoire si Virement RIB)" styleClass="dash-filter-label"/>
+        <TextField fx:id="ribBancaire" promptText="24 chiffres (ex. 230810123456789012345678)"/>
+      </VBox>
+    </GridPane>
+
+    <HBox spacing="8" alignment="CENTER_LEFT" style="-fx-padding: 6 0 0 0;">
+      <Button text="＋ Créer l'ouvrier" onAction="#creer" styleClass="dash-btn-primary" minHeight="34"/>
+      <Button text="Modifier" onAction="#modifier" styleClass="dash-btn-secondary" minHeight="34"/>
+      <Button text="Désactiver" onAction="#desactiver" styleClass="dash-btn-secondary" minHeight="34"/>
+      <Button text="Réactiver" onAction="#reactiver" styleClass="dash-btn-secondary" minHeight="34"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button fx:id="transfererButton" text="⇄ Transférer vers une autre ferme" onAction="#ouvrirTransfert" disable="true" styleClass="dash-btn-green" minHeight="34"/>
+    </HBox>
+  </VBox>
+
+  <VBox spacing="10" styleClass="dash-card" VBox.vgrow="ALWAYS">
+    <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <TextField fx:id="recherche" promptText="🔍 Rechercher par code, nom, CIN, RIB..." prefWidth="280" minHeight="34"/>
+      <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="200" minHeight="34"/>
+      <ComboBox fx:id="typeFiltre" promptText="Tous les types" prefWidth="170" minHeight="34"/>
+      <Button text="Filtrer" onAction="#filtrer" styleClass="dash-btn-secondary" minHeight="34"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="statsLabel" styleClass="dash-subtitle"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+  </VBox>
 </VBox>
