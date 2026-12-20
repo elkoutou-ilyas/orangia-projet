@@ -34,9 +34,10 @@ public class PresenceDAOImpl implements PresenceDAO {
                 INSERT INTO presence (
                     id_fiche, id_ouvrier, date_presence, statut_presence,
                     heure_arrivee, heure_depart, heure_debut_appliquee, heure_fin_appliquee,
+                    heures_travaillees, horaire_complet,
                     absence_justifiee, justification_acceptee, observation
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conn = openConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -49,9 +50,15 @@ public class PresenceDAOImpl implements PresenceDAO {
             setTimeOrNull(ps, 6, presence.getHeureDepart());
             setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee());
             setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
-            ps.setBoolean(9, presence.isAbsenceJustifiee());
-            ps.setBoolean(10, presence.isJustificationAcceptee());
-            ps.setString(11, presence.getObservation());
+            if (presence.getHeuresTravaillees() != null) {
+                ps.setBigDecimal(9, presence.getHeuresTravaillees());
+            } else {
+                ps.setNull(9, Types.NUMERIC);
+            }
+            ps.setBoolean(10, presence.isHoraireComplet());
+            ps.setBoolean(11, presence.isAbsenceJustifiee());
+            ps.setBoolean(12, presence.isJustificationAcceptee());
+            ps.setString(13, presence.getObservation());
 
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -70,16 +77,20 @@ public class PresenceDAOImpl implements PresenceDAO {
         String sql = """
                 INSERT INTO presence (id_fiche, id_ouvrier, date_presence, statut_presence,
                     heure_arrivee, heure_depart, heure_debut_appliquee, heure_fin_appliquee,
+                    heures_travaillees, horaire_complet,
                     absence_justifiee, justification_acceptee, observation)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, presence.getIdFiche()); ps.setLong(2, presence.getIdOuvrier());
             ps.setDate(3, Date.valueOf(presence.getDatePresence())); ps.setString(4, presence.getStatutPresence());
             setTimeOrNull(ps, 5, presence.getHeureArrivee()); setTimeOrNull(ps, 6, presence.getHeureDepart());
             setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee()); setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
-            ps.setBoolean(9, presence.isAbsenceJustifiee()); ps.setBoolean(10, presence.isJustificationAcceptee());
-            ps.setString(11, presence.getObservation());
+            if (presence.getHeuresTravaillees() != null) ps.setBigDecimal(9, presence.getHeuresTravaillees());
+            else ps.setNull(9, Types.NUMERIC);
+            ps.setBoolean(10, presence.isHoraireComplet());
+            ps.setBoolean(11, presence.isAbsenceJustifiee()); ps.setBoolean(12, presence.isJustificationAcceptee());
+            ps.setString(13, presence.getObservation());
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) { if (rs.next()) presence.setIdPresence(rs.getLong(1)); }
             return presence;
@@ -92,6 +103,7 @@ public class PresenceDAOImpl implements PresenceDAO {
                 UPDATE presence
                 SET id_fiche = ?, id_ouvrier = ?, date_presence = ?, statut_presence = ?,
                     heure_arrivee = ?, heure_depart = ?, heure_debut_appliquee = ?, heure_fin_appliquee = ?,
+                    heures_travaillees = ?, horaire_complet = ?,
                     absence_justifiee = ?, justification_acceptee = ?, observation = ?
                 WHERE id_presence = ?
                 """;
@@ -106,10 +118,16 @@ public class PresenceDAOImpl implements PresenceDAO {
             setTimeOrNull(ps, 6, presence.getHeureDepart());
             setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee());
             setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
-            ps.setBoolean(9, presence.isAbsenceJustifiee());
-            ps.setBoolean(10, presence.isJustificationAcceptee());
-            ps.setString(11, presence.getObservation());
-            ps.setLong(12, presence.getIdPresence());
+            if (presence.getHeuresTravaillees() != null) {
+                ps.setBigDecimal(9, presence.getHeuresTravaillees());
+            } else {
+                ps.setNull(9, Types.NUMERIC);
+            }
+            ps.setBoolean(10, presence.isHoraireComplet());
+            ps.setBoolean(11, presence.isAbsenceJustifiee());
+            ps.setBoolean(12, presence.isJustificationAcceptee());
+            ps.setString(13, presence.getObservation());
+            ps.setLong(14, presence.getIdPresence());
 
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -123,6 +141,7 @@ public class PresenceDAOImpl implements PresenceDAO {
                 UPDATE presence
                 SET id_fiche = ?, id_ouvrier = ?, date_presence = ?, statut_presence = ?,
                     heure_arrivee = ?, heure_depart = ?, heure_debut_appliquee = ?, heure_fin_appliquee = ?,
+                    heures_travaillees = ?, horaire_complet = ?,
                     absence_justifiee = ?, justification_acceptee = ?, observation = ?
                 WHERE id_presence = ?
                 """;
@@ -135,10 +154,16 @@ public class PresenceDAOImpl implements PresenceDAO {
             setTimeOrNull(ps, 6, presence.getHeureDepart());
             setTimeOrNull(ps, 7, presence.getHeureDebutAppliquee());
             setTimeOrNull(ps, 8, presence.getHeureFinAppliquee());
-            ps.setBoolean(9, presence.isAbsenceJustifiee());
-            ps.setBoolean(10, presence.isJustificationAcceptee());
-            ps.setString(11, presence.getObservation());
-            ps.setLong(12, presence.getIdPresence());
+            if (presence.getHeuresTravaillees() != null) {
+                ps.setBigDecimal(9, presence.getHeuresTravaillees());
+            } else {
+                ps.setNull(9, Types.NUMERIC);
+            }
+            ps.setBoolean(10, presence.isHoraireComplet());
+            ps.setBoolean(11, presence.isAbsenceJustifiee());
+            ps.setBoolean(12, presence.isJustificationAcceptee());
+            ps.setString(13, presence.getObservation());
+            ps.setLong(14, presence.getIdPresence());
             if (ps.executeUpdate() != 1) throw new IllegalStateException("La présence n'existe plus.");
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la mise à jour transactionnelle de la présence.", e);
@@ -366,6 +391,8 @@ public class PresenceDAOImpl implements PresenceDAO {
         p.setAbsenceJustifiee(rs.getBoolean("absence_justifiee"));
         p.setJustificationAcceptee(rs.getBoolean("justification_acceptee"));
         p.setObservation(rs.getString("observation"));
+        try { p.setHeuresTravaillees(rs.getBigDecimal("heures_travaillees")); } catch (SQLException ignored) {}
+        try { p.setHoraireComplet(rs.getBoolean("horaire_complet")); } catch (SQLException ignored) {}
         return p;
     }
 }

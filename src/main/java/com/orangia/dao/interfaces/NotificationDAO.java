@@ -14,9 +14,21 @@ public interface NotificationDAO {
 
     List<Notification> findUnreadByDestinataireId(Long idUtilisateur);
 
+    default List<Notification> findByExpediteurId(Long idExpediteur) {
+        return List.of();
+    }
+
     Notification save(Notification notification);
 
     void update(Notification notification);
 
     void markAsRead(Long idNotification);
+
+    default void markAllAsRead(Long idUtilisateur) {
+        for (Notification n : findUnreadByDestinataireId(idUtilisateur)) {
+            if (n.getIdNotification() != null) {
+                markAsRead(n.getIdNotification());
+            }
+        }
+    }
 }
