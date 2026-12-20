@@ -1,28 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="18" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.PresencesController">
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="16" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.responsable.PresencesController">
     <VBox spacing="3">
-        <Label text="Présences" styleClass="titre"/>
-        <Label text="Liste journalière des ouvriers affectés à votre ferme" styleClass="sous-titre"/>
+        <Label text="Présences &amp; heures de la ferme" styleClass="titre"/>
+        <Label text="Déclaration journalière des ouvriers présents, des heures effectuées et de la photo de pointage" styleClass="sous-titre"/>
     </VBox>
     <VBox spacing="12" styleClass="carte">
         <Label text="Fiche journalière" styleClass="section"/>
         <HBox spacing="12" alignment="CENTER_LEFT">
             <DatePicker fx:id="date" promptText="Date de présence"/>
             <Button text="Charger les ouvriers" onAction="#preparer" styleClass="secondaire"/>
+            <Button fx:id="toutPresentButton" text="Tout présent" onAction="#toutPresent" styleClass="secondaire" disable="true"/>
+            <Button fx:id="toutAbsentButton" text="Tout absent" onAction="#toutAbsent" styleClass="secondaire" disable="true"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="etat" text="Choisissez une date pour préparer la fiche." styleClass="sous-titre"/>
         </HBox>
-        <Label text="Cochez uniquement les ouvriers absents. Les cases non cochées sont enregistrées comme présents." styleClass="aide" wrapText="true"/>
+        <Label text="Cochez « Présent ? » pour chaque ouvrier présent. Si un ouvrier n'a pas complété la journée (ex. moins de 7h), modifiez directement ses heures travaillées puis importez la photo de la feuille de présence." styleClass="aide" wrapText="true"/>
     </VBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="Aucune fiche chargée"/></placeholder>
     </TableView>
     <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Label fx:id="importEtat" text="" styleClass="sous-titre" wrapText="true"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="voirPhotosButton" text="Voir photo (0)" onAction="#voirPhotos" styleClass="secondaire" disable="true"/>
+        <Button fx:id="importerPresenceButton" text="Importer photo de présence" onAction="#importerPresence" styleClass="secondaire"/>
         <Button fx:id="enregistrerButton" text="Enregistrer la fiche" onAction="#enregistrer"/>
-        <Button fx:id="importerPresenceButton" text="Importer présence" onAction="#importerPresence" styleClass="secondaire"/>
         <Button fx:id="transmettreButton" text="Transmettre au RH" onAction="#transmettre" styleClass="primaire"/>
     </HBox>
-    <Label fx:id="importEtat" text="" styleClass="sous-titre" wrapText="true"/>
 </VBox>

@@ -125,12 +125,11 @@
                         </VBox>
 
                         <VBox spacing="10" styleClass="panel"
-                              GridPane.columnIndex="0" GridPane.rowIndex="1"
-                              GridPane.columnSpan="2">
+                              GridPane.columnIndex="0" GridPane.rowIndex="1">
                             <padding>
                                 <Insets top="14" right="14" bottom="14" left="14"/>
                             </padding>
-                            <Label text="Prime Cabran" styleClass="panel-title"/>
+                            <Label text="Prime mensuelle Cabran / Caporal" styleClass="panel-title"/>
                             <GridPane hgap="10" vgap="8">
                                 <columnConstraints>
                                     <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
@@ -139,20 +138,63 @@
                                 <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
                                     <Label text="Montant de la prime (DH)" styleClass="field-label"/>
                                     <TextField fx:id="primeCabranField"
-                                               promptText="0.00"
+                                               promptText="800.00"
                                                styleClass="text-field"/>
                                 </VBox>
                                 <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
                                     <Label text="Absences injustifiées maximales" styleClass="field-label"/>
                                     <TextField fx:id="absencesMaxField"
-                                               promptText="0"
+                                               promptText="2"
                                                styleClass="text-field"/>
                                 </VBox>
                             </GridPane>
+                            <Label text="Si le Cabran dépasse ce nombre d'absences, la prime n'est pas versée."
+                                   styleClass="muted-label" wrapText="true"/>
+                            <Region VBox.vgrow="ALWAYS"/>
                             <HBox alignment="CENTER_RIGHT">
                                 <Button fx:id="enregistrerPrimeButton"
                                         text="Enregistrer la prime Cabran"
                                         onAction="#handleEnregistrerPrime"
+                                        styleClass="primary-button"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="10" styleClass="panel"
+                              GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+                            <Label text="Taux de rémunération &amp; pointage" styleClass="panel-title"/>
+                            <GridPane hgap="10" vgap="8">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Saisir Taux horaire (DH/h)" styleClass="field-label"/>
+                                    <TextField fx:id="tauxHoraireField"
+                                               promptText="13.00"
+                                               styleClass="text-field"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Taux journalier défaut (DH/jour)" styleClass="field-label"/>
+                                    <TextField fx:id="tauxJournalierField"
+                                               promptText="120.00"
+                                               styleClass="text-field"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                    <Label text="Heures de travail requises par jour (h)" styleClass="field-label"/>
+                                    <TextField fx:id="heuresTravailJourField"
+                                               promptText="7"
+                                               styleClass="text-field"/>
+                                </VBox>
+                            </GridPane>
+                            <Label text="Appliqué automatiquement aux ouvriers horaires lors du pointage et du calcul des salaires."
+                                   styleClass="muted-label" wrapText="true"/>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button fx:id="enregistrerTauxButton"
+                                        text="Enregistrer les taux"
+                                        onAction="#handleEnregistrerTaux"
                                         styleClass="primary-button"/>
                             </HBox>
                         </VBox>

@@ -31,8 +31,10 @@ public class OuvrierDAOImpl implements OuvrierDAO {
     public Ouvrier save(Ouvrier ouvrier) {
         String sql = """
                 INSERT INTO ouvrier (code_ouvrier, nom, prenom, cin, date_naissance, poste, type_contrat,
-                                     telephone, adresse, date_embauche, categorie_ouvrier, statut)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                     telephone, adresse, date_embauche, categorie_ouvrier, statut,
+                                     type_remuneration, salaire_mensuel_fixe, taux_journalier,
+                                     mode_paiement_defaut, rib_bancaire)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conn = openConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -49,6 +51,11 @@ public class OuvrierDAOImpl implements OuvrierDAO {
             setNullableDate(ps, 10, ouvrier.getDateEmbauche());
             ps.setString(11, ouvrier.getCategorieOuvrier());
             ps.setString(12, ouvrier.getStatut() != null ? ouvrier.getStatut() : "ACTIF");
+            ps.setString(13, ouvrier.getTypeRemuneration() != null ? ouvrier.getTypeRemuneration() : "JOURNALIER");
+            setNullableDecimal(ps, 14, ouvrier.getSalaireMensuelFixe());
+            setNullableDecimal(ps, 15, ouvrier.getTauxJournalier());
+            ps.setString(16, ouvrier.getModePaiementDefaut() != null ? ouvrier.getModePaiementDefaut() : "ESPECE");
+            ps.setString(17, ouvrier.getRibBancaire());
 
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -68,7 +75,9 @@ public class OuvrierDAOImpl implements OuvrierDAO {
                 UPDATE ouvrier
                 SET code_ouvrier = ?, nom = ?, prenom = ?, cin = ?, date_naissance = ?,
                     poste = ?, type_contrat = ?, telephone = ?, adresse = ?,
-                    date_embauche = ?, categorie_ouvrier = ?, statut = ?
+                    date_embauche = ?, categorie_ouvrier = ?, statut = ?,
+                    type_remuneration = ?, salaire_mensuel_fixe = ?, taux_journalier = ?,
+                    mode_paiement_defaut = ?, rib_bancaire = ?
                 WHERE id_ouvrier = ?
                 """;
         try (Connection conn = openConnection();
@@ -86,7 +95,12 @@ public class OuvrierDAOImpl implements OuvrierDAO {
             setNullableDate(ps, 10, ouvrier.getDateEmbauche());
             ps.setString(11, ouvrier.getCategorieOuvrier());
             ps.setString(12, ouvrier.getStatut());
-            ps.setLong(13, ouvrier.getIdOuvrier());
+            ps.setString(13, ouvrier.getTypeRemuneration() != null ? ouvrier.getTypeRemuneration() : "JOURNALIER");
+            setNullableDecimal(ps, 14, ouvrier.getSalaireMensuelFixe());
+            setNullableDecimal(ps, 15, ouvrier.getTauxJournalier());
+            ps.setString(16, ouvrier.getModePaiementDefaut() != null ? ouvrier.getModePaiementDefaut() : "ESPECE");
+            ps.setString(17, ouvrier.getRibBancaire());
+            ps.setLong(18, ouvrier.getIdOuvrier());
 
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -137,7 +151,7 @@ public class OuvrierDAOImpl implements OuvrierDAO {
                 FROM ouvrier o
                 INNER JOIN affectation_ouvrier a ON o.id_ouvrier = a.id_ouvrier
                 WHERE a.id_ferme = ?
-                ORDER BY o.id_ouvrier
+                ORDER BY o.nom ASC, o.prenom ASC, o.code_ouvrier ASC
                 """;
         List<Ouvrier> list = new ArrayList<>();
         try (Connection conn = openConnection();
@@ -201,7 +215,38 @@ public class OuvrierDAOImpl implements OuvrierDAO {
         o.setDateEmbauche(getNullableDate(rs, "date_embauche"));
         o.setCategorieOuvrier(rs.getString("categorie_ouvrier"));
         o.setStatut(rs.getString("statut"));
+        o.setTypeRemuneration(getOptionalString(rs, "type_remuneration", "JOURNALIER"));
+        o.setSalaireMensuelFixe(getOptionalDecimal(rs, "salaire_mensuel_fixe"));
+        o.setTauxJournalier(getOptionalDecimal(rs, "taux_journalier"));
+        o.setModePaiementDefaut(getOptionalString(rs, "mode_paiement_defaut", "ESPECE"));
+        o.setRibBancaire(getOptionalString(rs, "rib_bancaire", null));
         return o;
+    }
+
+    private static void setNullableDecimal(PreparedStatement ps, int index, java.math.BigDecimal value)
+            throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.NUMERIC);
+        } else {
+            ps.setBigDecimal(index, value);
+        }
+    }
+
+    private static String getOptionalString(ResultSet rs, String column, String fallback) {
+        try {
+            String value = rs.getString(column);
+            return value == null ? fallback : value;
+        } catch (SQLException ignored) {
+            return fallback;
+        }
+    }
+
+    private static java.math.BigDecimal getOptionalDecimal(ResultSet rs, String column) {
+        try {
+            return rs.getBigDecimal(column);
+        } catch (SQLException ignored) {
+            return null;
+        }
     }
 
     private static void setNullableDate(PreparedStatement ps, int index, LocalDate value)

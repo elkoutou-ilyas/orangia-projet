@@ -1,17 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.RapportsRHController">
-  <Label text="Rapports RH" styleClass="titre"/>
-  <FlowPane hgap="10" vgap="10">
-    <DatePicker fx:id="debut" promptText="Début"/>
-    <DatePicker fx:id="fin" promptText="Fin"/>
-  </FlowPane>
-  <HBox spacing="10">
-    <Button text="Générer" onAction="#generer"/>
-    <Button text="Exporter PDF" onAction="#exporterPdf"/>
-    <Button text="Exporter CSV" onAction="#exporterCsv"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      spacing="14" styleClass="page" stylesheets="@style.css, @../../css/analytics-dashboard.css"
+      fx:controller="com.orangia.controller.rh.RapportsRHController">
+  <padding><Insets top="18" right="22" bottom="20" left="22"/></padding>
+
+  <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dash-header-card">
+    <VBox spacing="2">
+      <Label text="Rapports RH &amp; Export Dashboard Coloré" styleClass="dash-title"/>
+      <Label text="Générez des rapports PDF professionnels incluant les KPIs, graphiques donut, barres et tendances." styleClass="dash-subtitle"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="📄 Exporter PDF Dashboard" onAction="#exporterPdf" styleClass="dash-btn-primary" minHeight="34"/>
+    <Button text="Exporter CSV" onAction="#exporterCsv" styleClass="dash-btn-secondary" minHeight="34"/>
   </HBox>
-  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
-  <Label fx:id="stats"/>
+
+  <HBox spacing="12">
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-blue" HBox.hgrow="ALWAYS">
+      <Label text="Salaires sur la période" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiCount" text="0" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-green" HBox.hgrow="ALWAYS">
+      <Label text="Masse salariale" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiTotal" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-cyan" HBox.hgrow="ALWAYS">
+      <Label text="Primes attribuées" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiPrimes" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+    <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-orange" HBox.hgrow="ALWAYS">
+      <Label text="Salaire moyen" styleClass="dash-tile-label"/>
+      <Label fx:id="kpiMoyenne" text="0 DH" styleClass="dash-tile-value"/>
+    </VBox>
+  </HBox>
+
+  <VBox spacing="10" styleClass="dash-card" VBox.vgrow="ALWAYS">
+    <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label text="Du :" styleClass="dash-filter-label"/>
+      <DatePicker fx:id="debut" promptText="Début" prefWidth="150" minHeight="34"/>
+      <Label text="Au :" styleClass="dash-filter-label"/>
+      <DatePicker fx:id="fin" promptText="Fin" prefWidth="150" minHeight="34"/>
+      <Button text="⟳ Générer le rapport" onAction="#generer" styleClass="dash-btn-green" minHeight="34"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="stats" styleClass="dash-badge-blue"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+  </VBox>
 </VBox>

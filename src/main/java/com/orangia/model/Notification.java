@@ -14,6 +14,11 @@ public class Notification {
 
     private Long idNotification;
     private Long idUtilisateur;
+    private Long idExpediteur;
+    private String nomExpediteur;
+    private String roleExpediteur;
+    private String nomDestinataire;
+    private String roleDestinataire;
     private String titre;
     private String message;
     private String typeNotification;
@@ -49,6 +54,46 @@ public class Notification {
 
     public void setIdUtilisateur(Long idUtilisateur) {
         this.idUtilisateur = idUtilisateur;
+    }
+
+    public Long getIdExpediteur() {
+        return idExpediteur;
+    }
+
+    public void setIdExpediteur(Long idExpediteur) {
+        this.idExpediteur = idExpediteur;
+    }
+
+    public String getNomExpediteur() {
+        return nomExpediteur;
+    }
+
+    public void setNomExpediteur(String nomExpediteur) {
+        this.nomExpediteur = nomExpediteur;
+    }
+
+    public String getRoleExpediteur() {
+        return roleExpediteur;
+    }
+
+    public void setRoleExpediteur(String roleExpediteur) {
+        this.roleExpediteur = roleExpediteur;
+    }
+
+    public String getNomDestinataire() {
+        return nomDestinataire;
+    }
+
+    public void setNomDestinataire(String nomDestinataire) {
+        this.nomDestinataire = nomDestinataire;
+    }
+
+    public String getRoleDestinataire() {
+        return roleDestinataire;
+    }
+
+    public void setRoleDestinataire(String roleDestinataire) {
+        this.roleDestinataire = roleDestinataire;
     }
 
     public String getTitre() {

@@ -23,6 +23,10 @@ public class OuvrierValidator {
             Set.of("JOURNALIER", "TEMPORAIRE", "PERMANENT");
     private static final Set<String> CATEGORIES_AUTORISEES =
             Set.of("NORMAL", "CABRAN", "NAIB");
+    private static final Set<String> TYPES_REMUNERATION_AUTORISES =
+            Set.of("JOURNALIER", "HORAIRE", "MENSUEL");
+    private static final Set<String> MODES_PAIEMENT_AUTORISES =
+            Set.of("ESPECE", "VIREMENT_RIB");
 
     public void validateForCreate(Ouvrier ouvrier) {
         Objects.requireNonNull(ouvrier, "L'ouvrier ne peut pas être nul.");
@@ -105,6 +109,41 @@ public class OuvrierValidator {
             String tel = ouvrier.getTelephone().trim();
             if (!tel.matches("^[+]?[0-9\\s-]{8,15}$")) {
                 throw new BusinessException("Le numéro de téléphone n'est pas valide.");
+            }
+        }
+
+        if (!isBlank(ouvrier.getTypeRemuneration())) {
+            String typeRem = normaliser(ouvrier.getTypeRemuneration());
+            if (!TYPES_REMUNERATION_AUTORISES.contains(typeRem)) {
+                throw new BusinessException("Type de rémunération non valide : " + ouvrier.getTypeRemuneration());
+            }
+            ouvrier.setTypeRemuneration(typeRem);
+        }
+
+        if (ouvrier.getSalaireMensuelFixe() != null && ouvrier.getSalaireMensuelFixe().signum() < 0) {
+            throw new BusinessException("Le salaire mensuel fixe ne peut pas être négatif.");
+        }
+        if (ouvrier.getTauxJournalier() != null && ouvrier.getTauxJournalier().signum() < 0) {
+            throw new BusinessException("Le taux journalier ne peut pas être négatif.");
+        }
+
+        if (!isBlank(ouvrier.getModePaiementDefaut())) {
+            String modePaiement = normaliser(ouvrier.getModePaiementDefaut());
+            if (!MODES_PAIEMENT_AUTORISES.contains(modePaiement)) {
+                throw new BusinessException("Méthode de paiement non valide : " + ouvrier.getModePaiementDefaut());
+            }
+            ouvrier.setModePaiementDefaut(modePaiement);
+            if ("VIREMENT_RIB".equals(modePaiement)) {
+                if (isBlank(ouvrier.getRibBancaire())) {
+                    throw new BusinessException("Le RIB bancaire est obligatoire pour le paiement par virement.");
+                }
+                String rib = ouvrier.getRibBancaire().replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+                if (!rib.matches("^[A-Z0-9]{16,34}$")) {
+                    throw new BusinessException("Le RIB bancaire doit contenir entre 16 et 34 caractères alphanumériques (ex. 24 chiffres).");
+                }
+                ouvrier.setRibBancaire(rib);
+            } else if (!isBlank(ouvrier.getRibBancaire())) {
+                ouvrier.setRibBancaire(ouvrier.getRibBancaire().replaceAll("\\s+", "").toUpperCase(Locale.ROOT));
             }
         }
     }

@@ -51,8 +51,29 @@ public class PaiementService {
                 throw new IllegalStateException("Le montant payé dépasse le reste à payer du salaire.");
             }
 
+            if (paiement.getModePaiement() != null
+                    && paiement.getModePaiement().toUpperCase(java.util.Locale.ROOT).contains("VIREMENT")) {
+                if (paiement.getStatutPaiement() == null || paiement.getStatutPaiement().isBlank()) {
+                    paiement.setStatutPaiement("VIREMENT_EFFECTUE");
+                }
+                if (paiement.getDateVirement() == null) {
+                    paiement.setDateVirement(java.time.OffsetDateTime.now());
+                }
+                if (paiement.getReferenceVirement() == null || paiement.getReferenceVirement().isBlank()) {
+                    String refVir = "VIR-" + paiement.getDatePaiement().toString().replace("-", "")
+                            + "-S" + paiement.getIdSalaire();
+                    paiement.setReferenceVirement(refVir);
+                    if (paiement.getReference() == null || paiement.getReference().isBlank()) {
+                        paiement.setReference(refVir);
+                    }
+                }
+            } else if (paiement.getStatutPaiement() == null || paiement.getStatutPaiement().isBlank()) {
+                paiement.setStatutPaiement("CONFIRME");
+            }
+
             PaiementSalaire saved = paiementSalaireDAO.save(paiement);
             connection.commit();
+            com.orangia.util.DashboardRefreshBus.notifyDataChanged();
             return saved;
         } catch (SQLException e) {
             RuntimeException failure = new RuntimeException(

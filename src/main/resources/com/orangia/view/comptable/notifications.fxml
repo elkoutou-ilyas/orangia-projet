@@ -4,106 +4,147 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/17"
+<BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.orangia.controller.comptable.NotificationController"
             prefWidth="1100.0"
-            prefHeight="700.0"
+            prefHeight="720.0"
             style="-fx-background-color: transparent;" stylesheets="@../../css/comptable.css">
 
     <top>
         <VBox spacing="12" BorderPane.alignment="CENTER">
             <padding>
-                <Insets top="25" right="25" bottom="15" left="25"/>
+                <Insets top="20" right="25" bottom="10" left="25"/>
             </padding>
 
-            <Label text="Gestion des notifications"
-                   style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="3">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Centre de notifications"
+                               style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -orn-ink;"/>
+                        <Label fx:id="lblEspaceBadge" text="Espace"
+                               style="-fx-background-color: -orn-info-bg; -fx-text-fill: -orn-info; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 20;"/>
+                    </HBox>
+                    <Label fx:id="lblSousTitre" text="Envoyez et recevez des notifications ciblées entre utilisateurs ORANGIA."
+                           style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnNouvelleNotification" text="+ Nouvelle notification"
+                        onAction="#ouvrirNouvelleNotification"
+                        style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 18; -fx-cursor: hand;"/>
+            </HBox>
 
-            <Label text="Consultez et gérez les notifications de votre compte."
-                   style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-muted;"/>
-
-            <HBox spacing="15">
-                <VBox spacing="8" HBox.hgrow="ALWAYS"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
-                    <Label text="Toutes les notifications"
-                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 13px;"/>
+            <HBox spacing="14">
+                <VBox spacing="5" HBox.hgrow="ALWAYS"
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-padding: 14 18;">
+                    <Label text="Reçues (total)"
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 12px;"/>
                     <Label fx:id="lblNombreNotifications"
                            text="Nombre de notifications : 0"
                            style="-fx-text-fill: -orn-green-700; -fx-font-size: 17px; -fx-font-weight: bold;"/>
                 </VBox>
 
-                <VBox spacing="8" HBox.hgrow="ALWAYS"
-                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-padding: 18;">
-                    <Label text="Notifications non lues"
-                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 13px;"/>
+                <VBox spacing="5" HBox.hgrow="ALWAYS"
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-padding: 14 18;">
+                    <Label text="Non lues"
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 12px;"/>
                     <Label fx:id="lblNombreNonLues"
                            text="Notifications non lues : 0"
                            style="-fx-text-fill: -orn-orange-500; -fx-font-size: 17px; -fx-font-weight: bold;"/>
                 </VBox>
-            </HBox>
 
-            <HBox spacing="10">
-                <Button text="Toutes les notifications"
-                        onAction="#chargerNotifications"
-                        style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
-
-                <Button text="Non lues uniquement"
-                        onAction="#chargerNotificationsNonLues"
-                        style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
-
-                <Button text="Marquer comme lue"
-                        onAction="#marquerCommeLue"
-                        style="-fx-background-color: -orn-green-600; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+                <VBox spacing="5" HBox.hgrow="ALWAYS"
+                      style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-padding: 14 18;">
+                    <Label text="Envoyées par moi"
+                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 12px;"/>
+                    <Label fx:id="lblNombreEnvoyees"
+                           text="Notifications envoyées : 0"
+                           style="-fx-text-fill: -orn-info; -fx-font-size: 17px; -fx-font-weight: bold;"/>
+                </VBox>
             </HBox>
         </VBox>
     </top>
 
     <center>
-        <VBox spacing="12">
-            <padding>
-                <Insets top="10" right="25" bottom="25" left="25"/>
-            </padding>
+        <TabPane fx:id="tabPaneNotifications" tabClosingPolicy="UNAVAILABLE" style="-fx-padding: 4 25 20 25;">
+            <Tab text="📥  Boîte de réception">
+                <VBox spacing="10" style="-fx-padding: 12 0 0 0;">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button text="Toutes" onAction="#chargerNotifications"
+                                style="-fx-background-color: -orn-green-700; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                        <Button text="Non lues uniquement" onAction="#chargerNotificationsNonLues"
+                                style="-fx-background-color: -orn-orange-500; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                        <ComboBox fx:id="filtreTypeCombo" promptText="Tous les types" prefWidth="160"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Répondre" onAction="#repondreSelection"
+                                style="-fx-background-color: -orn-info; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                        <Button text="Marquer comme lue" onAction="#marquerCommeLue"
+                                style="-fx-background-color: -orn-green-600; -fx-text-fill: -orn-surface; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                        <Button text="Tout marquer lu" onAction="#marquerToutesCommeLues"
+                                style="-fx-background-color: -orn-surface-2; -fx-text-fill: -orn-ink; -fx-border-color: -orn-line-strong; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                    </HBox>
 
-            <Label text="Liste des notifications"
-                   style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -orn-green-700;"/>
+                    <TableView fx:id="tableNotifications" VBox.vgrow="ALWAYS"
+                               style="-fx-background-color: -orn-surface; -fx-background-radius: 8;">
+                        <columns>
+                            <TableColumn fx:id="colType" text="Type" prefWidth="110"/>
+                            <TableColumn fx:id="colExpediteur" text="Expéditeur" prefWidth="195"/>
+                            <TableColumn fx:id="colTitre" text="Titre" prefWidth="190"/>
+                            <TableColumn fx:id="colMessage" text="Message" prefWidth="310"/>
+                            <TableColumn fx:id="colDate" text="Date" prefWidth="135"/>
+                            <TableColumn fx:id="colStatut" text="Statut" prefWidth="100"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Aucune notification disponible."
+                                   style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
+                        </placeholder>
+                    </TableView>
 
-            <TableView fx:id="tableNotifications"
-                       VBox.vgrow="ALWAYS"
-                       style="-fx-background-color: -orn-surface; -fx-background-radius: 8;">
+                    <VBox fx:id="detailCard" spacing="6"
+                          style="-fx-background-color: -orn-surface; -fx-background-radius: 10; -fx-border-color: -orn-line; -fx-border-radius: 10; -fx-padding: 12 16;">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label fx:id="detailTypeBadge" text="INFO"
+                                   style="-fx-background-color: -orn-info-bg; -fx-text-fill: -orn-info; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 3 9; -fx-background-radius: 12;"/>
+                            <Label fx:id="detailTitre" text="Sélectionnez une notification pour afficher le détail"
+                                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -orn-ink;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="detailMeta" text=""
+                                   style="-fx-font-size: 11.5px; -fx-text-fill: -orn-ink-muted;"/>
+                        </HBox>
+                        <Label fx:id="detailMessage" text="" wrapText="true"
+                               style="-fx-font-size: 13px; -fx-text-fill: -orn-ink-soft;"/>
+                    </VBox>
+                </VBox>
+            </Tab>
 
-                <columns>
-                    <TableColumn fx:id="colId"
-                                 text="ID"
-                                 prefWidth="65"/>
+            <Tab text="📤  Notifications envoyées">
+                <VBox spacing="10" style="-fx-padding: 12 0 0 0;">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Historique des notifications que vous avez envoyées aux autres utilisateurs"
+                               style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 13px;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Actualiser" onAction="#chargerNotifications"
+                                style="-fx-background-color: -orn-surface-2; -fx-text-fill: -orn-ink; -fx-border-color: -orn-line-strong; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8 14;"/>
+                    </HBox>
 
-                    <TableColumn fx:id="colTitre"
-                                 text="Titre"
-                                 prefWidth="160"/>
-
-                    <TableColumn fx:id="colMessage"
-                                 text="Message"
-                                 prefWidth="330"/>
-
-                    <TableColumn fx:id="colType"
-                                 text="Type"
-                                 prefWidth="140"/>
-
-                    <TableColumn fx:id="colDate"
-                                 text="Date de création"
-                                 prefWidth="160"/>
-
-                    <TableColumn fx:id="colStatut"
-                                 text="Statut"
-                                 prefWidth="120"/>
-                </columns>
-
-                <placeholder>
-                    <Label text="Aucune notification disponible."
-                           style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
-                </placeholder>
-            </TableView>
-        </VBox>
+                    <TableView fx:id="tableEnvoyees" VBox.vgrow="ALWAYS"
+                               style="-fx-background-color: -orn-surface; -fx-background-radius: 8;">
+                        <columns>
+                            <TableColumn fx:id="colEnvType" text="Type" prefWidth="110"/>
+                            <TableColumn fx:id="colEnvDestinataire" text="Destinataire" prefWidth="210"/>
+                            <TableColumn fx:id="colEnvTitre" text="Titre" prefWidth="200"/>
+                            <TableColumn fx:id="colEnvMessage" text="Message" prefWidth="310"/>
+                            <TableColumn fx:id="colEnvDate" text="Date d'envoi" prefWidth="135"/>
+                            <TableColumn fx:id="colEnvStatut" text="Lecture" prefWidth="105"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Vous n'avez envoyé aucune notification pour le moment."
+                                   style="-fx-text-fill: -orn-ink-muted; -fx-font-size: 14px;"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
     </center>
 
 </BorderPane>

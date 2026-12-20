@@ -1,18 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="14" styleClass="page" stylesheets="@style.css" fx:controller="com.orangia.controller.rh.ValidationPresencesController">
-  <Label text="Validation des présences" styleClass="titre"/>
-  <HBox spacing="10" alignment="CENTER_LEFT">
-    <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="240"/>
-    <Button text="Filtrer" onAction="#filtrer"/>
-    <TextField fx:id="commentaire" promptText="Commentaire RH"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      spacing="12" styleClass="page" stylesheets="@style.css, @../../css/analytics-dashboard.css"
+      fx:controller="com.orangia.controller.rh.ValidationPresencesController">
+  <padding><Insets top="18" right="22" bottom="20" left="22"/></padding>
+
+  <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dash-header-card">
+    <VBox spacing="2">
+      <Label text="Pointage &amp; validation des présences" styleClass="dash-title"/>
+      <Label fx:id="reglesAdminLabel" text="Paramètres Admin chargés automatiquement (taux horaire, horaires, prime Cabran)." styleClass="dash-subtitle"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label fx:id="pointageStatsBadge" text="0 ouvrier" styleClass="dash-badge-blue"/>
   </HBox>
-  <HBox spacing="10" alignment="CENTER_LEFT">
-    <Button text="Voir présence photo" onAction="#voirPhoto" fx:id="voirPhotoButton" disable="true"/>
-    <Button text="Valider" onAction="#valider" fx:id="validerButton" disable="true"/>
-    <Button text="Retourner" onAction="#retourner" fx:id="retournerButton" disable="true"/>
-  </HBox>
-  <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
-  <ListView fx:id="lignes" prefHeight="180"/>
+
+  <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE" styleClass="dash-tabs">
+    <Tab text="✓  Pointage par ferme &amp; type d'ouvrier">
+      <VBox spacing="12" style="-fx-padding: 12 0 0 0;">
+        <HBox spacing="12">
+          <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-blue" HBox.hgrow="ALWAYS">
+            <Label text="Ouvriers de la ferme" styleClass="dash-tile-label"/>
+            <Label fx:id="kpiTotal" text="0" styleClass="dash-tile-value"/>
+          </VBox>
+          <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-green" HBox.hgrow="ALWAYS">
+            <Label text="Présents cochés" styleClass="dash-tile-label"/>
+            <Label fx:id="kpiPresents" text="0" styleClass="dash-tile-value"/>
+          </VBox>
+          <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-orange" HBox.hgrow="ALWAYS">
+            <Label text="Absents (0 DH)" styleClass="dash-tile-label"/>
+            <Label fx:id="kpiAbsents" text="0" styleClass="dash-tile-value"/>
+          </VBox>
+          <VBox spacing="2" styleClass="dash-kpi-tile, dash-tile-cyan" HBox.hgrow="ALWAYS">
+            <Label text="Total estimé du jour" styleClass="dash-tile-label"/>
+            <Label fx:id="kpiMontantJour" text="0 DH" styleClass="dash-tile-value"/>
+          </VBox>
+        </HBox>
+
+        <VBox spacing="10" styleClass="dash-card" VBox.vgrow="ALWAYS">
+          <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+          <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Ferme :" styleClass="dash-filter-label"/>
+            <ComboBox fx:id="fermePointage" promptText="Sélectionner une ferme" prefWidth="200" minHeight="34"/>
+            <Label text="Type :" styleClass="dash-filter-label"/>
+            <ComboBox fx:id="typeOuvrierFiltre" promptText="Tous les types" prefWidth="165" minHeight="34"/>
+            <Label text="Date :" styleClass="dash-filter-label"/>
+            <DatePicker fx:id="datePointage" prefWidth="135" minHeight="34"/>
+            <Button fx:id="voirPhotoPointageButton" text="📷 Photo Responsable" onAction="#voirPhotoPointage" styleClass="dash-btn-secondary" minHeight="34" disable="true"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Tout présent" onAction="#toutPresent" styleClass="dash-btn-secondary" minHeight="34"/>
+            <Button text="Tout absent" onAction="#toutAbsent" styleClass="dash-btn-secondary" minHeight="34"/>
+            <Button fx:id="enregistrerPointageButton" text="✓ Enregistrer &amp; valider" onAction="#enregistrerPointage" styleClass="dash-btn-green" minHeight="34"/>
+          </HBox>
+          <TableView fx:id="pointageTable" VBox.vgrow="ALWAYS"/>
+          <Label text="Cochez « Présent ? » puis modifiez directement les heures faites si l'ouvrier n'a pas complété la journée (ex. 5h au lieu de 7h). Utilisez « 📷 Photo Responsable » pour comparer avec la feuille photo envoyée par le Responsable de la ferme."
+                 styleClass="dash-subtitle" wrapText="true"/>
+        </VBox>
+      </VBox>
+    </Tab>
+
+    <Tab text="📋  Fiches transmises par les Responsables">
+      <VBox spacing="12" style="-fx-padding: 12 0 0 0;">
+        <VBox spacing="10" styleClass="dash-card" VBox.vgrow="ALWAYS">
+          <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+          <HBox spacing="10" alignment="CENTER_LEFT">
+            <ComboBox fx:id="fermeFiltre" promptText="Toutes les fermes" prefWidth="200" minHeight="34"/>
+            <Button text="Filtrer" onAction="#filtrer" styleClass="dash-btn-secondary" minHeight="34"/>
+            <TextField fx:id="commentaire" promptText="Commentaire RH (obligatoire pour retourner)" prefWidth="250" minHeight="34"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="📷 Voir photo" onAction="#voirPhoto" fx:id="voirPhotoButton" disable="true" styleClass="dash-btn-secondary" minHeight="34"/>
+            <Button text="Enregistrer heures" onAction="#enregistrerAjustements" fx:id="sauverAjustementsButton" disable="true" styleClass="dash-btn-secondary" minHeight="34"/>
+            <Button text="✓ Valider" onAction="#valider" fx:id="validerButton" disable="true" styleClass="dash-btn-green" minHeight="34"/>
+            <Button text="↩ Retourner" onAction="#retourner" fx:id="retournerButton" disable="true" styleClass="dash-btn-primary" minHeight="34"/>
+          </HBox>
+          <TableView fx:id="table" prefHeight="190"/>
+          <Label text="Détail des ouvriers &amp; heures de la fiche sélectionnée (vérifiez face à la photo puis ajustez si besoin)" styleClass="dash-filter-label"/>
+          <TableView fx:id="ficheDetailTable" VBox.vgrow="ALWAYS"/>
+        </VBox>
+      </VBox>
+    </Tab>
+  </TabPane>
 </VBox>

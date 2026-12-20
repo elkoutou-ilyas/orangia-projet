@@ -28,9 +28,13 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                 mode_paiement,
                 reference,
                 enregistre_par,
-                observation
+                observation,
+                rib_beneficiaire,
+                statut_paiement,
+                date_virement,
+                reference_virement
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id_paiement_salaire
             """;
 
@@ -42,7 +46,11 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    mode_paiement,
                    reference,
                    enregistre_par,
-                   observation
+                   observation,
+                   rib_beneficiaire,
+                   statut_paiement,
+                   date_virement,
+                   reference_virement
             FROM paiement_salaire
             WHERE id_paiement_salaire = ?
             """;
@@ -55,7 +63,11 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    mode_paiement,
                    reference,
                    enregistre_par,
-                   observation
+                   observation,
+                   rib_beneficiaire,
+                   statut_paiement,
+                   date_virement,
+                   reference_virement
             FROM paiement_salaire
             WHERE id_salaire = ?
             ORDER BY date_paiement DESC, id_paiement_salaire DESC
@@ -69,7 +81,11 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    mode_paiement,
                    reference,
                    enregistre_par,
-                   observation
+                   observation,
+                   rib_beneficiaire,
+                   statut_paiement,
+                   date_virement,
+                   reference_virement
             FROM paiement_salaire
             ORDER BY date_paiement DESC, id_paiement_salaire DESC
             """;
@@ -82,7 +98,11 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
                    mode_paiement,
                    reference,
                    enregistre_par,
-                   observation
+                   observation,
+                   rib_beneficiaire,
+                   statut_paiement,
+                   date_virement,
+                   reference_virement
             FROM paiement_salaire
             WHERE date_paiement BETWEEN ? AND ?
             ORDER BY date_paiement ASC, id_paiement_salaire ASC
@@ -232,6 +252,14 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
         stmt.setString(5, paiement.getReference());
         setNullableLong(stmt, 6, paiement.getEnregistrePar());
         stmt.setString(7, paiement.getObservation());
+        stmt.setString(8, paiement.getRibBeneficiaire());
+        stmt.setString(9, paiement.getStatutPaiement() != null ? paiement.getStatutPaiement() : "CONFIRME");
+        if (paiement.getDateVirement() != null) {
+            stmt.setObject(10, paiement.getDateVirement());
+        } else {
+            stmt.setNull(10, Types.TIMESTAMP_WITH_TIMEZONE);
+        }
+        stmt.setString(11, paiement.getReferenceVirement());
     }
 
     private PaiementSalaire mapRow(ResultSet rs) throws SQLException {
@@ -245,6 +273,12 @@ public class PaiementSalaireDAOImpl implements PaiementSalaireDAO {
         paiement.setReference(rs.getString("reference"));
         paiement.setEnregistrePar(getNullableLong(rs, "enregistre_par"));
         paiement.setObservation(rs.getString("observation"));
+        try { paiement.setRibBeneficiaire(rs.getString("rib_beneficiaire")); } catch (SQLException ignored) {}
+        try { paiement.setStatutPaiement(rs.getString("statut_paiement")); } catch (SQLException ignored) {}
+        try {
+            paiement.setDateVirement(rs.getObject("date_virement", java.time.OffsetDateTime.class));
+        } catch (SQLException ignored) {}
+        try { paiement.setReferenceVirement(rs.getString("reference_virement")); } catch (SQLException ignored) {}
         return paiement;
     }
 

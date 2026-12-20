@@ -1,0 +1,317 @@
+/* =====================================================================
+   ORANGIA — Executive Analytics Dashboard Theme
+   Inspiré du style decision-making platform (ice-blue + gradient KPIs)
+   ===================================================================== */
+
+.dash-root {
+    -fx-background-color: linear-gradient(to bottom right, #EBF3FF, #F4F8FF, #E8F1FD);
+}
+
+.dash-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.dash-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dash-container {
+    -fx-background-color: transparent;
+    -fx-padding: 18 22 22 22;
+}
+
+/* ---- Header Card ---- */
+.dash-header-card {
+    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-background-radius: 14;
+    -fx-border-color: #D7E5FA;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 14 20 14 20;
+    -fx-effect: dropshadow(gaussian, rgba(30, 64, 175, 0.08), 16, 0, 0, 4);
+}
+
+.dash-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E40AF;
+}
+
+.dash-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.dash-filter-label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #334155;
+}
+
+.dash-badge-blue {
+    -fx-background-color: #DBEAFE;
+    -fx-text-fill: #1D4ED8;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+    -fx-padding: 5 12 5 12;
+    -fx-background-radius: 20;
+}
+
+/* ---- Cards ---- */
+.dash-card {
+    -fx-background-color: rgba(255, 255, 255, 0.96);
+    -fx-background-radius: 14;
+    -fx-border-color: #DBE6F5;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 14 16 14 16;
+    -fx-effect: dropshadow(gaussian, rgba(30, 58, 138, 0.07), 14, 0, 0, 3);
+}
+
+.dash-section-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E3A8A;
+}
+
+.dash-spark-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #475569;
+}
+
+.dash-spark-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.dash-spark-sub {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #64748B;
+}
+
+/* ---- 4 Vibrant Gradient KPI Tiles ---- */
+.dash-kpi-tile {
+    -fx-background-radius: 14;
+    -fx-padding: 14 16 14 16;
+    -fx-min-height: 106;
+    -fx-effect: dropshadow(gaussian, rgba(30, 58, 138, 0.16), 14, 0, 0, 5);
+}
+
+.dash-tile-blue {
+    -fx-background-color: linear-gradient(to bottom right, #5B92FA, #3B67DE);
+}
+
+.dash-tile-cyan {
+    -fx-background-color: linear-gradient(to bottom right, #4DBCEB, #2589D4);
+}
+
+.dash-tile-green {
+    -fx-background-color: linear-gradient(to bottom right, #79DE84, #3BB554);
+}
+
+.dash-tile-orange {
+    -fx-background-color: linear-gradient(to bottom right, #F8BD52, #E88725);
+}
+
+.dash-tile-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: rgba(255, 255, 255, 0.92);
+}
+
+.dash-tile-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dash-tile-sub {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- Pill Toggle Tabs ---- */
+.dash-pill {
+    -fx-background-color: #EEF4FC;
+    -fx-text-fill: #475569;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-background-radius: 8;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.dash-pill:hover {
+    -fx-background-color: #DCE9FB;
+    -fx-text-fill: #1E40AF;
+}
+
+.dash-pill-active {
+    -fx-background-color: #3B6EE8;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dash-pill-active:hover {
+    -fx-background-color: #2E5CD1;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ---- Horizontal Progress Bars ---- */
+.dash-bar-track {
+    -fx-background-color: #E7EFFB;
+    -fx-background-radius: 8;
+    -fx-pref-height: 11;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+}
+
+.dash-bar-fill {
+    -fx-background-color: linear-gradient(to right, #60A5FA, #3B6EE8);
+    -fx-background-radius: 8;
+    -fx-pref-height: 11;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+}
+
+.dash-bar-fill-green {
+    -fx-background-color: linear-gradient(to right, #4ADE80, #16A34A);
+    -fx-background-radius: 8;
+    -fx-pref-height: 11;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+}
+
+.dash-bar-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #334155;
+}
+
+.dash-bar-val {
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E40AF;
+}
+
+/* ---- Legend Rows ---- */
+.dash-legend-label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #334155;
+}
+
+.dash-legend-pct {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+/* ---- Action Buttons ---- */
+.dash-btn-primary {
+    -fx-background-color: linear-gradient(to right, #4F86F7, #2563EB);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-background-radius: 9;
+    -fx-padding: 7 15 7 15;
+    -fx-cursor: hand;
+}
+
+.dash-btn-primary:hover {
+    -fx-background-color: linear-gradient(to right, #3B73E6, #1D4ED8);
+}
+
+.dash-btn-green {
+    -fx-background-color: linear-gradient(to right, #22C55E, #16A34A);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-background-radius: 9;
+    -fx-padding: 7 15 7 15;
+    -fx-cursor: hand;
+}
+
+.dash-btn-green:hover {
+    -fx-background-color: linear-gradient(to right, #16A34A, #15803D);
+}
+
+.dash-btn-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #1E3A8A;
+    -fx-border-color: #BFDBFE;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.dash-btn-secondary:hover {
+    -fx-background-color: #EFF6FF;
+}
+
+/* ---- Tabs ---- */
+.dash-tabs .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.dash-tabs .tab {
+    -fx-background-color: #E5EEFA;
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 8 18 8 18;
+    -fx-font-weight: 700;
+}
+
+.dash-tabs .tab:selected {
+    -fx-background-color: #FFFFFF;
+}
+
+.dash-tabs .tab:selected .tab-label {
+    -fx-text-fill: #1E40AF;
+}
+
+/* ---- Polished TableView ---- */
+.page .table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #DBE6F5;
+    -fx-border-radius: 10;
+}
+
+.page .table-view .column-header-background {
+    -fx-background-color: linear-gradient(to right, #EFF6FF, #E0ECFF);
+    -fx-background-radius: 10 10 0 0;
+}
+
+.page .table-view .column-header .label {
+    -fx-text-fill: #1E3A8A;
+    -fx-font-weight: 800;
+    -fx-font-size: 11.5px;
+    -fx-padding: 7 6 7 6;
+}
+
+.page .table-row-cell:odd {
+    -fx-background-color: #F8FBFF;
+}
+
+.page .table-row-cell:selected {
+    -fx-background-color: #DBEAFE;
+}
+
+.page .table-row-cell:selected .text {
+    -fx-fill: #1E3A8A;
+}
+
+.dash-status-live {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: 700;
+    -fx-padding: 3 9 3 9;
+    -fx-background-radius: 12;
+}
